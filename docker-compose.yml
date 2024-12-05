@@ -1,0 +1,13 @@
+services:
+
+  node:
+    build:
+      context: .
+    image: nq_node
+    container_name: nq_node
+    volumes:
+      - ext_web_data:/vue-ui/dist
+
+volumes:
+  ext_web_data:
+    external: true
