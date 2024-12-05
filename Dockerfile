@@ -11,7 +11,7 @@ COPY ./package*.json ./
 RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application files
-COPY ./ .
+COPY . .
 
 # Build the project for production
 RUN npm run build
