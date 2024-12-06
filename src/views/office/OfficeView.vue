@@ -61,7 +61,6 @@
                                         <tr v-for="office in offices" :key="office.id" :class="{ 'bg-red-lt': office.status == 0 }">
                                             <td><span class="text-muted">{{ office.id }}</span></td>
                                             <td>
-                                                <span class="avatar avatar-sm mx-2"></span>
                                                 {{ office.name }}
                                             </td>
                                           

@@ -1,22 +1,21 @@
 <template>
-      <div v-if="isLoading" class="loading-indicator">
-    <img src="/imgs/animation.gif" alt="Loading..." />
+  <div v-if="isLoading" class="loading-indicator">
+    <span class="loader"></span>
   </div>
-  </template>
-  
-  <script>
-  export default {
-    computed: {
-      isLoading() {
-        return this.$store.getters.isLoading; // Accessing isLoading state from Vuex store
-      }
+</template>
+
+<script>
+export default {
+  computed: {
+    isLoading() {
+      return this.$store.getters.isLoading; // Accessing isLoading state from Vuex store
     }
   }
-  </script>
-  
-  <style>
+}
+</script>
 
-  .loading-indicator {
+<style>
+.loading-indicator {
   /* Center the loading indicator */
   display: flex;
   justify-content: center;
@@ -27,11 +26,60 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0.7); /* Semi-transparent background */
-}
-.loading-indicator img {
-  /* Optional styles for the loading GIF */
-  width: 100px; /* Adjust the width as needed */
+  background-color: rgba(255, 255, 255, 0.7);
+  /* Semi-transparent background */
 }
 
+.loading-indicator img {
+  /* Optional styles for the loading GIF */
+  width: 100px;
+  /* Adjust the width as needed */
+}
+
+/* the loader */
+.loader {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  position: relative;
+  animation: rotate 1s linear infinite
+}
+
+.loader::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0px;
+  border-radius: 50%;
+  border: 5px solid #999;
+  animation: prixClipFix 2s linear infinite;
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg)
+  }
+}
+
+@keyframes prixClipFix {
+  0% {
+    clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0)
+  }
+
+  25% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0)
+  }
+
+  50% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 100% 100%, 100% 100%)
+  }
+
+  75% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%)
+  }
+
+  100% {
+    clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0)
+  }
+}
 </style>

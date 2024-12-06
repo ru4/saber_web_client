@@ -61,7 +61,6 @@
                                         <tr v-for="agent in agents" :key="agent.id" :class="{ 'bg-red-lt': agent.status == 0 }">
                                             <td><span class="text-muted">{{ agent.id }}</span></td>
                                             <td>
-                                                <span class="avatar avatar-sm mx-2"></span>
                                                 {{ agent.name }}
                                             </td>
                                           
