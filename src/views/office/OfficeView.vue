@@ -40,8 +40,7 @@
                             <SearchBar :dataUrl=dataUrl />
                             <!-- search -->
                             <div v-if="offices.length" class="table-responsive">
-                                <table
-                                    class="table card-table table-vcenter text-nowrap table-hover">
+                                <table class="table card-table table-vcenter text-nowrap table-hover">
                                     <thead>
                                         <tr>
                                             <th class="w-1">#</th>
@@ -58,22 +57,24 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="office in offices" :key="office.id" :class="{ 'bg-red-lt': office.status == 0 }">
+                                        <tr v-for="office in offices" :key="office.id"
+                                            :class="{ 'bg-red-lt': office.status == 0 }">
                                             <td><span class="text-muted">{{ office.id }}</span></td>
                                             <td>
                                                 {{ office.name }}
                                             </td>
-                                          
+
 
                                             <td class="text-end">
-                                                <div  class="btn-list flex-nowrap">
+                                                <div class="btn-list flex-nowrap">
                                                     <button
                                                         @click="$router.push({ name: 'edit_office', params: { id: office.id } })"
                                                         class="btn d-sm-inline-block">
                                                         <svg xmlns="http://www.w3.org/2000/svg"
-                                                            class="icon icon-tabler icon-tabler-edit" width="24" height="24"
-                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                            fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                            class="icon icon-tabler icon-tabler-edit" width="24"
+                                                            height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                            stroke="currentColor" fill="none" stroke-linecap="round"
+                                                            stroke-linejoin="round">
                                                             <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                                                             <path
                                                                 d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
@@ -87,22 +88,33 @@
                                                     </button>
                                                     <button v-if="office.status == 1"
                                                         @click="change_status(office.id, office.status)"
-
                                                         class="btn btn-warning d-sm-inline-block">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/ban -->
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="5.7" y1="5.7" x2="18.3" y2="18.3" /></svg>                                                    
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24"
+                                                            height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                            stroke="currentColor" fill="none" stroke-linecap="round"
+                                                            stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                            <circle cx="12" cy="12" r="9" />
+                                                            <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                                                        </svg>
                                                         <span class="mx-1">تعطيل</span>
 
                                                     </button>
-                                                    
+
                                                     <button v-if="office.status == 0"
                                                         @click="change_status(office.id, office.status)"
-
                                                         class="btn btn-info d-sm-inline-block">
                                                         <!-- Download SVG icon from http://tabler-icons.io/i/check -->
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10" /></svg>                                                        <span class="mx-1">تفعيل</span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24"
+                                                            height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                            stroke="currentColor" fill="none" stroke-linecap="round"
+                                                            stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                            <path d="M5 12l5 5l10 -10" />
+                                                        </svg> <span class="mx-1">تفعيل</span>
                                                     </button>
-                                                 </div>
+                                                </div>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -124,6 +136,7 @@
 
 
 <script>
+import { ref, onMounted, getCurrentInstance, watch } from 'vue';
 import PaginationBar from '@/components/PaginationBar.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SideBar from '@/components/SideBar.vue';
@@ -134,81 +147,96 @@ export default {
         PaginationBar,
         SearchBar,
         SideBar,
-        FooterBar
+        FooterBar,
     },
-    data() {
-        return {
-            // tasks
-            offices: [],
-            msg: '',
-            dataUrl: '/api/office/',
-            pagination_data: {},
-            urlArgs: '',
-        }
-    },
+    setup() {
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios; // Access global axios instance
 
-    methods: {
+        // Reactive state
+        const offices = ref([]);
+        const msg = ref('');
+        const dataUrl = '/api/office/';
+        const pagination_data = ref({});
+        const urlArgs = ref('');
+        const form_errors = ref([]);
 
-        async change_status(id, status) {
-       
-        if (confirm("تغيير حالة المكتب؟") != true) return false;
-        const url = this.dataUrl + id + '/change_status/';
-        
-        await this.axios.post(url, {
-                status: !status // 
-                }).then(() => {
-                
-                    const index = this.offices.findIndex(item => item.id === id);
-                    if (index !== -1) {
-                    // Update the specific item
-                    this.offices[index].status = !status;
-                    }
+        // Methods
+        const change_status = async (id, status) => {
+            if (confirm("تغيير حالة المكتب؟") !== true) return false;
 
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+            const url = dataUrl + id + '/change_status/';
 
+            try {
+                await axios.post(url, { status: !status });
+
+                const index = offices.value.findIndex((item) => item.id === id);
+                if (index !== -1) {
+                    offices.value[index].status = !status; // Update the specific item
                 }
 
-            });
-        
-        },
-
-        async getData(url) {
-
-            const response = await this.axios.get(url);
-            // set the data returned as tasks
-            if (response) {
-                this.offices = response.data.results;
-                this.pagination_data = response.data;
-                const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
-
-                this.$router.replace(this.urlArgs, { silent: true })
+                const error = proxy.$store.getters.getHttpError;
+                if (error) {
+                    msg.value = error.message;
+                    if (error.response?.data) {
+                        form_errors.value = error.response.data;
+                    }
+                }
+            } catch (err) {
+                console.error("Error changing status:", err);
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+        };
 
+        const getData = async (url) => {
+            try {
+                const response = await axios.get(url);
 
+                if (response) {
+                    offices.value = response.data.results;
+                    pagination_data.value = response.data;
 
+                    const urlParams = new URL(response.request.responseURL);
+                    urlArgs.value = urlParams.search;
 
-        },
+                    proxy.$router.replace(urlArgs.value, { silent: true });
+                }
 
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
-    },
-
-
-    watch: {
-        '$route.query': function (query) {
-            if (Object.keys(query).length === 0) {
-                this.getData(this.dataUrl);
+                const error = proxy.$store.getters.getHttpError;
+                if (error) {
+                    msg.value = error.message;
+                }
+            } catch (err) {
+                console.error("Error fetching data:", err);
             }
-        }
-    }
+        };
 
+        // Lifecycle hooks
+        onMounted(() => {
+            urlArgs.value = window.location.search;
+            getData(dataUrl + urlArgs.value);
+        });
+
+        // Watchers
+        watch(
+            () => proxy.$route.query,
+            (query) => {
+                if (Object.keys(query).length === 0) {
+                    getData(dataUrl);
+                }
+            }
+        );
+
+        // Return to the template
+        return {
+            offices,
+            msg,
+            dataUrl,
+            pagination_data,
+            urlArgs,
+            form_errors,
+            change_status,
+            getData,
+        };
+    },
 };
-
 </script>

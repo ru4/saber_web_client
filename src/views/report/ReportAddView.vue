@@ -51,15 +51,15 @@
                                     </div>
                                     <div class="row form-fieldset">
                                         <div class="col-4">
-                                                <fieldset class=" col-12 mb-4">
-                                                    <div class="row divide-y">
-                                                        <div class="col-12 mb-3">
-                                                            <label class="form-label">  كود العينة </label>
-                                                                <input disabled class="form-control"
-                                                               :value="form.height_blood_sample_uid || form.sample_data?.blood_test_uid">
-                                                        </div>
+                                            <fieldset class=" col-12 mb-4">
+                                                <div class="row divide-y">
+                                                    <div class="col-12 mb-3">
+                                                        <label class="form-label"> كود العينة </label>
+                                                        <input disabled class="form-control"
+                                                            :value="form.height_blood_sample_uid || form.sample_data?.blood_test_uid">
                                                     </div>
-                                                </fieldset>
+                                                </div>
+                                            </fieldset>
 
                                         </div>
 
@@ -67,7 +67,7 @@
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">تاريخ الفحص</label>
-                                                    <input :disabled="role !== 1"  type="date" class="form-control"
+                                                    <input :disabled="role !== 1" type="date" class="form-control"
                                                         :class="form_errors.report_date ? 'is-invalid' : ''"
                                                         v-model="form.report_date" />
                                                     <div class="invalid-feedback">{{ form_errors.report_date?.[0] }}
@@ -78,33 +78,33 @@
                                         </div>
 
 
-                                      
+
 
                                         <div class="col-4">
                                             <fieldset class="fieldset col-12">
                                                 <div class="col-12 col-lg12 mb-4">
                                                     <label class="form-label">النتيجة</label>
                                                     <select class="form-control"
-                                                            :class="form_errors.result ? 'is-invalid' : ''"
-                                                            v-model="form.result">
-                                                            <option value=0>لائق</option>
-                                                            <option value=1>غير لائق</option>
+                                                        :class="form_errors.result ? 'is-invalid' : ''"
+                                                        v-model="form.result">
+                                                        <option value=0>لائق</option>
+                                                        <option value=1>غير لائق</option>
 
-                                                        </select>
-                                                        <div class="invalid-feedback">{{ form_errors.result?.[0] }}
-                                                        </div>
+                                                    </select>
+                                                    <div class="invalid-feedback">{{ form_errors.result?.[0] }}
+                                                    </div>
                                                 </div>
 
                                             </fieldset>
                                         </div>
                                     </div>
 
-                                    
+
                                     <div class="row">
 
                                         <div class="col-12 col-lg-6">
 
- 
+
                                             <label class="form-label">الفحـص الطــبي الـعـام</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
@@ -139,7 +139,7 @@
                                                             v-model="form.other_eyes_illnesses" />
 
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.other_eyes_illnesses?.[0]
+                                                            form_errors.other_eyes_illnesses?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -202,7 +202,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.clinical_examination_of_lungs?.[0]
+                                                            form_errors.clinical_examination_of_lungs?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -216,7 +216,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.abdominal_clinical_examination?.[0]
+                                                            form_errors.abdominal_clinical_examination?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -230,7 +230,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.clinical_examination_of_limbs?.[0]
+                                                            form_errors.clinical_examination_of_limbs?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -244,11 +244,11 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.clinical_examination_of_skin?.[0]
+                                                            form_errors.clinical_examination_of_skin?.[0]
                                                         }}
                                                         </div>
                                                     </div>
-                                              
+
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">ضغط الدم</label>
                                                         <div class="input-group mb-2">
@@ -259,21 +259,21 @@
                                                                 ملم زئبقي
                                                             </span>
                                                             <div class="invalid-feedback">{{
-                                                            form_errors.blood_pressure?.[0]
+                                                                form_errors.blood_pressure?.[0]
                                                             }}</div>
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6 mb-4">
                                                         <label class="form-label">طول العميل</label>
                                                         <div class="input-group mb-2">
-                                                            <input v-if="form.sample_data" disabled 
-                                                             class="form-control" v-model="form.sample_data.height" />
+                                                            <input v-if="form.sample_data" disabled class="form-control"
+                                                                v-model="form.sample_data.height" />
                                                             <span class="input-group-text">
                                                                 سنتيمتر
                                                             </span>
                                                         </div>
                                                     </div>
-                                                    <hr/>
+                                                    <hr />
                                                     <div class="col-12 col-lg-12 mb-4">
                                                         <label class="form-label">ملاحظة</label>
                                                         <small class="form-hint">ملاحظات الفحص العام </small>
@@ -283,7 +283,7 @@
                                                             v-model="form.general_examination_notes" />
 
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.general_examination_notes?.[0]
+                                                            form_errors.general_examination_notes?.[0]
                                                         }}</div>
                                                     </div>
                                                 </div>
@@ -291,33 +291,36 @@
 
                                         </div>
                                         <div class="col-12 col-lg-6">
-                                           
+
                                             <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
                                             <fieldset class="form-fieldset col-12">
                                                 <div class="row">
                                                     <div class="col-12 col-lg-6">
                                                         <label class="form-check form-label">
-                                                            <input class="form-check-input" type="checkbox" :class="form_errors.history_of_respiratory_diseases ? 'is-invalid' : ''"
-                                                            v-model="form.history_of_respiratory_diseases" />
+                                                            <input class="form-check-input" type="checkbox"
+                                                                :class="form_errors.history_of_respiratory_diseases ? 'is-invalid' : ''"
+                                                                v-model="form.history_of_respiratory_diseases" />
                                                             <span class="form-check-label">الحساسية والربو</span>
                                                         </label>
-                                                        
-                                                       
+
+
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.history_of_respiratory_diseases
+                                                            form_errors.history_of_respiratory_diseases
                                                         }}
                                                         </div>
                                                     </div>
                                                     <div class="col-12 col-lg-6">
-                                                       
+
                                                         <label class="form-check form-label">
-                                                            <input class="form-check-input" type="checkbox"  :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
-                                                            v-model="form.mental_illnesses" />
-                                                            <span class="form-check-label">الأمراض النفسية والعصبية</span>
+                                                            <input class="form-check-input" type="checkbox"
+                                                                :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
+                                                                v-model="form.mental_illnesses" />
+                                                            <span class="form-check-label">الأمراض النفسية
+                                                                والعصبية</span>
                                                         </label>
 
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.mental_illnesses?.[0]
+                                                            form_errors.mental_illnesses?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -382,7 +385,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.general_urine_examination?.[0]
+                                                            form_errors.general_urine_examination?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -412,7 +415,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.general_stool_examination?.[0]
+                                                            form_errors.general_stool_examination?.[0]
                                                         }}
                                                         </div>
                                                     </div>
@@ -513,13 +516,13 @@
                                                             v-model="form.lab_tests_notes" />
 
                                                         <div class="invalid-feedback">{{
-                                                        form_errors.lab_tests_notes?.[0]
+                                                            form_errors.lab_tests_notes?.[0]
                                                         }}</div>
                                                     </div>
-                                                    
+
                                                     <hr />
                                                     <br />
-                                                   
+
                                                     <div class="col-12">
                                                         <div class="form-label">ارفاق ملف</div>
                                                         <input ref="attachmentFile" type="file" class="form-control"
@@ -545,7 +548,8 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                                        <button :disabled="!isFormChanged" type="submit"
+                                            class="btn btn-primary ms-auto">حفظ </button>
                                     </div>
                                 </div>
                             </form>
@@ -561,150 +565,130 @@
 </template>
 
 <script>
-
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
-
 import * as utilis from '@/script.js';
-
 
 export default {
     components: {
         FooterBar,
         SideBar,
     },
-    
-    computed: {
-        role() {
-            return this.$store.getters.getUser.role;
-        },
-        isFormChanged() {
-            if(this.form.id){
-                return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
+    setup() {
+        // Accessing axios, store, and router
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios;
+        const store = proxy.$store;
+        const router = proxy.$router;
 
+        // Reactive state
+        const form = ref({});
+        const nationality_choices = ref([]);
+        const marital_status_choices = ref([]);
+        const msg = ref('');
+        const form_errors = ref({});
+        const post_method = ref(axios.post);
+        const url = ref(`/api/report/`);
+        const initialForm = ref(null);
+
+        // Computed properties
+        const role = computed(() => store.getters.getUser.role);
+
+        const isFormChanged = computed(() => {
+            if (form.value.id) {
+                return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
             }
             return true;
-        }
-    },
-    data() {
-        return {
-            form: {},
-            nationality_choices: [],
-            marital_status_choices: [],
-            // place_of_issue_choices: [],
+        });
 
-            msg: '',
-            form_errors: {},
+        // Methods
+        const editImage = () => {
+            form.value.photo = proxy.$refs.file.files[0];
+            console.log(form.value.photo);
+        };
 
-            post_method: this.axios.post,
-            url: `/api/report/`,
+        const editAttachment = () => {
+            form.value.attachment = proxy.$refs.attachmentFile.files[0];
+            console.log(form.value.attachment);
+        };
 
-            initialForm: null,
-
-        }
-    },
-
-    methods: {
-        
-        editImage() {
-            this.form.photo = this.$refs.file.files[0];
-            console.log(this.form.photo);
-
-        },
-        editAttachment() {
-            this.form.attachment = this.$refs.attachmentFile.files[0];
-            console.log(this.form.attachment);
-
-        },
-        async submitForm() {
+        const submitForm = async () => {
             const headers = { 'Content-Type': 'multipart/form-data' };
-            if (this.form.report_date) this.form.report_date = utilis.removeTime(this.form.report_date);
-            if (!this.form.attachment?.name) delete this.form.attachment;
+            if (form.value.report_date) form.value.report_date = utilis.removeTime(form.value.report_date);
+            if (!form.value.attachment?.name) delete form.value.attachment;
 
-
-            await this.post_method(this.url, this.form, { headers }).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
-
+            try {
+                await post_method.value(url.value, form.value, { headers });
+                if (store.getters.getHttpError) {
+                    let error_obj = store.getters.getHttpError;
+                    msg.value = error_obj.message;
+                    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+                } else {
+                    router.replace('/report/');
                 }
-
-                else this.$router.replace('/report/');
-            });
-
-
-        },
-        async getData() {
-
-
-            if (this.form.id) {
-                const response = await this.axios.get(`/api/report/${this.form.id}/`);
-                // set the data returned as tasks
-                if (response) {
-                    this.form = response.data;
-
-                }
-
-                this.post_method = this.axios.put;
-                this.url = `/api/report/${this.form.report_uid}/`;
+            } catch (error) {
+                console.error(error);
             }
-            else if (this.form.height_blood_sample_uid) {
+        };
 
-                // #=get default values
-                this.axios.get('/api/report-default-values/')
-                .then(response => {
-                    const defaultValueObj = response.data;
+        const getData = async () => {
+            if (form.value.id) {
+                try {
+                    const response = await axios.get(`/api/report/${form.value.id}/`);
+                    if (response) form.value = response.data;
+                    post_method.value = axios.put;
+                    url.value = `/api/report/${form.value.report_uid}/`;
+                } catch (error) {
+                    console.error(error);
+                }
+            } else if (form.value.height_blood_sample_uid) {
+                try {
+                    const defaultResponse = await axios.get('/api/report-default-values/');
+                    const defaultValueObj = defaultResponse.data;
                     for (const [key, value] of Object.entries(defaultValueObj)) {
-                    this.form[key] = value;
-                    }
-                });
-
-                const response = await this.axios.get(`/api/sample/${this.form.height_blood_sample_uid}/`);
-
-                    // set the data returned as tasks
-                    if (response) {
-
-                        // #report date
-                        this.form.report_date = response.data.created;
-
-                        this.form['sample_data']= response.data;
-                        // this.form.sample_data['client_name'] = response.data.client_name;
-
-
+                        form.value[key] = value;
                     }
 
+                    const sampleResponse = await axios.get(`/api/sample/${form.value.height_blood_sample_uid}/`);
+                    if (sampleResponse) {
+                        form.value.report_date = sampleResponse.data.created;
+                        form.value.sample_data = sampleResponse.data;
+                    }
 
-                this.post_method = this.axios.post;
-                this.url = `/api/report/`;
-
+                    post_method.value = axios.post;
+                    url.value = `/api/report/`;
+                } catch (error) {
+                    console.error(error);
+                }
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+            if (store.getters.getHttpError) msg.value = store.getters.getHttpError.message;
+        };
 
-        },
-    },
+        // Lifecycle hook equivalent to 'created'
+        onMounted(async () => {
+            form.value.id = proxy.$route.params.id;
+            form.value.height_blood_sample_uid = proxy.$route.params.height_blood_sample_uid;
+            await getData();
+            initialForm.value = { ...form.value };
+        });
 
-    async created() {
-        this.form.id = this.$route.params.id;
-        this.form.height_blood_sample_uid = this.$route.params.height_blood_sample_uid
-        
-        await this.getData();
-        this.initialForm = { ...this.form };
-    },
-
-    // mounted() {
-	// 	this.axios.get('/api/report/')
-	// 	.then(response => {
-	// 	Object.keys(response.data).forEach(key => {
-	// 		if (!key.endsWith('_default')) {
-	// 		this.form[key] = response.data[`${key}_default`];
-	// 		}
-	// 	});
-	// 	})
-	// 	.catch(error => {
-	// 	console.error(error);
-	// 	});
-    // }
-}
+        return {
+            form,
+            nationality_choices,
+            marital_status_choices,
+            msg,
+            form_errors,
+            post_method,
+            url,
+            initialForm,
+            role,
+            isFormChanged,
+            editImage,
+            editAttachment,
+            submitForm,
+            getData,
+        };
+    }
+};
 </script>

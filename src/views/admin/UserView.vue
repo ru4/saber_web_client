@@ -227,6 +227,7 @@
 </style>
 
 <script>
+import { ref, onMounted, getCurrentInstance } from 'vue';
 import PaginationBar from '@/components/PaginationBar.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import SideBar from '@/components/SideBar.vue';
@@ -243,61 +244,71 @@ export default {
         DropDown
     },
     setup() {
-        return { formate_datetime }
-    },
-    data() {
-        return {
-            // tasks
-            users: [],
-            dataUrl: '/api/user/',
-            pagination_data: {},
-            urlArgs: '',
-        }
-    },
+        // Accessing axios from global properties
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios; // Now you can use axios
 
-    methods: {
+        // Reactive state
+        const users = ref([]);
+        const dataUrl = '/api/user/'; // The dataUrl should be a constant or reactive
+        const pagination_data = ref({});
+        const urlArgs = ref('');
 
-        async reset2fa(user) {
-            if (confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!") != true) return false;
+        const msg = ref('');
+        const form_errors = ref([]);
 
-            await this.axios.patch(this.dataUrl + user.id + '/', { 'reset2fa': user.id }).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+        // Methods
+        const reset2fa = async (user) => {
+            if (confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!") !== true) return false;
 
+            try {
+                await axios.patch(dataUrl + user.id + '/', { 'reset2fa': user.id });
+                if (proxy.$store.getters.getHttpError) {
+                    let error_obj = proxy.$store.getters.getHttpError;
+                    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+                } else {
+                    user.two_step_ver = false;
                 }
-                else user.two_step_ver = false;
-
-            });
-
-        },
-        async getData(url) {
-
-            const response = await this.axios.get(url);
-            // set the data returned as tasks
-            if (response) {
-                this.users = response.data.results;
-                this.pagination_data = response.data;
-                const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
-
+            } catch (error) {
+                console.error(error);
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+        };
 
+        const getData = async (url) => {
+            try {
+                const response = await axios.get(url);
+                if (response) {
+                    users.value = response.data.results;
+                    pagination_data.value = response.data;
+                    const urlParams = new URL(response.request.responseURL);
+                    urlArgs.value = urlParams.search;
+                }
+                if (proxy.$store.getters.getHttpError) {
+                    msg.value = proxy.$store.getters.getHttpError.message;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        };
 
+        // Lifecycle hook equivalent to 'created'
+        onMounted(() => {
+            urlArgs.value = window.location.search;
+            getData(dataUrl + urlArgs.value);
+        });
 
-
-        },
-
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
-    },
-
-
-
-};
-
+        // Return everything needed in the template
+        return {
+            formate_datetime,
+            users,
+            pagination_data,
+            urlArgs,
+            msg,
+            form_errors,
+            reset2fa,
+            getData,
+            dataUrl // Make sure to return dataUrl here
+        };
+    }
+}
 </script>

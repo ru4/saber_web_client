@@ -38,7 +38,7 @@
                                     <div class="text-muted">
                                         السجل
                                         <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                                            <select v-model="log_type"  name="filter-user" class="form-select">
+                                            <select v-model="log_type" name="filter-user" class="form-select">
                                                 <option value="" selected="">- جميع السجلات -</option>
                                                 <option value="logged">عمليات الدخول والخروج</option>
                                                 <option value="test">عمليات الفحوصات</option>
@@ -48,21 +48,22 @@
                                         </div>
                                         المستخدم
                                         <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                                            <select v-model="actor"  name="filter-user" class="form-select">
+                                            <select v-model="actor" name="filter-user" class="form-select">
                                                 <option value="" selected="">- جميع المستخدمين -</option>
-                                                <option v-for="user in users" :key="user.id" :value=user.id>{{ user.username }}</option>
-                                              
+                                                <option v-for="user in users" :key="user.id" :value=user.id>{{
+                                                    user.username }}</option>
+
                                             </select>
                                         </div>
                                         من
                                         <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                                            <input v-model="date_from" type="datetime-local" class="form-control " placeholder="من" 
-                                                 max="9999-12-31">
+                                            <input v-model="date_from" type="datetime-local" class="form-control "
+                                                placeholder="من" max="9999-12-31">
                                         </div>
                                         إلى
                                         <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                                            <input  v-model="date_to" type="datetime-local" class="form-control " placeholder="إلى" 
-                                                 max="9999-12-31">
+                                            <input v-model="date_to" type="datetime-local" class="form-control "
+                                                placeholder="إلى" max="9999-12-31">
                                         </div>
                                         <button type="button" @click="onfilterClick()" class="btn btn-primary">
                                             ترشيح
@@ -96,15 +97,15 @@
                                                 {{ log.actor }}
                                             </td>
                                             <td class="text-right log-verb">
-                                               {{ log.verb }} <br/>
-                                               <template v-if="log.action_object">
-                                                 {{ log.action_object }}  <br/>
+                                                {{ log.verb }} <br />
+                                                <template v-if="log.action_object">
+                                                    {{ log.action_object }} <br />
                                                 </template>
-                                               - {{ log.timesince }}
+                                                - {{ log.timesince }}
                                             </td>
                                             <td class="text-right">
                                                 <a href="#" @click.prevent="$router.push(log.target_url)">
-                                                {{ log.target }}
+                                                    {{ log.target }}
                                                 </a>
                                             </td>
                                             <td class="text-right">
@@ -121,9 +122,9 @@
                                                     <rect x="8" y="15" width="2" height="2"></rect>
                                                 </svg>
                                                 {{ formate_datetime(log.timestamp) }}
-                                               
+
                                             </td>
-                                           
+
                                         </tr>
 
                                     </tbody>
@@ -142,15 +143,16 @@
     </div>
 </template>
 <style>
-.log-verb{
+.log-verb {
     white-space: normal;
 }
 </style>
 <script>
+import { ref, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
-import  { formate_datetime } from '@/script.js'
+import { formate_datetime } from '@/script.js';
 
 export default {
     components: {
@@ -158,100 +160,102 @@ export default {
         SideBar,
         PaginationBar
     },
-    setup(){
-      return { formate_datetime }
-    },
+    setup() {
+        // Accessing axios, router, and store via proxy
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios; // access axios from global properties
+        const router = proxy.$router;
+        const store = proxy.$store;
 
-    data() {
-        return {
-            logs: [],
-            users:[],
-            actor:'',
-            log_type:'',
-            date_from:formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)),
-            date_to:formate_datetime(new Date()),
-            dataUrl: '/api/activity/',
-            pagination_data: {},
-            urlArgs: '',
-        }
-    },
+        // Reactive state
+        const logs = ref([]);
+        const users = ref([]);
+        const actor = ref('');
+        const log_type = ref('');
+        const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
+        const date_to = ref(formate_datetime(new Date()));
+        const dataUrl = '/api/activity/';
+        const pagination_data = ref({});
+        const urlArgs = ref('');
 
-    methods: {
-       
-        async onfilterClick()
-        {
+        // Methods
+        const onfilterClick = async () => {
+            let urlArgsStr = `?actor=${actor.value}&search=${log_type.value}&fromDate=${date_from.value}&toDate=${date_to.value}`;
+            const updatedUrl = fixTimeZone(urlArgsStr);
+            router.push(updatedUrl, { silent: true });
+        };
 
-            let urlArgs = `?actor=${this.actor}&search=${this.log_type}&fromDate=${this.date_from}&toDate=${this.date_to}`;
-            const updatedUrl = this.fixTimeZone(urlArgs);
-
-            this.$router.push(updatedUrl, { silent: true })
-
-        },
-        fixTimeZone(original_url){
-            
-            
+        const fixTimeZone = (original_url) => {
             const params = new URLSearchParams(original_url);
 
-            const fromDate = params.get('fromDate','');
-            const toDate = params.get('toDate','');
+            const fromDate = params.get('fromDate', '');
+            const toDate = params.get('toDate', '');
 
-            const isofromDate = fromDate?new Date(fromDate).toISOString():"";
-            const isotoDate = toDate? new Date(toDate).toISOString():"";
+            const isofromDate = fromDate ? new Date(fromDate).toISOString() : '';
+            const isotoDate = toDate ? new Date(toDate).toISOString() : '';
 
             // Edit the fromDate parameter
             if (isofromDate) params.set('fromDate', isofromDate);
-            if(isotoDate) params.set('toDate', isotoDate);
-
+            if (isotoDate) params.set('toDate', isotoDate);
 
             // Reconstruct the URL with the updated query string
             const updatedUrl = `?${params.toString()}`;
-
             return updatedUrl;
-        },
-        async getData(urlArgs) {
-            const response = await this.axios.get(this.dataUrl + urlArgs);
-            // set the data returned as tasks
+        };
+
+        const getData = async (urlArgs) => {
+            const response = await axios.get(dataUrl + urlArgs);
             if (response) {
-                this.logs = response.data.results;
-                this.pagination_data = response.data;
-                // const urlParams = new URL(response.request.responseURL);
-                // this.urlArgs = urlParams.search
-
+                logs.value = response.data.results;
+                pagination_data.value = response.data;
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+            if (store.getters.getHttpError) {
+                // You may want to handle the error more robustly here
+                console.error(store.getters.getHttpError.message);
+            }
+        };
 
-
-
-
-        },
-        async getUsers(){
-            const response = await this.axios.get('/api/user/');
+        const getUsers = async () => {
+            const response = await axios.get('/api/user/');
             if (response) {
-                this.users = response.data.results;
+                users.value = response.data.results;
             }
+        };
 
-        },
+        // Lifecycle hook equivalent to 'created'
+        onMounted(async () => {
+            urlArgs.value = window.location.search;
+            await getData(urlArgs.value);
+            await getUsers();
 
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.urlArgs);
-        await this.getUsers();
+            actor.value = router.currentRoute.value.query.actor || '';
+            log_type.value = router.currentRoute.value.query.search || '';
 
-        this.actor=this.$route.query.actor || '';
-        this.log_type=this.$route.query.search || '';
-       
-        if(this.$route.query.fromDate) this.date_from=formate_datetime(this.$route.query.fromDate) ;
-        if(this.$route.query.toDate) this.date_to=formate_datetime(this.$route.query.toDate) ;
-        // alert(this.date_from);
+            if (router.currentRoute.value.query.fromDate) {
+                date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
+            }
+            if (router.currentRoute.value.query.toDate) {
+                date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
+            }
+        });
 
-
-    },
-
-
-
-
-};
-
+        // Return state and methods to template
+        return {
+            formate_datetime,
+            logs,
+            users,
+            actor,
+            log_type,
+            date_from,
+            date_to,
+            dataUrl,
+            pagination_data,
+            urlArgs,
+            onfilterClick,
+            fixTimeZone,
+            getData,
+            getUsers
+        };
+    }
+}
 </script>
-  

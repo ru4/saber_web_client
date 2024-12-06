@@ -45,7 +45,7 @@
                                                         <div class="invalid-feedback">{{ form_errors.username?.[0] }}
                                                         </div>
                                                     </div>
-                                                    <div  class="col-12 mb-3">
+                                                    <div class="col-12 mb-3">
                                                         <label class="form-label">كلمة المرور</label>
 
                                                         <input class="form-control"
@@ -63,10 +63,10 @@
                                                             v-model="form.password2" />
                                                         <div class="invalid-feedback">{{ form_errors.password2?.[0] }}
                                                         </div>
-                                                       <hr/>
+                                                        <hr />
                                                     </div>
-                                                    
-                                                    
+
+
 
                                                     <div class="col-4 mb-3">
                                                         <label class="form-label">الاسم الأول</label>
@@ -96,7 +96,7 @@
 
                                                         </select>
                                                         <div class="invalid-feedback">{{ form_errors.role?.[0]
-                                                        }}</div>
+                                                            }}</div>
                                                     </div>
 
                                                     <div class="col-12 mb-3">
@@ -117,11 +117,11 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-lg-6 mb-3">
-                                                        <label class="form-label"> نشط؟</label>
-                                                        <input type="checkbox" v-model="form.is_active" checked>
-                                                        <div class="invalid-feedback">{{ form_errors.is_active?.[0]
+                                                    <label class="form-label"> نشط؟</label>
+                                                    <input type="checkbox" v-model="form.is_active" checked>
+                                                    <div class="invalid-feedback">{{ form_errors.is_active?.[0]
                                                         }}</div>
-                                                    </div>
+                                                </div>
                                             </fieldset>
 
                                         </div>
@@ -134,7 +134,8 @@
                                 <div class="card-footer text-end">
                                     <div class="d-flex order-reversed">
                                         <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                                        <button :disabled="!isFormChanged" type="submit" class="btn btn-primary ms-auto">حفظ</button>
+                                        <button :disabled="!isFormChanged" type="submit"
+                                            class="btn btn-primary ms-auto">حفظ</button>
                                     </div>
                                 </div>
                             </form>
@@ -148,8 +149,9 @@
         </div>
     </div>
 </template>
-  
+
 <script>
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 
@@ -158,79 +160,85 @@ export default {
         FooterBar,
         SideBar
     },
-    computed: {
-        isFormChanged() {
-        return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
-        }
-    },
-    data() {
-        return {
-            form: {
-                id: '',
-                username: '',
-                last_name: '',
-                first_name: '',
-                role:2,
-                mobile: '',
-                password: '',
-                password2: '',
-                email: '',
-                is_active:true,
-                moderation_status: ''
+    setup() {
+        const { proxy } = getCurrentInstance(); // Accessing proxy to get axios, store, and router
 
-            },
+        // Reactive state
+        const form = ref({
+            id: '',
+            username: '',
+            last_name: '',
+            first_name: '',
+            role: 2,
+            mobile: '',
+            password: '',
+            password2: '',
+            email: '',
+            is_active: true,
+            moderation_status: ''
+        });
 
-            msg: '',
-            form_errors: [],
-            initialForm: null,
+        const msg = ref('');
+        const form_errors = ref([]);
+        const initialForm = ref(null);
 
-        }
-    },
+        // Computed properties
+        const isFormChanged = computed(() => {
+            return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+        });
 
-    methods: {
+        // Methods
+        const submitForm = async () => {
+            let post_method = proxy.axios.post;
+            let url = `/api/user/`;
 
-        async submitForm() {
-            let post_method = this.axios.post;
-            let url = `/api/user/`
-            if (this.form.id) {
-                post_method = this.axios.patch;
-                url = `/api/user/${this.form.id}/`
+            if (form.value.id) {
+                post_method = proxy.axios.patch;
+                url = `/api/user/${form.value.id}/`;
             }
 
-            await post_method(url, this.form).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
+            try {
+                await post_method(url, form.value);
+                const error_obj = proxy.$store.getters.getHttpError;
 
+                if (error_obj) {
+                    msg.value = error_obj.message;
+                    if (error_obj.response?.data) form_errors.value = error_obj.response.data;
+                } else {
+                    proxy.$router.replace('/admin/users/');
                 }
-
-                else this.$router.replace('/admin/users/');
-            });
-
-
-        },
-        async getData() {
-
-            // set the data returned as tasks
-            if (this.form.id) {
-                const response = await this.axios.get(`/api/user/${this.form.id}/`);
-                // set the data returned as tasks
-                if (response) this.form = response.data;
+            } catch (error) {
+                console.error(error);
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+        };
 
-        },
-    },
-    async created() {
-        this.form.id = this.$route.params.id;
-        await this.getData();
-        this.initialForm = JSON.parse(JSON.stringify(this.form));
+        const getData = async () => {
+            if (form.value.id) {
+                const response = await proxy.axios.get(`/api/user/${form.value.id}/`);
+                if (response) form.value = response.data;
+            }
 
+            const httpError = proxy.$store.getters.getHttpError;
+            if (httpError) msg.value = httpError.message;
+        };
 
+        // Lifecycle hook equivalent to 'created'
+        onMounted(async () => {
+            form.value.id = proxy.$route.params.id;
+            await getData();
+            initialForm.value = JSON.parse(JSON.stringify(form.value)); // Deep copy
+        });
 
-    },
+        // Return all the reactive state, methods, and computed properties
+        return {
+            form,
+            msg,
+            form_errors,
+            initialForm,
+            isFormChanged,
+            submitForm,
+            getData
+        };
+    }
 }
 </script>
-  

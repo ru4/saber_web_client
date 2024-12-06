@@ -66,14 +66,29 @@
                                             <td>
                                                 <span class="text-muted">
                                                     <small>
-                                                        <span v-if="report.moderation_status==0" class="badge rounded-pill bg-warning">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="9" y1="12" x2="15" y2="12" /></svg>
+                                                        <span v-if="report.moderation_status == 0"
+                                                            class="badge rounded-pill bg-warning">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <line x1="9" y1="12" x2="15" y2="12" />
+                                                            </svg>
                                                         </span>
                                                         <span v-else class="badge rounded-pill bg-green">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <path d="M9 12l2 2l4 -4" />
+                                                            </svg>
                                                         </span>
                                                     </small>
-                                                </span>    
+                                                </span>
                                             </td>
                                             <td>
 
@@ -87,8 +102,9 @@
                                                 <!-- dropdown -->
                                                 <DropDown :count=report.reports_issues?.length>
                                                     <h6 class="dropdown-header">قائمة التقارير</h6>
-                                                    <a v-for="issue in report.reports_issues" @click="open_report_issue(issue)"
-                                                         :key="issue.id" class="dropdown-item" href="#">
+                                                    <a v-for="issue in report.reports_issues"
+                                                        @click="open_report_issue(issue)" :key="issue.id"
+                                                        class="dropdown-item" href="#">
                                                         <svg v-if="issue.status == 1" xmlns="http://www.w3.org/2000/svg"
                                                             class="icon icon-tabler text-green icon-tabler-printer"
                                                             width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
@@ -180,13 +196,12 @@
 </template>
 
 <script>
+import { ref, onMounted, getCurrentInstance } from 'vue';
 import PaginationBar from '@/components/PaginationBar.vue';
 import SearchBar from '@/components/SearchBar.vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import DropDown from '@/components/DropDown.vue';
-
-
 
 export default {
     components: {
@@ -196,65 +211,71 @@ export default {
         SideBar,
         DropDown
     },
-    data() {
-        return {
-            // tasks
-            reports: [],
-            msg: '',
-            dataUrl: '/api/report/',
-            pagination_data: '',
-            urlArgs: '',
-        }
-    },
+    setup() {
+        // Accessing axios and other global properties
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios;  // Access axios from global properties
 
-    methods: {
+        // Reactive state
+        const reports = ref([]);
+        const msg = ref('');
+        const dataUrl = '/api/report/';
+        const pagination_data = ref('');
+        const urlArgs = ref('');
 
-        open_report_issue(issue)
-        {
-            let url = this.$router.resolve({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } });
+        // Methods
+        const open_report_issue = (issue) => {
+            let url = proxy.$router.resolve({ name: 'report_issue_with_pin', params: { pin: issue.random_pin, issue_uid: issue.issue_uid } });
             window.open(url.href, '_blank');
+        };
 
-        },
-
-        async getData(url) {
-
-            const response = await this.axios.get(url);
-            // set the data returned as tasks
-            if (response) {
-                this.reports = response.data.results;
-                this.pagination_data = response.data;
-                const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
-
+        const getData = async (url) => {
+            try {
+                const response = await axios.get(url);
+                if (response) {
+                    reports.value = response.data.results;
+                    pagination_data.value = response.data;
+                    const urlParams = new URL(response.request.responseURL);
+                    urlArgs.value = urlParams.search;
+                }
+            } catch (error) {
+                console.error(error);
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+            if (proxy.$store.getters.getHttpError) {
+                msg.value = proxy.$store.getters.getHttpError.message;
+            }
+        };
 
-
-
-
-        },
-        async creat_new_issue(report) {
-            if (confirm("إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.") != true) return false;
-             await this.axios.post('/api/report-issue/', { 'report': report.id }).then((issue_response) => {
-                //Perform Success Action
+        const creat_new_issue = async (report) => {
+            if (confirm("إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.") !== true) return false;
+            try {
+                const issue_response = await axios.post('/api/report-issue/', { 'report': report.id });
+                // Perform Success Action
                 report.reports_issues.forEach(function (issue) {
                     issue.status = 0;
                 });
-
                 report.reports_issues.unshift(issue_response.data);
+            } catch (error) {
+                console.error(error);
+            }
+        };
 
-            });
-        },
+        // Lifecycle hook equivalent to 'created'
+        onMounted(() => {
+            urlArgs.value = window.location.search;
+            getData(dataUrl + urlArgs.value);
+        });
 
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
-    },
-
-
-
-
+        return {
+            reports,
+            msg,
+            pagination_data,
+            urlArgs,
+            open_report_issue,
+            getData,
+            creat_new_issue,
+            dataUrl
+        };
+    }
 };
-
 </script>

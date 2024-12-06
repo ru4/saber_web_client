@@ -130,7 +130,7 @@
 
                                                                 <div class="invalid-feedback">{{
                                                                     form_errors.notes?.[0]
-                                                                }}
+                                                                    }}
                                                                 </div>
                                                             </div>
 
@@ -288,242 +288,217 @@
         </div>
     </div>
 </template>
-
 <script>
-
-
-
-
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
-import vSelect from 'vue3-select'; // Import Vue Select
-import 'vue3-select/dist/vue3-select.css'; // Import the default CSS for Vue3 Select
-
+import vSelect from 'vue3-select';
+import 'vue3-select/dist/vue3-select.css';
 import * as utilis from '@/script.js';
-
 
 export default {
     components: {
         FooterBar,
         SideBar,
         vSelect,
-
     },
-    computed: {
-        isFormChanged() {
-            return JSON.stringify(this.form) !== JSON.stringify(this.initialForm);
-        }
-    },
-    data() {
-        return {
-            customPlace: '',
+    setup() {
+        // Access axios and other global properties using getCurrentInstance
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios; // Accessing axios from global properties
 
-            placeOfIssueOptions: [],
-            form: {
-                name: '',
-                dob: '',
-                passport_no: '',
-                date_of_issue: '',
-                place_of_issue: 'عدن',
-                nationality: 'YE',
-                marital_status: 0,
-                occupation: '',
-                mobile: '',
-                photo: '',
-                letter_date: '',
-                application_no: '',
-                letter_no: '',
-                office: '',
-                agent: '',
-                notes: '',
-            },
-            nationality_choices: [],
-            marital_status_choices: [],
+        // Reactive state
+        const customPlace = ref('');
+        const placeOfIssueOptions = ref([]);
+        const form = ref({
+            name: '',
+            dob: '',
+            passport_no: '',
+            date_of_issue: '',
+            place_of_issue: 'عدن',
+            nationality: 'YE',
+            marital_status: 0,
+            occupation: '',
+            mobile: '',
+            photo: '',
+            letter_date: '',
+            application_no: '',
+            letter_no: '',
+            office: '',
+            agent: '',
+            notes: '',
+        });
+        const nationality_choices = ref([]);
+        const marital_status_choices = ref([]);
+        const msg = ref('');
+        const officeSearchQuery = ref('');
+        const selected_office = ref('');
+        const agentSearchQuery = ref('');
+        const selected_agent = ref('');
+        const offices = ref([]);
+        const agents = ref([]);
+        const form_errors = ref([]);
+        const initialForm = ref(null);
+        const loading = ref(false);
 
-            msg: '',
+        // Computed property
+        const isFormChanged = computed(() => {
+            return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+        });
 
-            officeSearchQuery: '',
-            selected_office: '',
+        // Methods
+        const onOfficeSelect = (selectedValue) => {
+            form.value.office = selectedValue.id;
+        };
 
-            agentSearchQuery: '',
-            selected_agent: '',
+        const onAgentSelect = (selectedValue) => {
+            form.value.agent = selectedValue.id;
+        };
 
-            offices: [],
-            agents: [], // List of available offices
-            form_errors: [],
+        const searchOffices = async (officeSearchQuery) => {
+            loading.value = true;
 
-            initialForm: null,
-
-            loading: false,
-
-        }
-    },
-
-
-    methods: {
-        onOfficeSelect(selectedValue) {
-            this.form.office = selectedValue.id
-
-        },
-        onAgentSelect(selectedValue) {
-            this.form.agent = selectedValue.id
-
-        },
-        async searchOffices(officeSearchQuery) {
-            this.loading = true; // Start loading indicator
-            this.officeSearchQuery = officeSearchQuery;
-
-            if (officeSearchQuery.length > 2) { // Only search if input length > 2
+            if (officeSearchQuery.length > 2) {
                 try {
-                    const response = await this.axios.get('/api/office/active/', {
-                        params: { search: officeSearchQuery }, // Send query to backend
+                    const response = await axios.get('/api/office/active/', {
+                        params: { search: officeSearchQuery },
                     });
-                    this.offices = response.data.results; // Update offices list
+                    offices.value = response.data.results;
                 } catch (error) {
                     console.error('Error fetching offices:', error);
                 }
             } else {
-                this.offices = []; // Clear options if query is too short
+                offices.value = [];
             }
 
-            this.loading = false; // End loading indicator
-        },
+            loading.value = false;
+        };
 
+        const searchAgents = async (agentSearchQuery) => {
+            loading.value = true;
 
-        async searchAgents(agentSearchQuery) {
-            this.loading = true; // Start loading indicator
-            this.agentSearchQuery = agentSearchQuery;
-
-            if (agentSearchQuery.length > 2) { // Only search if input length > 2
+            if (agentSearchQuery.length > 2) {
                 try {
-                    const response = await this.axios.get('/api/agent/active/', {
-                        params: { search: agentSearchQuery }, // Send query to backend
+                    const response = await axios.get('/api/agent/active/', {
+                        params: { search: agentSearchQuery },
                     });
-                    this.agents = response.data.results; // Update offices list
+                    agents.value = response.data.results;
                 } catch (error) {
                     console.error('Error fetching agents:', error);
                 }
             } else {
-                this.agents = []; // Clear options if query is too short
+                agents.value = [];
             }
 
-            this.loading = false; // End loading indicator
-        },
+            loading.value = false;
+        };
 
-        set_custom_place_of_issue_value() {
-            const valueExists = this.placeOfIssueOptions.some(option => option.value === this.form.place_of_issue);
+        const set_custom_place_of_issue_value = () => {
+            const valueExists = placeOfIssueOptions.value.some(option => option.value === form.value.place_of_issue);
             if (!valueExists) {
-                this.placeOfIssueOptions.push({ value: this.form.place_of_issue, label: this.form.place_of_issue })
+                placeOfIssueOptions.value.push({ value: form.value.place_of_issue, label: form.value.place_of_issue });
             }
 
-            this.customPlace = '';
-        },
-        areFieldsValid() {
-            // const fields = [this.form.letter_date, this.form.application_no,
-            //  this.form.letter_no, this.form.office, this.form.agent];
-            
-            // Check if all fields are filled (non-empty strings) or all are empty (null, undefined, or empty string)
-            // const allFilled = fields.every(field => field && field !== '');
-            // const allEmpty = fields.every(field => !field || field === '');
-            
-            // Return true if all are filled or all are empty, otherwise false
-            // return allFilled || allEmpty;
-            return true
-        },
-        office_details_is_valid() {
-            if  (!this.areFieldsValid()) {
-                this.$notify({
+            customPlace.value = '';
+        };
 
-                    text: "يجب ادخال بيانات المكتب جميعها معا!",
-                    type: 'error',
+        const office_details_is_valid = () => {
+            return true; // Implement your validation logic here if needed
+        };
 
-                });
-                return false;
-            }
-
-
-            return true
-        },
-        editImage() {
-            this.form.photo = this.$refs.file.files[0];
-            console.log(this.form.photo);
-
-        },
-        async submitForm() {
-
-            if (!this.office_details_is_valid()) return;
+        const submitForm = async () => {
+            if (!office_details_is_valid()) return;
 
             const headers = { 'Content-Type': 'multipart/form-data' };
-            this.form.date_of_issue = utilis.removeTime(this.form.date_of_issue);
-            this.form.dob = utilis.removeTime(this.form.dob);
-            this.form.letter_date = utilis.removeTime(this.form.letter_date);
+            form.value.date_of_issue = utilis.removeTime(form.value.date_of_issue);
+            form.value.dob = utilis.removeTime(form.value.dob);
+            form.value.letter_date = utilis.removeTime(form.value.letter_date);
 
-
-            if (this.form.place_of_issue === 'other') {
-                // Handle custom place submission
-                if (!this.customPlace.trim()) {
-                    this.form_errors.place_of_issue = ['يرجى إدخال المكان'];
+            if (form.value.place_of_issue === 'other') {
+                if (!customPlace.value.trim()) {
+                    form_errors.value.place_of_issue = ['يرجى إدخال المكان'];
                     return;
                 }
-                // Set the value of place_of_issue to customPlace
-                this.form.place_of_issue = this.customPlace;
+                form.value.place_of_issue = customPlace.value;
             }
 
-            let post_method = this.axios.post;
-            let url = `/api/client/`
-            if (this.form.id) {
-                post_method = this.axios.put;
-                url = `/api/client/${this.form.id}/`
+            let post_method = axios.post;
+            let url = `/api/client/`;
+            if (form.value.id) {
+                post_method = axios.put;
+                url = `/api/client/${form.value.id}/`;
             }
-            if (!this.form.photo?.name) delete this.form.photo;
+            if (!form.value.photo?.name) delete form.value.photo;
 
-            await post_method(url, this.form, { headers }).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    this.set_custom_place_of_issue_value()
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
-
+            await post_method(url, form.value, { headers }).then(() => {
+                if (proxy.$store.getters.getHttpError) {
+                    set_custom_place_of_issue_value();
+                    let error_obj = proxy.$store.getters.getHttpError;
+                    msg.value = error_obj.message;
+                    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+                } else {
+                    proxy.$router.replace({ name: 'client' });
                 }
-
-                // else this.$router.replace('/client/');
-                else this.$router.replace({ name: 'client', })
             });
+        };
 
+        const getData = async () => {
+            const options_response = await axios.get(`/api/place-of-issue-choices/`);
+            placeOfIssueOptions.value = options_response.data;
 
-        },
-        async getData() {
-            const options_response = await this.axios.get(`/api/place-of-issue-choices/`);
-            this.placeOfIssueOptions = options_response.data;
-            const response = await this.axios.options('/api/client/');
-
-
+            const response = await axios.options('/api/client/');
             if (response) {
-                this.nationality_choices = response.data.actions.POST.nationality.choices;
-                this.marital_status_choices = response.data.actions.POST.marital_status.choices;
+                nationality_choices.value = response.data.actions.POST.nationality.choices;
+                marital_status_choices.value = response.data.actions.POST.marital_status.choices;
             }
-            // set the data returned as tasks
-            if (this.form.id) {
-                const response = await this.axios.get(`/api/client/${this.form.id}/`);
-                // set the data returned as tasks
+
+            if (form.value.id) {
+                const response = await axios.get(`/api/client/${form.value.id}/`);
                 if (response) {
-                    this.form = response.data;
-                    this.selected_office = response.data.office_name
-                    this.selected_agent = response.data.agent_name
-                    this.set_custom_place_of_issue_value()
+                    form.value = response.data;
+                    selected_office.value = response.data.office_name;
+                    selected_agent.value = response.data.agent_name;
+                    set_custom_place_of_issue_value();
                 }
-
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
 
-        },
-    },
-    async created() {
-        this.form.id = this.$route.params.id;
+            if (proxy.$store.getters.getHttpError) msg.value = proxy.$store.getters.getHttpError.message;
+        };
 
-        await this.getData();
-        this.initialForm = JSON.parse(JSON.stringify(this.form));
-    },
-}
+        // Lifecycle hook
+        onMounted(() => {
+            form.value.id = proxy.$route.params.id;
+            getData();
+            initialForm.value = JSON.parse(JSON.stringify(form.value));
+        });
+
+        // Return the reactive properties, computed, and methods to the template
+        return {
+            customPlace,
+            placeOfIssueOptions,
+            form,
+            nationality_choices,
+            marital_status_choices,
+            msg,
+            officeSearchQuery,
+            selected_office,
+            agentSearchQuery,
+            selected_agent,
+            offices,
+            agents,
+            form_errors,
+            initialForm,
+            loading,
+            isFormChanged,
+            onOfficeSelect,
+            onAgentSelect,
+            searchOffices,
+            searchAgents,
+            set_custom_place_of_issue_value,
+            office_details_is_valid,
+            submitForm,
+            getData,
+        };
+    }
+};
 </script>

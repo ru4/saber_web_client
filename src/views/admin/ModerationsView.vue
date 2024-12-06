@@ -53,8 +53,8 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                   
-                                            <ModerationItem  v-for="moderation_object in moderation_objects"
+
+                                        <ModerationItem v-for="moderation_object in moderation_objects"
                                             :key="moderation_object.id" :moderation_object=moderation_object />
 
                                     </tbody>
@@ -73,6 +73,7 @@
     </div>
 </template>
 <script>
+import { ref, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
@@ -80,52 +81,51 @@ import ModerationItem from '@/components/ModerationItem.vue';
 
 export default {
     components: {
-    FooterBar,
-    SideBar,
-    PaginationBar,
-    ModerationItem
-},
-    data() {
-        return {
-            moderation_objects: [],
-            dataUrl: '/api/moderations/',
-            pagination_data: {},
-            urlArgs: '',
-        }
+        FooterBar,
+        SideBar,
+        PaginationBar,
+        ModerationItem
     },
+    setup() {
+        // Accessing the global instance to get axios, store, and router
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios; // Access axios from global properties
+        const store = proxy.$store; // Access Vuex store from global properties
 
-    methods: {
+        // Reactive state
+        const moderation_objects = ref([]);
+        const pagination_data = ref({});
+        const urlArgs = ref('');
+        const msg = ref('');
 
-       
-
-        async getData(url) {
-
-            const response = await this.axios.get(url);
-            // set the data returned as tasks
+        // Methods
+        const getData = async (url) => {
+            const response = await axios.get(url);
             if (response) {
-                this.moderation_objects = response.data.results;
-                this.pagination_data = response.data;
+                moderation_objects.value = response.data.results;
+                pagination_data.value = response.data;
                 const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
-
+                urlArgs.value = urlParams.search;
             }
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+            if (store.getters.getHttpError) {
+                msg.value = store.getters.getHttpError.message;
+            }
+        };
 
+        // Lifecycle hook equivalent to 'created'
+        onMounted(() => {
+            urlArgs.value = window.location.search;
+            getData('/api/moderations/' + urlArgs.value);
+        });
 
-
-
-        },
-
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
-    },
-
-
-
-
+        // Returning state and methods to the template
+        return {
+            moderation_objects,
+            pagination_data,
+            urlArgs,
+            msg,
+            getData
+        };
+    }
 };
-
 </script>
-      

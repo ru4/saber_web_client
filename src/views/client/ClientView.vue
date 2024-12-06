@@ -16,7 +16,7 @@
                         </div>
                         <!-- Page title actions -->
                         <div class="col-auto ms-auto d-print-none">
-                            <div  v-if="role == 1 || role == 3" class="btn-list">
+                            <div v-if="role == 1 || role == 3" class="btn-list">
                                 <router-link to="/client/add/" class="btn btn-primary d-sm-inline-block">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
@@ -55,9 +55,9 @@
                                                 </svg>
                                             </th>
                                             <th>رقم الجواز</th>
-                                           <th>المهنة</th>
-                                           <th>المكتب</th>
-                                           <th>تاريخ الفحص</th>
+                                            <th>المهنة</th>
+                                            <th>المكتب</th>
+                                            <th>تاريخ الفحص</th>
                                             <th>تاريخ الانشاء</th>
                                             <th>ملاحظة</th>
                                             <th class="w-1"></th>
@@ -70,31 +70,63 @@
                                                 <span v-if="client.name" class="text-muted">
                                                     <small>
 
-                                                        <span v-if="client.status==0" class="badge rounded-pill bg-danger">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M10 10l4 4m0 -4l-4 4" /></svg>
+                                                        <span v-if="client.status == 0"
+                                                            class="badge rounded-pill bg-danger">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <path d="M10 10l4 4m0 -4l-4 4" />
+                                                            </svg>
                                                         </span>
-                                                        <span v-else-if="client.moderation_status==0" class="badge rounded-pill bg-warning">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="9" y1="12" x2="15" y2="12" /></svg>
+                                                        <span v-else-if="client.moderation_status == 0"
+                                                            class="badge rounded-pill bg-warning">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <line x1="9" y1="12" x2="15" y2="12" />
+                                                            </svg>
                                                         </span>
-                                                        <span v-else-if="client.has_active_internal_note==1" class="badge rounded-pill bg-info">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
+                                                        <span v-else-if="client.has_active_internal_note == 1"
+                                                            class="badge rounded-pill bg-info">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <line x1="12" y1="8" x2="12" y2="12" />
+                                                                <line x1="12" y1="16" x2="12.01" y2="16" />
+                                                            </svg>
                                                         </span>
 
                                                         <span v-else class="badge rounded-pill bg-green">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2l4 -4" /></svg>
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon"
+                                                                width="24" height="24" viewBox="0 0 24 24"
+                                                                stroke-width="2" stroke="currentColor" fill="none"
+                                                                stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                                                <circle cx="12" cy="12" r="9" />
+                                                                <path d="M9 12l2 2l4 -4" />
+                                                            </svg>
                                                         </span>
                                                     </small>
                                                 </span>
                                             </td>
                                             <td
                                                 @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                <span v-if="client.name" class="avatar avatar-sm mx-2">  
+                                                <span v-if="client.name" class="avatar avatar-sm mx-2">
                                                     <img :src="client.photo" />
 
                                                 </span>
-                                                {{ client.name|| "غير موجود" }}
+                                                {{ client.name || "غير موجود" }}
                                             </td>
-                                            <td >
+                                            <td>
                                                 {{ client.passport_no }}
                                             </td>
                                             <td v-if="client.name">
@@ -105,46 +137,47 @@
                                             </td>
                                             <td v-if="client.name">{{ client.last_report_date || "-" }}</td>
                                             <td v-if="client.name">{{ get_date(client.created) }}</td>
-                                            <td v-if="client.name">{{ client.notes}}</td>
+                                            <td v-if="client.name">{{ client.notes }}</td>
                                             <td v-if="client.name">
-                                                <div  class="btn-list flex-nowrap">
+                                                <div class="btn-list flex-nowrap">
 
-                                                <button class="btn d-sm-inline-block"
-                                                    @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="icon icon-tabler icon-tabler-arrow-left" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                        stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="18"></line>
-                                                        <line x1="5" y1="12" x2="11" y2="6"></line>
-                                                    </svg>
-                                                    <span class="mx-1">عرض</span>
+                                                    <button class="btn d-sm-inline-block"
+                                                        @click="$router.push({ name: 'detail_client', params: { id: client.id } })">
+                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                            class="icon icon-tabler icon-tabler-arrow-left" width="24"
+                                                            height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                            stroke="currentColor" fill="none" stroke-linecap="round"
+                                                            stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                            <line x1="5" y1="12" x2="11" y2="18"></line>
+                                                            <line x1="5" y1="12" x2="11" y2="6"></line>
+                                                        </svg>
+                                                        <span class="mx-1">عرض</span>
 
-                                                </button>
-                                                <button v-if="role == 1 || role == 3"
-                                                    @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
-                                                    class="btn d-sm-inline-block">
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="icon icon-tabler icon-tabler-edit" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                        <path
-                                                            d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
-                                                        </path>
-                                                        <path
-                                                            d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
-                                                        </path>
-                                                        <path d="M16 5l3 3"></path>
-                                                    </svg>
-                                                    <span class="mx-1">تعديل</span>
+                                                    </button>
+                                                    <button v-if="role == 1 || role == 3"
+                                                        @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
+                                                        class="btn d-sm-inline-block">
+                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                            class="icon icon-tabler icon-tabler-edit" width="24"
+                                                            height="24" viewBox="0 0 24 24" stroke-width="2"
+                                                            stroke="currentColor" fill="none" stroke-linecap="round"
+                                                            stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                                            <path
+                                                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1">
+                                                            </path>
+                                                            <path
+                                                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z">
+                                                            </path>
+                                                            <path d="M16 5l3 3"></path>
+                                                        </svg>
+                                                        <span class="mx-1">تعديل</span>
 
-                                                </button>
+                                                    </button>
 
-                                                <!-- <button  v-if="role == 1"
+                                                    <!-- <button  v-if="role == 1"
                                                     @click="deleteClient(client.id)"
 
                                                     class="btn btn-danger d-sm-inline-block">
@@ -158,7 +191,7 @@
                                 </table>
                             </div>
                             <!-- pagination -->
-                             <template v-if="clients">
+                            <template v-if="clients">
                                 <PaginationBar :pagination_data=pagination_data />
                             </template>
                         </div>
@@ -173,97 +206,94 @@
 </template>
 
 <script>
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
-import  { get_date } from '@/script.js'
+import { get_date } from '@/script.js';
 
 export default {
-    setup(){
-      return { get_date }
-    },
     components: {
         SideBar,
         PaginationBar,
         FooterBar,
         SearchBar
     },
-    computed: {
-        role() {
-            return this.$store.getters.getUser.role;
-             }
-        },
-    data() {
-        return {
-            clients: [],
-            msg: '',
+    setup() {
+        // Access global properties like axios, store, and router
+        const { proxy } = getCurrentInstance();
+        const axios = proxy.axios;
+        const store = proxy.$store;
 
-            dataUrl: '/api/client/',
+        // Reactive state
+        const clients = ref([]);
+        const msg = ref('');
+        const dataUrl = '/api/client/';
+        const pagination_data = ref('');
+        const urlArgs = ref('');
 
-            pagination_data: '',
-            urlArgs: '',
+        // Computed properties
+        const role = computed(() => store.getters.getUser.role);
 
-        }
-    },
+        // Methods
+        const deleteClient = async (clientId) => {
+            if (!confirm("حذف العميل؟")) return false;
+            const url = dataUrl + urlArgs.value;
 
-    methods: {
-
-
-
-    async deleteClient(clientId) {
-        if (confirm("حذف العميل؟") != true) return false;
-        const url = this.dataUrl + clientId; // Adjust this URL according to your API structure
-        
-        await this.axios.delete(url).then(() => {
-                //Perform Success Action
-                if (this.$store.getters.getHttpError) {
-                    let error_obj = this.$store.getters.getHttpError
-                    this.msg = error_obj.message;
-                    if (error_obj.response.data) this.form_errors = error_obj.response.data;
-
+            try {
+                await axios.delete(url);
+                if (store.getters.getHttpError) {
+                    const error_obj = store.getters.getHttpError;
+                    msg.value = error_obj.message;
+                    if (error_obj.response.data) {
+                        msg.value = error_obj.response.data;
+                    }
                 }
 
-                this.clients = this.clients.filter(client => client.id !== clientId);
-            });
-        
-        },
-        
-        async getData(url) {
-
-            const response = await this.axios.get(url);
-            // set the data returned as tasks
-            if (response) {
-                this.pagination_data = response.data;
-                this.clients = response.data.results;
-
-
-                const urlParams = new URL(response.request.responseURL);
-                this.urlArgs = urlParams.search
-                
-
+                clients.value = clients.value.filter(client => client.id !== clientId);
+            } catch (error) {
+                console.error("Error deleting client:", error);
             }
+        };
 
-            if (this.$store.getters.getHttpError) this.msg = this.$store.getters.getHttpError.message;
+        const getData = async (url) => {
+            try {
+                const response = await axios.get(url);
+                if (response) {
+                    pagination_data.value = response.data;
+                    clients.value = response.data.results;
 
+                    const urlParams = new URL(response.request.responseURL);
+                    urlArgs.value = urlParams.search;
+                }
 
+                if (store.getters.getHttpError) {
+                    msg.value = store.getters.getHttpError.message;
+                }
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
 
-        },
+        // Lifecycle hook equivalent to 'created'
+        onMounted(() => {
+            urlArgs.value = window.location.search;
+            getData(dataUrl + urlArgs.value);
+        });
 
-    },
-    async created() {
-        this.urlArgs = window.location.search;
-        this.getData(this.dataUrl + this.urlArgs);
-    },
-
-    // watch: {
-    //     '$route.query': function (query) {
-    //         if (Object.keys(query).length === 0) {
-    //             this.getData(this.dataUrl);
-    //         }
-    //     }
-    // }
-
+        // Return state, computed properties, and methods
+        return {
+            get_date,
+            clients,
+            msg,
+            dataUrl,
+            pagination_data,
+            urlArgs,
+            role,
+            deleteClient,
+            getData
+        };
+    }
 };
-
 </script>

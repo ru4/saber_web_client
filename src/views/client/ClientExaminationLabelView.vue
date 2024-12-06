@@ -121,60 +121,53 @@ td {
 	font-size: 14pt;
 }
 </style>
-
 <script>
+import { ref, onMounted, getCurrentInstance } from 'vue';
+import { get_issue_uid } from '@/script.js';
 
-import { get_issue_uid } from '@/script.js'
 export default {
-
 	setup() {
-		return {
-			get_issue_uid
-		}
-	},
+		// Accessing axios from global properties
+		const { proxy } = getCurrentInstance();
+		const axios = proxy.axios;
 
-	data() {
-		return {
-			blood_test_uid: "",
-			id: null,
-			qr_code: "",
-		}
-	},
-	methods:
-	{
-		goBackOrClose() {
+		// Reactive state
+		const blood_test_uid = ref('');
+		const id = ref(null);
+		const qr_code = ref('');
+
+		// Methods
+		const goBackOrClose = () => {
 			if (window.history.length > 1) {
 				window.history.back();
 			} else {
 				window.close();
 			}
-		},
+		};
 
-		async getData() {
-
-			const response = await this.axios.get(`/api/sample/${this.id}/`);
-
-
-
+		const getData = async () => {
+			const response = await axios.get(`/api/sample/${id.value}/`);
 			if (response) {
-				this.blood_test_uid = response.data.blood_test_uid.toString();
-
-				this.qr_code = response.data.qr_code
-
+				blood_test_uid.value = response.data.blood_test_uid.toString();
+				qr_code.value = response.data.qr_code;
 			}
+		};
 
-			// set the data returned as tasks
+		// Lifecycle hook
+		onMounted(() => {
+			id.value = proxy.$route.params.height_blood_sample_uid;
+			getData();
+		});
 
-		},
-
-
-	},
-	async created() {
-		this.id = this.$route.params.height_blood_sample_uid;
-
-		this.getData();
-
-
-	},
+		// Returning reactive state and methods to the template
+		return {
+			get_issue_uid,
+			blood_test_uid,
+			id,
+			qr_code,
+			goBackOrClose,
+			getData
+		};
+	}
 };
 </script>

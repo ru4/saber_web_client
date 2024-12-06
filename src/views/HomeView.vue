@@ -361,6 +361,7 @@
 
 
 <script>
+import { ref, computed, onMounted, getCurrentInstance } from 'vue';
 import FooterBar from '@/components/FooterBar.vue';
 import SideBar from '@/components/SideBar.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
@@ -368,94 +369,86 @@ import { get_date } from '@/script.js'
 import ClientsChart from '@/components/ClientsChart.vue';
 
 export default {
-  setup() {
-    return { get_date }
-  },
   components: {
     FooterBar,
     SideBar,
     InfiniteScroll,
     ClientsChart
-
   },
-  computed: {
-    role() {
-      return this.$store.getters.getUser.role; // Accessing isLoading state from Vuex store
+  setup() {
+    // Accessing axios from global properties
+    const { proxy } = getCurrentInstance();
+    const axios = proxy.axios; // now you can use axios
 
-    },
-  },
-  data() {
-    return {
+    // Reactive state
+    const client_count = ref('');
+    const test_count = ref('');
+    const report_count = ref('');
+    const sample_count = ref('');
+    const searchTerm = ref('');
+    const searchTerms = ref('');
+    const ismultiSearch = ref(false);
 
-      client_count: '',
-      test_count: '',
-      report_count: '',
-      sample_count: '',
+    // Computed properties
+    const role = computed(() => {
+      return proxy.$store.getters.getUser.role;
+    });
 
-      searchTerm: '',
-      searchTerms: '',
-      ismultiSearch: false,
+    // Methods
+    const toggleInputs = () => {
+      ismultiSearch.value = !ismultiSearch.value;
+    };
 
-    }
-  },
-
-  methods: {
-    toggleInputs() {
-      this.ismultiSearch = !this.ismultiSearch;
-    },
-
-    formatNumber(number) {
+    const formatNumber = (number) => {
       return new Intl.NumberFormat('en-US').format(number);
-    },
+    };
 
-    searchForm() {
-      if (this.searchTerm && !this.ismultiSearch) {
-        if (this.role == "5") this.$router.push(`/sample/?search=${this.searchTerm}`);
-
-        else this.$router.push(`/client/?search=${this.searchTerm}`);
-
-      }
-      else if (this.searchTerms && this.ismultiSearch) {
-        const termsArray = this.searchTerms.split(/[\s\n]+/).filter(term => term.trim() !== '');
-        // Convert string numbers to actual numbers and remove any non-numeric entries
-
-
-        // Convert the array to a JSON string
+    const searchForm = () => {
+      if (searchTerm.value && !ismultiSearch.value) {
+        if (role.value === "5") {
+          proxy.$router.push(`/sample/?search=${searchTerm.value}`);
+        } else {
+          proxy.$router.push(`/client/?search=${searchTerm.value}`);
+        }
+      } else if (searchTerms.value && ismultiSearch.value) {
+        const termsArray = searchTerms.value.split(/[\s\n]+/).filter(term => term.trim() !== '');
         const jsonSearchTerms = JSON.stringify(termsArray);
-
-        // Encode the JSON string for URL safety
         const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
-
-
-        this.$router.push(`/client/?search=${encodedSearchTerms}`);
+        proxy.$router.push(`/client/?search=${encodedSearchTerms}`);
       }
-    },
+    };
 
-    async getData() {
+    const getData = async () => {
+      const all_counts_response = await axios.get('/api/all-counts/');
+      client_count.value = all_counts_response?.data.clients;
+      test_count.value = all_counts_response?.data.tests;
+      report_count.value = all_counts_response?.data.report_issues;
+      sample_count.value = all_counts_response?.data.blood_samples;
+    };
 
-      const all_counts_response = await this.axios.get('/api/all-counts/');
+    // Lifecycle hook equivalent to 'created'
+    onMounted(() => {
+      getData();
+    });
 
-
-
-      // set the data returned as tasks
-      this.client_count = all_counts_response?.data.clients
-      this.test_count = all_counts_response?.data.tests
-      this.report_count = all_counts_response?.data.report_issues
-      this.sample_count = all_counts_response?.data.blood_samples
-
-
-
-    },
-
-  },
-  async created() {
-    this.getData();
-  },
+    // Returning state, computed properties, and methods to the template
+    return {
+      get_date,
+      client_count,
+      test_count,
+      report_count,
+      sample_count,
+      searchTerm,
+      searchTerms,
+      ismultiSearch,
+      role,
+      toggleInputs,
+      formatNumber,
+      searchForm
+    };
+  }
 }
-
-
 </script>
-
 
 <style scoped>
 .table-responsive {

@@ -18,9 +18,6 @@ import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelVie
 
 import ClientHeightView from '@/views/sample/ClientHeightView.vue';
 
-
-import DoctorAddView from '@/views/doctor/DoctorAddView.vue';
-
 import SampleView from '@/views/sample/SampleView.vue';
 
 
@@ -334,18 +331,6 @@ const routes = [
     }
   },
 
-
-
-  {
-    path: '/doctor/add/',
-    name: 'add_doctor',
-    component: DoctorAddView,
-    meta: {
-      requiresAuth: true,
-      title: 'مستشفى صابر | اضافة طبيب ',
-
-    }
-  },
   {
     path: '/:pathMatch(.*)*',
     component: PageNotFound,

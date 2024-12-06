@@ -1,107 +1,125 @@
 <template>
-    <tbody>
-      <slot v-for="item in items" :key="item.id" :item="item"></slot>
-    </tbody>
-  </template>
-  
-  <script>
-  export default {
-    props: {
-     id: {
-        default: null,
-      },
-      apiEndpoint: {
-        type: String,
-        required: true,
-      },
+  <tbody>
+    <slot v-for="item in items" :key="item.id" :item="item"></slot>
+  </tbody>
+</template>
 
-      initialOffset: {
-        type: Number,
-        default: 0,
-      },
-      container: {
+<script>
+import { ref, watch, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue';
+
+export default {
+  props: {
+    id: {
+      default: null,
+    },
+    apiEndpoint: {
+      type: String,
+      required: true,
+    },
+    initialOffset: {
+      type: Number,
+      default: 0,
+    },
+    container: {
       type: Object,
       default: null,
     },
-    },
-    data() {
-      return {
-        items: [],
-        offset: this.initialOffset,
-        loading: false,
-        allLoaded: false,
-        limit : 0,
-      };
-    },
-    watch: {
-    container(newContainer) {
-      if (newContainer) {
-        this.attachScrollListener(newContainer);
+  },
+  setup(props) {
+    const { proxy } = getCurrentInstance(); // Access global properties
+    const items = ref([]);
+    const offset = ref(props.initialOffset);
+    const loading = ref(false);
+    const allLoaded = ref(false);
+    const limit = ref(0);
+
+    const attachScrollListener = (container) => {
+      container.addEventListener('scroll', handleScroll);
+    };
+
+    const handleScroll = () => {
+      const scrollContainer = props.container;
+      if (
+        scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 10 &&
+        !loading.value
+      ) {
+        loadItems();
       }
-    }
-  },
-  mounted() {
-    if (this.container) {
-      this.attachScrollListener(this.container);
-    }
-    this.loadItems();
-  },
-  beforeUnmount() {
-    if (this.container) {
-      this.container.removeEventListener('scroll', this.handleScroll);
-    }
-  },
-  methods: {
-    attachScrollListener(container) {
-      container.addEventListener('scroll', this.handleScroll);
-    },
-      async loadItems() {
-        if (this.allLoaded || this.loading) return;
-        this.loading = true;
-        try {
-          const response = await this.axios.get(this.apiEndpoint, {
-            params: {
-              offset: this.offset,
-              id: this.id,
-            },
-          });
-          const data = response.data;
-          if (!this.limit) this.limit = data.results.length;
+    };
 
-          this.items = [...this.items, ...data.results];
+    const loadItems = async () => {
+      if (allLoaded.value || loading.value) return;
+      loading.value = true;
+      try {
+        const response = await proxy.axios.get(props.apiEndpoint, {
+          params: {
+            offset: offset.value,
+            id: props.id,
+          },
+        });
+        const data = response.data;
+        if (!limit.value) limit.value = data.results.length;
 
-          if (data.count <= this.limit || data.results.length < this.limit) {
-            this.allLoaded = true;
-          } else {
-            this.offset += this.limit;
-          }
-        } catch (error) {
-          console.error(error);
-        } finally {
-          this.loading = false;
+        items.value = [...items.value, ...data.results];
+
+        if (data.count <= limit.value || data.results.length < limit.value) {
+          allLoaded.value = true;
+        } else {
+          offset.value += limit.value;
         }
-      },
-      handleScroll() {
-        const scrollContainer = this.container;
-        if (
-            scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - 10 &&
-            !this.loading
-        ) {
-            this.loadItems();
+      } catch (error) {
+        console.error(error);
+      } finally {
+        loading.value = false;
+      }
+    };
+
+    // Watch container prop for changes
+    watch(
+      () => props.container,
+      (newContainer) => {
+        if (newContainer) {
+          attachScrollListener(newContainer);
         }
-        },
-    },
-  };
-  </script>
-  
-  <style>
-  .infinite-scroll-container {
-    overflow-y: scroll;
-    border: 1px solid #ccc;
-  }
-  .loading {
-    text-align: center;
-    padding: 20px;
-  }
-  </style>
-  
+      }
+    );
+
+    // Lifecycle hooks
+    onMounted(() => {
+      if (props.container) {
+        attachScrollListener(props.container);
+      }
+      loadItems();
+    });
+
+    onBeforeUnmount(() => {
+      if (props.container) {
+        props.container.removeEventListener('scroll', handleScroll);
+      }
+    });
+
+    // Return all reactive data and methods
+    return {
+      items,
+      offset,
+      loading,
+      allLoaded,
+      limit,
+      loadItems,
+      handleScroll,
+    };
+  },
+};
+</script>
+
+<style>
+.infinite-scroll-container {
+  overflow-y: scroll;
+  border: 1px solid #ccc;
+}
+
+.loading {
+  text-align: center;
+  padding: 20px;
+}
+</style>
