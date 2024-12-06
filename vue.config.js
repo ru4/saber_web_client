@@ -1,9 +1,10 @@
-const { defineConfig } = require('@vue/cli-service')
+const { defineConfig } = require('@vue/cli-service');
+const webpack = require('webpack'); // Import webpack
+
 module.exports = defineConfig({
   transpileDependencies: true,
 
   configureWebpack: {
-
     optimization: {
       splitChunks: {
         chunks: 'all',
@@ -26,7 +27,15 @@ module.exports = defineConfig({
           }
         }
       }
-    }
+    },
+    plugins: [
+      // Add DefinePlugin to inject feature flags
+      new webpack.DefinePlugin({
+        __VUE_OPTIONS_API__: JSON.stringify(true), // Enable Options API
+        __VUE_PROD_DEVTOOLS__: JSON.stringify(false), // Disable devtools in production
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false) // Disable hydration mismatch details
+      })
+    ]
   },
 
   pluginOptions: {
@@ -40,4 +49,4 @@ module.exports = defineConfig({
       fullInstall: true
     }
   }
-})
+});
