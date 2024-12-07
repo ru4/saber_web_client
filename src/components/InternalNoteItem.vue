@@ -23,9 +23,9 @@
                 </a>
                 <div :class="activeDropDown ? 'show' : ''" class="dropdown-menu dropdown-menu-end" style="">
 
-                    <a v-if="internalnote.status == 1" href="#" @click="change_status"
-                        class="dropdown-item text-primary">إنهاء الملاحظة</a>
-                    <a v-else href="#" @click="change_status" class="dropdown-item text-warning">تنشيط الملاحظة</a>
+                    <button v-if="internalnote.status == 1" @click="change_status"
+                        class="dropdown-item text-primary">إنهاء الملاحظة</button>
+                    <button v-else @click="change_status" class="dropdown-item text-warning">تنشيط الملاحظة</button>
 
                 </div>
             </div>
