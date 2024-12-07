@@ -1,11 +1,10 @@
 <template>
-
-
-
-    <div class="card-footer d-flex align-items-center">
-        <p class="m-0 text-muted">عرض  من <span>{{ indexDataFrom }}</span> إلى <span>{{ indexDataTo }}</span> من مجموع <span>{{
+    <div v-if="pagination_data.count" class="card-footer d-flex align-items-center">
+        <p class="m-0 text-muted">عرض من <span>{{ indexDataFrom }}</span> إلى <span>{{ indexDataTo }}</span> من مجموع
+            <span>{{
                 pagination_data.count
-        }}</span> </p>
+            }}</span>
+        </p>
         <ul class="pagination m-0 ms-auto">
             <li class="page-item" :class="previousUrl ? '' : 'disabled'">
                 <a class="page-link" href="#" @click.prevent="loadPrev()" tabindex="-1"
@@ -33,75 +32,91 @@
             </li>
         </ul>
     </div>
+    <div v-else class="card-footer d-flex align-items-center">
+        <p class="m-0 text-muted">لا يوجد بيانات</p>
+    </div>
 </template>
 
 <script>
+import { ref, watch, getCurrentInstance } from 'vue';
 
 export default {
     props: ['pagination_data', 'urlArgs'],
 
-    data() {
-        return {
+    setup(props) {
+        const { proxy } = getCurrentInstance();
+        const router = proxy.$router;
+        const route = proxy.$route;
 
-            nextUrl: '',
-            previousUrl: '',
-            indexDataFrom:"",
-            indexDataTo:"",
-            results_count:"",
+        // Reactive state variables
+        const nextUrl = ref('');
+        const previousUrl = ref('');
+        const indexDataFrom = ref('');
+        const indexDataTo = ref('');
+        const results_count = ref('');
 
-        }
-    },
-    methods: {
-        get_queryString(url){
+        // Helper function to extract query string from URL
+        const get_queryString = (url) => {
             const url_obj = new URL(url);
-            const queryString = url_obj.search;
-            return queryString
-        },
-        loadNext() {
+            return url_obj.search;
+        };
+
+        // Load next page logic
+        const loadNext = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            const queryString = this.get_queryString(this.nextUrl)
-            this.$router.push(queryString, { silent: true });
-            this.getIndexingDetails(this.nextUrl);
-            
+            const queryString = get_queryString(nextUrl.value);
+            router.push(queryString, { silent: true });
+            getIndexingDetails(nextUrl.value);
+        };
 
-        },
-        loadPrev() {
+        // Load previous page logic
+        const loadPrev = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            const queryString = this.get_queryString(this.previousUrl)
-            this.$router.push(queryString, { silent: true });
-            this.getIndexingDetails(this.nextUrl);
-        },
+            const queryString = get_queryString(previousUrl.value);
+            router.push(queryString, { silent: true });
+            getIndexingDetails(previousUrl.value);
+        };
 
-        getIndexingDetails(url)
-        {
-            if(url){
-            let offset = this.$route.query.offset;
-            let limit = this.$route.query.limit;
-            this.indexDataFrom = offset
-            this.indexDataTo = limit
-            this.pagination_data.count
-
-
+        // Fetch indexing data logic
+        const getIndexingDetails = (url) => {
+            if (url) {
+                const offset = route.query.offset;
+                const limit = route.query.limit;
+                indexDataFrom.value = offset;
+                indexDataTo.value = limit;
             }
-        }
+        };
+
+        // Watch for changes in pagination data
+        watch(
+            () => props.pagination_data,
+            (newPaginationData) => {
+                results_count.value = newPaginationData.results?.length;
+
+                const offset = parseInt(route.query.offset || 0) + 1;
+                const limit = parseInt(route.query.limit || results_count.value);
+
+                indexDataFrom.value = offset;
+                indexDataTo.value = offset + limit - 1 > newPaginationData.count
+                    ? newPaginationData.count
+                    : offset + limit - 1;
+
+                nextUrl.value = newPaginationData.next;
+                previousUrl.value = newPaginationData.previous;
+            },
+            { immediate: true } // Ensures the watcher runs immediately
+        );
+
+        return {
+            nextUrl,
+            previousUrl,
+            indexDataFrom,
+            indexDataTo,
+            results_count,
+            loadNext,
+            loadPrev,
+            getIndexingDetails,
+        };
     },
-
-    watch: {
-        // You can also set up a watcher for name here if you like
-        pagination_data() {
-            this.results_count = this.pagination_data.results?.length;
-
-            let offset = parseInt(this.$route.query.offset || 0)+1;
-            let limit = parseInt(this.$route.query.limit || this.results_count );
-            this.indexDataFrom = offset;
-            this.indexDataTo = (offset + limit - 1) > this.pagination_data.count ? this.pagination_data.count : (offset + limit - 1)
-            this.pagination_data.count
-
-            this.nextUrl = this.pagination_data.next;
-            this.previousUrl = this.pagination_data.previous;
-            
-        }
-    }
-}
-
+};
 </script>

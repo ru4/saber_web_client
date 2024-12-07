@@ -191,9 +191,7 @@
                                 </table>
                             </div>
                             <!-- pagination -->
-                            <template v-if="clients">
-                                <PaginationBar :pagination_data=pagination_data />
-                            </template>
+                            <PaginationBar :pagination_data=pagination_data />
                         </div>
                     </div>
 

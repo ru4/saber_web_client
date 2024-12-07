@@ -5,13 +5,19 @@
 </template>
 
 <script>
+import { computed, getCurrentInstance } from 'vue';
+
 export default {
-  computed: {
-    isLoading() {
-      return this.$store.getters.isLoading; // Accessing isLoading state from Vuex store
-    }
+  setup() {
+    // Access the global store
+    const { proxy } = getCurrentInstance();
+    const isLoading = computed(() => proxy.$store.getters.isLoading);
+
+    return {
+      isLoading
+    };
   }
-}
+};
 </script>
 
 <style>

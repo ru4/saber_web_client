@@ -6,8 +6,9 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <h1 class="navbar-brand navbar-brand-autodark">
-               <a href="/">
-                    <img src="@/assets/logo.png" height="80" alt="مستشفى صابر | الشهادات الطبية" class="navbar-brand navbar-brand-autodark">
+                <a href="/">
+                    <img src="@/assets/logo.png" height="80" alt="مستشفى صابر | الشهادات الطبية"
+                        class="navbar-brand navbar-brand-autodark">
                 </a>
             </h1>
 
@@ -17,7 +18,7 @@
                 </div>
 
             </div>
-            <div class="collapse navbar-collapse" :class="isMenuShowen?'show':''" id="navbar-menu">
+            <div class="collapse navbar-collapse" :class="isMenuShowen ? 'show' : ''" id="navbar-menu">
                 <ul class="navbar-nav pt-lg-3">
                     <li class="nav-item dropdown">
                         <a @click="dropdownToggle()" class="nav-link dropdown-toggle" href="#" role="button"
@@ -35,7 +36,7 @@
                         </a>
 
                         <!-- dropedown -->
-                        <div class="dropdown-menu" :class="{'show': isUserDropActive}">
+                        <div class="dropdown-menu" :class="{ 'show': isUserDropActive }">
                             <div class="dropdown-menu-columns">
                                 <div class="dropdown-menu-column">
                                     <button @click="logout()" class="dropdown-item">
@@ -61,7 +62,7 @@
                         <div class="dropdown-divider"></div>
                     </li>
 
-                    <li class="nav-item" :class="{'active': $route.name === 'home'}">
+                    <li class="nav-item" :class="{ 'active': $route.name === 'home' }">
                         <router-link to="/" class="nav-link">
                             <span class="nav-link-icon d-md-none d-lg-inline-block">
                                 <!-- Download SVG icon from http://tabler-icons.io/i/home -->
@@ -80,48 +81,51 @@
                         </router-link>
                     </li>
                     <template v-if="role == 1 || role == 5 || role == 4">
-                    <li class="nav-item" :class="{'active': $route.name === 'sample'}">
-                        <router-link to="/sample/" class="nav-link">
-                            <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-test-pipe-2" width="44" height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                <path d="M15 3v15a3 3 0 0 1 -6 0v-15" />
-                                <path d="M9 12h6" />
-                                <path d="M8 3h8" />
-                                </svg>
-                            </span>
-                            <span class="nav-link-title">
-                                العينات
-                            </span>
-                        </router-link>
-                    </li>
+                        <li class="nav-item" :class="{ 'active': $route.name === 'sample' }">
+                            <router-link to="/sample/" class="nav-link">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        class="icon icon-tabler icon-tabler-test-pipe-2" width="44" height="44"
+                                        viewBox="0 0 24 24" stroke-width="1.5" stroke="#ffffff" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path d="M15 3v15a3 3 0 0 1 -6 0v-15" />
+                                        <path d="M9 12h6" />
+                                        <path d="M8 3h8" />
+                                    </svg>
+                                </span>
+                                <span class="nav-link-title">
+                                    العينات
+                                </span>
+                            </router-link>
+                        </li>
                     </template>
                     <template v-if="role == 1 || role == 5">
-                    <li class="nav-item" :class="{'active': $route.name === 'report'}">
-                        <router-link to="/report/" class="nav-link">
-                            <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                <!-- Download SVG icon from http://tabler-icons.io/i/clipboard-list -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path
-                                        d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
-                                    <rect x="9" y="3" width="6" height="4" rx="2" />
-                                    <line x1="9" y1="12" x2="9.01" y2="12" />
-                                    <line x1="13" y1="12" x2="15" y2="12" />
-                                    <line x1="9" y1="16" x2="9.01" y2="16" />
-                                    <line x1="13" y1="16" x2="15" y2="16" />
-                                </svg>
-                            </span>
-                            <span class="nav-link-title">
-                                الفحوصات
-                            </span>
-                        </router-link>
-                    </li>
+                        <li class="nav-item" :class="{ 'active': $route.name === 'report' }">
+                            <router-link to="/report/" class="nav-link">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <!-- Download SVG icon from http://tabler-icons.io/i/clipboard-list -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path
+                                            d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" />
+                                        <rect x="9" y="3" width="6" height="4" rx="2" />
+                                        <line x1="9" y1="12" x2="9.01" y2="12" />
+                                        <line x1="13" y1="12" x2="15" y2="12" />
+                                        <line x1="9" y1="16" x2="9.01" y2="16" />
+                                        <line x1="13" y1="16" x2="15" y2="16" />
+                                    </svg>
+                                </span>
+                                <span class="nav-link-title">
+                                    الفحوصات
+                                </span>
+                            </router-link>
+                        </li>
                     </template>
 
-                    <li class="nav-item" :class="{'active': $route.name === 'client'}">
+                    <li class="nav-item" :class="{ 'active': $route.name === 'client' }">
 
                         <router-link to="/client/" class="nav-link">
                             <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -142,24 +146,25 @@
                         </router-link>
                     </li>
                     <template v-if="role == 1 || role == 3">
-                    <li class="nav-item" :class="{'active': $route.name === 'add_client'}">
-                        <router-link to="/client/add/" class="nav-link">
-                            <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                <!-- Download SVG icon from http://tabler-icons.io/i/home -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user-plus"
-                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                    <circle cx="9" cy="7" r="4"></circle>
-                                    <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
-                                    <path d="M16 11h6m-3 -3v6"></path>
-                                </svg>
-                            </span>
-                            <span class="nav-link-title">
-                                إضافة عميل جديد
-                            </span>
-                        </router-link>
-                    </li>
+                        <li class="nav-item" :class="{ 'active': $route.name === 'add_client' }">
+                            <router-link to="/client/add/" class="nav-link">
+                                <span class="nav-link-icon d-md-none d-lg-inline-block">
+                                    <!-- Download SVG icon from http://tabler-icons.io/i/home -->
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        class="icon icon-tabler icon-tabler-user-plus" width="24" height="24"
+                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+                                        <path d="M16 11h6m-3 -3v6"></path>
+                                    </svg>
+                                </span>
+                                <span class="nav-link-title">
+                                    إضافة عميل جديد
+                                </span>
+                            </router-link>
+                        </li>
                     </template>
 
 
@@ -167,7 +172,7 @@
                         <li class="nav-item">
                             <div class="dropdown-divider"></div>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('user')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('user') }">
                             <router-link to="/admin/users/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <!-- Download SVG icon from http://tabler-icons.io/i/home -->
@@ -187,7 +192,7 @@
                                 </span>
                             </router-link>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('logs')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('logs') }">
                             <router-link to="/admin/logs/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <!-- Download SVG icon from http://tabler-icons.io/i/notes -->
@@ -206,7 +211,7 @@
                                 </span>
                             </router-link>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('moderations')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('moderations') }">
                             <router-link to="/admin/moderations/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <!-- Download SVG icon from http://tabler-icons.io/i/checkup-list -->
@@ -227,13 +232,22 @@
                                 </span>
                             </router-link>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('block_list')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('block_list') }">
                             <router-link to="/admin/block-list/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14.274 10.291a4 4 0 1 0 -5.554 -5.58m-.548 3.453a4.01 4.01 0 0 0 2.62 2.65" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 1.147 .167m2.685 2.681a4 4 0 0 1 .168 1.152v2" /><line x1="3" y1="3" x2="21" y2="21" /></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <path
+                                            d="M14.274 10.291a4 4 0 1 0 -5.554 -5.58m-.548 3.453a4.01 4.01 0 0 0 2.62 2.65" />
+                                        <path
+                                            d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 1.147 .167m2.685 2.681a4 4 0 0 1 .168 1.152v2" />
+                                        <line x1="3" y1="3" x2="21" y2="21" />
+                                    </svg>
                                 </span>
                                 <span class="nav-link-title">
-                                   قائمة الحظر
+                                    قائمة الحظر
                                 </span>
                             </router-link>
                         </li>
@@ -243,18 +257,25 @@
                         <li class="nav-item">
                             <div class="dropdown-divider"></div>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('office')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('office') }">
                             <router-link to="/office/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <!-- Download SVG icon from http://tabler-icons.io/i/archive -->
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="3" y="4" width="18" height="4" rx="2" /><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" /><line x1="10" y1="12" x2="14" y2="12" /></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
+                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                                        <rect x="3" y="4" width="18" height="4" rx="2" />
+                                        <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+                                        <line x1="10" y1="12" x2="14" y2="12" />
+                                    </svg>
                                 </span>
                                 <span class="nav-link-title">
                                     المكاتب
                                 </span>
                             </router-link>
                         </li>
-                        <li class="nav-item" :class="{'active': $route.name.includes('agent')}">
+                        <li class="nav-item" :class="{ 'active': $route.name.includes('agent') }">
                             <router-link to="/agent/" class="nav-link">
                                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                                     <!-- Download SVG icon from http://tabler-icons.io/i/notes -->
@@ -273,7 +294,7 @@
                                 </span>
                             </router-link>
                         </li>
-                      
+
                     </template>
                 </ul>
 
@@ -284,44 +305,49 @@
 </template>
 
 <script>
+import { ref, computed, getCurrentInstance } from 'vue';
 import AuthService from '@/services/AuthService.js';
+
 export default {
-    computed: {
-        username() {
-        return this.$store.getters.getUser.username; // Accessing isLoading state from Vuex store
-      },
-      role(){
-        return this.$store.getters.getUser.role; // Accessing isLoading state from Vuex store
+    setup() {
+        const { proxy } = getCurrentInstance();
+        const store = proxy.$store;
+        const router = proxy.$router;
 
-      },
-      isLoggedIn(){
-        return this.$store.getters.isLoggedIn; // Accessing isLoading state from Vuex store
+        // Reactive state
+        const isUserDropActive = ref(false);
+        const isMenuShowen = ref(false);
 
-      }
-    },
+        // Computed properties to replace Options API's computed
+        const username = computed(() => store.getters.getUser.username);
+        const role = computed(() => store.getters.getUser.role);
+        const isLoggedIn = computed(() => store.getters.isLoggedIn);
 
-    data() {
+        // Methods
+        const logout = async () => {
+            await AuthService.logout(proxy.axios);
+            store.dispatch('logout');
+            router.push('/login/');
+        };
+
+        const dropdownToggle = () => {
+            isUserDropActive.value = !isUserDropActive.value;
+        };
+
+        const sideToggle = () => {
+            isMenuShowen.value = !isMenuShowen.value;
+        };
+
         return {
-            isUserDropActive: false,
-            isMenuShowen: false,
-        }
+            isUserDropActive,
+            isMenuShowen,
+            username,
+            role,
+            isLoggedIn,
+            logout,
+            dropdownToggle,
+            sideToggle,
+        };
     },
-
-    methods: {
-        async logout() {
-            await AuthService.logout(this.axios);
-            this.$store.dispatch('logout');
-            this.$router.push('/login/');
-
-        },
-        dropdownToggle() {
-            this.isUserDropActive = !this.isUserDropActive;
-        },
-        sideToggle() {
-            this.isMenuShowen = !this.isMenuShowen;
-        }
-    },
-
 };
-
 </script>

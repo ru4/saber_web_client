@@ -6,14 +6,14 @@
 </template>
 
 <script>
-import { defineComponent, ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { BarChart } from 'vue-chart-3';
 import { Chart, registerables } from 'chart.js';
 import axios from 'axios';
 
 Chart.register(...registerables);
 
-export default defineComponent({
+export default ({
     name: 'ClientsChart',
     components: { BarChart },
     setup() {
