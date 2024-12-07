@@ -130,7 +130,7 @@
 
                                                                 <div class="invalid-feedback">{{
                                                                     form_errors.notes?.[0]
-                                                                    }}
+                                                                }}
                                                                 </div>
                                                             </div>
 
@@ -406,6 +406,14 @@ export default {
             return true; // Implement your validation logic here if needed
         };
 
+        const editImage = (event) => {
+            const fileInput = event.target.files[0];
+            if (fileInput) {
+                form.value.photo = fileInput; // Save the file object
+            } else {
+                form.value.photo = '';
+            }
+        };
         const submitForm = async () => {
             if (!office_details_is_valid()) return;
 
@@ -498,6 +506,7 @@ export default {
             office_details_is_valid,
             submitForm,
             getData,
+            editImage
         };
     }
 };
