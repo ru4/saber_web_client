@@ -5,6 +5,7 @@ module.exports = defineConfig({
   transpileDependencies: true,
 
   configureWebpack: {
+    devtool: 'source-map',
     optimization: {
       splitChunks: {
         chunks: 'all',
@@ -50,5 +51,6 @@ module.exports = defineConfig({
       compositionOnly: false,
       fullInstall: true
     }
-  }
+  },
+
 });
