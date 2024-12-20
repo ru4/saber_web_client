@@ -9,14 +9,9 @@
           <div class="row align-items-center">
             <div class="col">
               <!-- Page pre-title -->
-              <div class="page-pretitle">
-              </div>
-              <h2 v-if="form.id" class="page-title">
-                تعديل مندوب
-              </h2>
-              <h2 v-else class="page-title">
-                إضافة مندوب جديد
-              </h2>
+              <div class="page-pretitle"></div>
+              <h2 v-if="form.id" class="page-title">تعديل مندوب</h2>
+              <h2 v-else class="page-title">إضافة مندوب جديد</h2>
             </div>
           </div>
         </div>
@@ -26,9 +21,11 @@
           <div class="row row-cards">
             <div class="col-12">
               <form v-on:submit.prevent="submitForm" class="card card-md">
-                <div v-if="form_errors" class="invalid-feedback">{{ form_errors.non_field_errors }}</div>
+                <div v-if="form_errors" class="invalid-feedback">
+                  {{ form_errors.non_field_errors }}
+                </div>
                 <div class="card-header">
-                  <h4 class="card-title">بيانات المندوب </h4>
+                  <h4 class="card-title">بيانات المندوب</h4>
                 </div>
                 <div class="card-body">
                   <div v-if="form.id && form.moderation_status == 0" class="row">
@@ -41,41 +38,42 @@
                           </div>
                           <div>
                             <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">هذا العنصر لازال يتطلب موافقة المدير على التعديلات</div>
+                            <div class="text-muted">
+                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
                   <div class="row">
-
                     <div class="col-12 col-lg-6">
                       <label class="form-label">البيانات الأساسية</label>
                       <fieldset class="form-fieldset col-12 mb-4">
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
-                            <input class="form-control" :class="form_errors.name ? 'is-invalid' : ''"
-                              v-model="form.name" placeholder="الأسم" />
-                            <div class="invalid-feedback">{{ form_errors.name?.[0] }}</div>
+                            <input
+                              autocomplete="off"
+                              class="form-control"
+                              :class="form_errors.name ? 'is-invalid' : ''"
+                              v-model="form.name"
+                              placeholder="الأسم"
+                            />
+                            <div class="invalid-feedback">
+                              {{ form_errors.name?.[0] }}
+                            </div>
                           </div>
-
-
-
                         </div>
                       </fieldset>
-
                     </div>
-
                   </div>
-
-
                 </div>
 
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
                     <!-- <a href="#" class="btn btn-link">إلغاء</a> -->
-                    <button type="submit" class="btn btn-primary ms-auto">حفظ </button>
+                    <button type="submit" class="btn btn-primary ms-auto">حفظ</button>
                   </div>
                 </div>
               </form>
@@ -91,28 +89,28 @@
 </template>
 
 <script>
-import { ref, onMounted, getCurrentInstance } from 'vue';
-import FooterBar from '@/components/FooterBar.vue';
-import SideBar from '@/components/SideBar.vue';
+import { ref, onMounted, getCurrentInstance } from "vue";
+import FooterBar from "@/components/FooterBar.vue";
+import SideBar from "@/components/SideBar.vue";
 
 export default {
   components: {
     FooterBar,
-    SideBar
+    SideBar,
   },
   setup() {
     // Accessing axios and other global properties
     const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;  // Access axios from global properties
+    const axios = proxy.axios; // Access axios from global properties
 
     // Reactive state
     const form = ref({
-      id: '',
-      name: '',
-      moderation_status: ''
+      id: "",
+      name: "",
+      moderation_status: "",
     });
 
-    const msg = ref('');
+    const msg = ref("");
     const form_errors = ref([]);
 
     // Methods
@@ -131,7 +129,7 @@ export default {
           msg.value = error_obj.message;
           if (error_obj.response.data) form_errors.value = error_obj.response.data;
         } else {
-          proxy.$router.replace('/agent/');
+          proxy.$router.replace("/agent/");
         }
       } catch (error) {
         console.error(error);
@@ -163,8 +161,8 @@ export default {
       msg,
       form_errors,
       submitForm,
-      getData
+      getData,
     };
-  }
+  },
 };
 </script>
