@@ -76,6 +76,18 @@ const routes = [
     }
   },
   {
+    path: '/admin/moderations/:content_type_id/:object_id/',
+    name: 'moderations_object',
+    component: ModerationsView,
+    meta: {
+      requiresAuth: true,
+      title: ' عمستشفى صابر | عمليات التعديل على العنصر ',
+
+    }
+  },
+
+
+  {
     path: '/admin/moderations/',
     name: 'moderations',
     component: ModerationsView,
@@ -85,6 +97,8 @@ const routes = [
 
     }
   },
+
+
   {
     path: '/admin/block-list/',
     name: 'block_list',
