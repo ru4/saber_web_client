@@ -8,6 +8,7 @@ import ClientDetailView from '@/views/client/ClientDetailView.vue';
 import AgentView from '@/views/agent/AgentView.vue';
 import AgentAddView from '@/views/agent/AgentAddView.vue';
 
+import ClientStatisticsView from '@/views/admin/ClientStatisticsView.vue';
 
 import OfficeView from '@/views/office/OfficeView.vue';
 import OfficeAddView from '@/views/office/OfficeAddView.vue';
@@ -65,6 +66,18 @@ const routes = [
 
     }
   },
+
+  {
+    path: '/admin/client-statistics/',
+    name: 'client_statistics',
+    component: ClientStatisticsView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر |  احصائيات العملاء ',
+
+    }
+  },
+
   {
     path: '/admin/logs/',
     name: 'logs',
