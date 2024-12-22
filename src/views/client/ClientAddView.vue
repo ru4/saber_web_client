@@ -437,11 +437,11 @@ export default {
 
     // Methods
     const onOfficeSelect = (selectedValue) => {
-      form.value.office = selectedValue.id;
+      form.value.office = selectedValue?.id || null;
     };
 
     const onAgentSelect = (selectedValue) => {
-      form.value.agent = selectedValue.id;
+      form.value.agent = selectedValue?.id || null;
     };
 
     const searchOffices = async (officeSearchQuery) => {
