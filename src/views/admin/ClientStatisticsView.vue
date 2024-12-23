@@ -159,8 +159,8 @@ export default {
     const store = proxy.$store;
 
     // Reactive state
-    const selected_office = ref({});
-    const selected_agent = ref({});
+    const selected_office = ref("");
+    const selected_agent = ref("");
 
     const officeSearchQuery = ref("");
     const agentSearchQuery = ref("");
@@ -262,12 +262,17 @@ export default {
       urlArgs.value = window.location.search;
       await getData(urlArgs.value);
 
-      selected_office.value.name = router.currentRoute.value.query.office_name || null;
-      selected_office.value.id = router.currentRoute.value.query.office || null;
+      if (router.currentRoute.value.query.office) {
+        selected_office.value = {};
+        selected_office.value.name = router.currentRoute.value.query.office_name;
+        selected_office.value.id = router.currentRoute.value.query.office;
+      }
 
-      selected_agent.value.name = router.currentRoute.value.query.agent_name || null;
-      selected_agent.value.id = router.currentRoute.value.query.agent || null;
-
+      if (router.currentRoute.value.query.agent) {
+        selected_agent.value = {};
+        selected_agent.value.name = router.currentRoute.value.query.agent_name;
+        selected_agent.value.id = router.currentRoute.value.query.agent;
+      }
       if (router.currentRoute.value.query.fromDate) {
         date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
       }
