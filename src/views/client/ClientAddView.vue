@@ -414,7 +414,7 @@ export default {
       application_no: "",
       letter_no: "",
       office: "",
-      agent: "",
+      agent: 1, // Default to the main office
       notes: "",
     });
     const nationality_choices = ref([]);
@@ -423,7 +423,10 @@ export default {
     const officeSearchQuery = ref("");
     const selected_office = ref("");
     const agentSearchQuery = ref("");
-    const selected_agent = ref("");
+    const selected_agent = ref({
+      id: 1,
+      name: "المركز الرئيسي", // Default to the main office
+    });
     const offices = ref([]);
     const agents = ref([]);
     const form_errors = ref([]);
