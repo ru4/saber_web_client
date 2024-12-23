@@ -100,6 +100,8 @@
                 <table class="table table-vcenter text-nowrap table-striped table-hover">
                   <thead>
                     <tr>
+                      <th class="text-right">#</th>
+
                       <th class="text-right">العميل</th>
                       <th class="text-right">رقم الجواز</th>
                       <th class="text-right">تاريخ الانشاء</th>
@@ -107,6 +109,9 @@
                   </thead>
                   <tbody>
                     <tr v-for="client in clients" :key="client.id">
+                      <td class="text-right">
+                        {{ client.index }}
+                      </td>
                       <td class="text-right">
                         {{ client.name }}
                       </td>
