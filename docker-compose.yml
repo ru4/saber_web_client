@@ -7,6 +7,7 @@ services:
     container_name: nq_node
     volumes:
       - ext_web_data:/vue-ui/dist
+    command: [ "tail", "-f", "/dev/null" ]
 
 volumes:
   ext_web_data:
