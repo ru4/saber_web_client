@@ -13,5 +13,10 @@ RUN npm install --legacy-peer-deps
 # Copy the rest of the application files
 COPY . .
 
+COPY ./entrypoint.sh ./
+
+RUN chmod +x entrypoint.sh
+
 # Build the project for production
-RUN npm run build
+#RUN npm run build
+ENTRYPOINT ["bash", "/vue-ui/entrypoint.sh"]
