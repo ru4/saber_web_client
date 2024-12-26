@@ -20,12 +20,11 @@
           <div class="col-12">
             <div class="card">
               <div class="card-body border-bottom py-3">
-                <div class="d-flex">
+                <div>
                   <div class="text-muted">
                     المكتب
                     <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
                       <v-select
-                        class="form-control"
                         v-model="selected_office"
                         :options="offices"
                         :searchable="true"
@@ -37,7 +36,6 @@
                     المندوب
                     <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
                       <v-select
-                        class="form-control"
                         v-model="selected_agent"
                         :options="agents"
                         :searchable="true"

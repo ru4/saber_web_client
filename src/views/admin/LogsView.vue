@@ -23,14 +23,7 @@
               <!-- <h3 class="card-title">العملاء</h3> -->
               <!-- </div> -->
               <div class="card-body border-bottom py-3">
-                <div class="d-flex">
-                  <!-- <div class="text-muted"> -->
-                  <!-- عرض -->
-                  <!-- <div class="mx-2 d-inline-block"> -->
-                  <!-- <input type="text" class="form-control form-control-sm" value="10" size="3" aria-label=""> -->
-                  <!-- </div> -->
-                  <!-- عملاء -->
-                  <!-- </div> -->
+                <div>
                   <div class="text-muted">
                     السجل
                     <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
