@@ -9,10 +9,19 @@ export function removeTime(date) {
 
 export function formate_datetime(date) {
   const a = moment(date);
-  const check = a.isValid();
-  if (check) return moment(date).format('YYYY-MM-DDTHH:mm:ss');
-  return date;
+  if (a.isValid()) {
+    // Option 1: December 26, 2024 5:06 PM
+    // return a.format('MMMM D, YYYY h:mm A');
 
+    // Option 2: 26 Dec 2024 17:06
+    //return a.format('D MMM YYYY HH:mm');
+
+    // Option 3: Thu, Dec 26, 2024 5:06 PM
+    // return a.format('ddd, MMM D, YYYY h:mm A');
+    return a.format('YYYY-MM-DD  HH:mm'); // Using DD-MM-YYYY format
+
+  }
+  return date;
 
 }
 
