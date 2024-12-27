@@ -572,10 +572,10 @@ export default {
     };
 
     // Lifecycle hook
-    onMounted(() => {
+    onMounted(async () => {
       form.value.id = proxy.$route.params.id;
-      getData();
-      initialForm.value = JSON.parse(JSON.stringify(form.value));
+      await getData();
+      initialForm.value = { ...form.value };
     });
 
     // Return the reactive properties, computed, and methods to the template
