@@ -180,7 +180,7 @@ export default {
       form.value.blood_test_uid = proxy.$route.params.blood_test_uid;
       form.value.client = proxy.$route.params.id;
       await getData();
-      initialForm.value = JSON.parse(JSON.stringify(form.value));
+      initialForm.value = { ...form.value };
     });
 
     // Return values and methods for template

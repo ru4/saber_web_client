@@ -255,7 +255,7 @@ export default {
     onMounted(async () => {
       form.value.id = proxy.$route.params.id;
       await getData();
-      initialForm.value = JSON.parse(JSON.stringify(form.value)); // Deep copy
+      initialForm.value = { ...form.value };
     });
 
     // Return all the reactive state, methods, and computed properties
