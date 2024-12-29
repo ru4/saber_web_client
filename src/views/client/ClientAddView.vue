@@ -265,24 +265,33 @@
                           </div>
                           <div class="col-12">
                             <div class="form-label">الصورة الشخصية للعميل</div>
-                            <input
-                              autocomplete="off"
-                              ref="file"
-                              type="file"
-                              class="form-control"
-                              :class="form_errors.photo ? 'is-invalid' : ''"
-                              @change="editImage"
-                              accept="image/*"
-                            />
+
+                            <div>
+                              <input
+                                autocomplete="off"
+                                ref="file"
+                                type="file"
+                                class="form-control"
+                                :class="form_errors.photo ? 'is-invalid' : ''"
+                                @change="editImage"
+                                accept="image/*"
+                              />
+                              <a
+                                class="input-group-text"
+                                v-if="form.photo && !form.photo?.name"
+                                :href="form.photo"
+                                target="_blank"
+                              >
+                                <span
+                                  class="avatar avatar-md ms-2"
+                                  :style="{ backgroundImage: `url(${form.photo})` }"
+                                ></span>
+                              </a>
+                            </div>
+
                             <div class="invalid-feedback">
                               {{ form_errors.photo?.[0] }}
                             </div>
-                            <a
-                              v-if="form.photo && !form.photo?.name"
-                              :href="form.photo"
-                              target="_blank"
-                              >{{ form.photo }}</a
-                            >
                           </div>
                         </div>
                       </fieldset>
