@@ -4,4 +4,4 @@
 npm run build
 
 # Keep container running
-tail -f /dev/null
+# tail -f /dev/null
