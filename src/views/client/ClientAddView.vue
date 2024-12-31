@@ -287,6 +287,18 @@
                                   :style="{ backgroundImage: `url(${form.photo})` }"
                                 ></span>
                               </a>
+
+                              <a
+                                class="input-group-text"
+                                v-else-if="imageTempUrl"
+                                :href="imageTempUrl"
+                                target="_blank"
+                              >
+                                <span
+                                  class="avatar avatar-md ms-2"
+                                  :style="{ backgroundImage: `url(${imageTempUrl})` }"
+                                ></span>
+                              </a>
                             </div>
 
                             <div class="invalid-feedback">
@@ -442,6 +454,9 @@ export default {
     const initialForm = ref(null);
     const loading = ref(false);
 
+    // Reactive reference to store the image URL
+    const imageTempUrl = ref(null);
+
     // Computed property
     const isFormChanged = computed(() => {
       return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
@@ -516,6 +531,7 @@ export default {
       const fileInput = event.target.files[0];
       if (fileInput) {
         form.value.photo = fileInput; // Save the file object
+        imageTempUrl.value = URL.createObjectURL(fileInput); // Save the image URL
       } else {
         form.value.photo = "";
       }
@@ -614,6 +630,7 @@ export default {
       submitForm,
       getData,
       editImage,
+      imageTempUrl,
     };
   },
 };
