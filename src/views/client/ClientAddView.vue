@@ -276,6 +276,9 @@
                                 @change="editImage"
                                 accept="image/*"
                               />
+                              <div class="invalid-feedback">
+                                {{ form_errors.photo?.[0] }}
+                              </div>
                               <a
                                 class="input-group-text"
                                 v-if="form.photo && !form.photo?.name"
@@ -299,10 +302,6 @@
                                   :style="{ backgroundImage: `url(${imageTempUrl})` }"
                                 ></span>
                               </a>
-                            </div>
-
-                            <div class="invalid-feedback">
-                              {{ form_errors.photo?.[0] }}
                             </div>
                           </div>
                         </div>
