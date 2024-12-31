@@ -6,13 +6,14 @@ FROM node:18-slim
 # Set the working directory inside the container
 WORKDIR /vue-ui
 
-# Copy the package.json and install dependencies
-COPY ./package*.json ./
-RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application files
 COPY . .
 
+# Install the dependencies
+RUN npm install
+
+# Copy the entrypoint script to build the project in the volume
 COPY ./entrypoint.sh ./
 
 RUN chmod +x entrypoint.sh
