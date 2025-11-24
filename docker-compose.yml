@@ -5,6 +5,7 @@ services:
       context: .
     image: nq_node
     container_name: nq_node
+    command: [ "npm", "run", "build" ]
     volumes:
       - ext_web_data:/vue-ui/dist
 
