@@ -152,7 +152,7 @@
                         <div class="col-3">
                           <label class="form-label">الجنسية</label>
                           <div class="form-control-plaintext">
-                            {{ get_nationality(client.nationality) }}
+                            {{ client.nationality_display }}
                           </div>
                         </div>
                         <div class="col-3">
@@ -164,7 +164,7 @@
                         <div class="col-3">
                           <label class="form-label">الحالة الاجتماعية</label>
                           <div class="form-control-plaintext">
-                            {{ get_marital_status(client.marital_status) }}
+                            {{ client.marital_status_display }}
                           </div>
                         </div>
                       </div>
@@ -861,8 +861,6 @@ export default {
     const client = ref({});
     const reports = ref([]);
     const height_blood_samples = ref([]);
-    const nationality_choices = ref([]);
-    const marital_status_choices = ref([]);
 
     const showModal = ref(false);
     const selectedClientId = ref(null);
@@ -907,15 +905,6 @@ export default {
           height_blood_samples_response = await axios.get(
             `/api/sample/?client=${client.value?.id}`
           );
-        }
-
-        const options_response = await axios.options("/api/client/");
-
-        if (options_response) {
-          nationality_choices.value =
-            options_response.data.actions.POST.nationality.choices;
-          marital_status_choices.value =
-            options_response.data.actions.POST.marital_status.choices;
         }
 
         if (response) client.value = response.data;
@@ -992,14 +981,6 @@ export default {
       return client.value.letter_date;
     };
 
-    const get_nationality = (key) => {
-      return nationality_choices.value.find((o) => o.value === key)?.display_name;
-    };
-
-    const get_marital_status = (key) => {
-      return marital_status_choices.value.find((o) => o.value === key)?.display_name;
-    };
-
     // Lifecycle hook
     onMounted(() => {
       client.value.id = proxy.$route.params.id;
@@ -1011,8 +992,6 @@ export default {
       client,
       reports,
       height_blood_samples,
-      nationality_choices,
-      marital_status_choices,
       showModal,
       selectedClientId,
       note,
@@ -1033,8 +1012,6 @@ export default {
       creat_new_issue,
       get_last_date_tests,
       get_letter_date,
-      get_nationality,
-      get_marital_status,
       formate_datetime,
     };
   },
