@@ -239,15 +239,20 @@
                           </div>
                           <div class="col-6 mb-3">
                             <label class="form-label">المهنة</label>
-                            <input
-                              autocomplete="off"
+                            <v-select
                               class="form-control"
-                              :class="form_errors.occupation ? 'is-invalid' : ''"
-                              v-model="form.occupation"
-                              placeholder="المهنة"
+                              :class="form_errors.occupation_ref ? 'is-invalid' : ''"
+                              v-model="selected_occupation"
+                              :options="occupations"
+                              :searchable="true"
+                              label="name"
+                              placeholder="ابحث عن المهنة"
+                              @search="searchOccupations"
+                              :loading="loading"
+                              @update:modelValue="onOccupationSelect"
                             />
                             <div class="invalid-feedback">
-                              {{ form_errors.occupation?.[0] }}
+                              {{ form_errors.occupation_ref?.[0] }}
                             </div>
                           </div>
                           <div class="col-6 mb-3">
@@ -300,6 +305,37 @@
                                 <span
                                   class="avatar avatar-md ms-2"
                                   :style="{ backgroundImage: `url(${imageTempUrl})` }"
+                                ></span>
+                              </a>
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <div class="form-label">صورة الجواز</div>
+
+                            <div>
+                              <input
+                                autocomplete="off"
+                                ref="file"
+                                type="file"
+                                class="form-control"
+                                :class="form_errors.passport ? 'is-invalid' : ''"
+                                @change="
+                                  (event) => (form.passport = event.target.files[0])
+                                "
+                                accept="image/*"
+                              />
+                              <div class="invalid-feedback">
+                                {{ form_errors.passport?.[0] }}
+                              </div>
+                              <a
+                                class="input-group-text"
+                                v-if="form.passport && !form.passport?.name"
+                                :href="form.passport"
+                                target="_blank"
+                              >
+                                <span
+                                  class="avatar avatar-md ms-2"
+                                  :style="{ backgroundImage: `url(${form.passport})` }"
                                 ></span>
                               </a>
                             </div>
@@ -427,9 +463,10 @@ export default {
       place_of_issue: "عدن",
       nationality: "YE",
       marital_status: 0,
-      occupation: "",
+      occupation_ref: null,
       mobile: "",
       photo: "",
+      passport: "",
       letter_date: "",
       application_no: "",
       letter_no: "",
@@ -449,6 +486,8 @@ export default {
     });
     const offices = ref([]);
     const agents = ref([]);
+    const selected_occupation = ref(null);
+    const occupations = ref([]);
     const form_errors = ref([]);
     const initialForm = ref(null);
     const loading = ref(false);
@@ -508,6 +547,27 @@ export default {
       loading.value = false;
     };
 
+    const searchOccupations = async (query) => {
+      loading.value = true;
+      if (query.length > 1) {
+        try {
+          const response = await axios.get("/api/occupation/active/", {
+            params: { search: query },
+          });
+          occupations.value = response.data.results;
+        } catch (error) {
+          console.error("Error fetching occupations:", error);
+        }
+      } else {
+        occupations.value = [];
+      }
+      loading.value = false;
+    };
+
+    const onOccupationSelect = (selectedValue) => {
+      form.value.occupation_ref = selectedValue?.id || null;
+    };
+
     const set_custom_place_of_issue_value = () => {
       const valueExists = placeOfIssueOptions.value.some(
         (option) => option.value === form.value.place_of_issue
@@ -558,6 +618,7 @@ export default {
         url = `/api/client/${form.value.id}/`;
       }
       if (!form.value.photo?.name) delete form.value.photo;
+      if (!form.value.passport?.name) delete form.value.passport;
 
       await post_method(url, form.value, { headers }).then(() => {
         if (proxy.$store.getters.getHttpError) {
@@ -587,6 +648,8 @@ export default {
           form.value = response.data;
           selected_office.value = response.data.office_name;
           selected_agent.value = response.data.agent_name;
+          selected_occupation.value = response.data.occupation_name;
+
           set_custom_place_of_issue_value();
         }
       }
@@ -630,6 +693,11 @@ export default {
       getData,
       editImage,
       imageTempUrl,
+
+      selected_occupation,
+      occupations,
+      searchOccupations,
+      onOccupationSelect,
     };
   },
 };

@@ -23,7 +23,7 @@
                   <h4 class="card-title">نظرة عامة حول العميل</h4>
                   <div class="btn-list flex-nowrap card-actions">
                     <button
-                      v-if="role == 1 || role == 3"
+                      v-if="role == 1 || role == 3 || role == 5"
                       @click="
                         $router.push({ name: 'edit_client', params: { id: client.id } })
                       "
@@ -158,7 +158,7 @@
                         <div class="col-3">
                           <label class="form-label">المهنة</label>
                           <div class="form-control-plaintext">
-                            {{ client.occupation }}
+                            {{ client.occupation_name }}
                           </div>
                         </div>
                         <div class="col-3">

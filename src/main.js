@@ -56,6 +56,15 @@ axios.interceptors.response.use(
             axios.defaults.headers.common['Authorization'] = "";
             store.dispatch('logout');
             router.push('/login/');
+        }
+        else if (error.response.data?.must_change_password === "True") {
+            console.log(error.response);
+            store.dispatch('http_error', { error });
+            notify({
+                text: "يجب تغيير كلمة المرور الخاصة بك قبل المتابعة!",
+                type: 'warn',
+            });
+            router.push('/change-password/');
         } else if (error.response.status === 403) {
             store.dispatch('http_error', { error });
             notify({

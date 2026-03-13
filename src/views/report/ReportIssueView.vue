@@ -117,7 +117,8 @@
             </tr>
             <tr>
               <td class="text-bold font-14 nowrap">
-                المهنة: {{ issue.client_data?.occupation }}
+                المهنة:
+                {{ issue.client_data?.occupation_name || issue.client_data?.occupation }}
               </td>
               <td class="text-bold font-14 nowrap">
                 تاريخ إصدار الجواز: {{ issue.client_data?.date_of_issue }}
@@ -620,7 +621,7 @@ export default {
 
     const issue_uid = ref(0);
     const pin = ref(0);
-    const allow_photo = ref(false);
+    const allow_photo = ref(true);
 
     // Methods
     const getData = async () => {

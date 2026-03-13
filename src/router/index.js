@@ -4,6 +4,7 @@ import ClientView from '@/views/client/ClientView.vue';
 import ClientAddView from '@/views/client/ClientAddView.vue';
 import ClientDetailView from '@/views/client/ClientDetailView.vue';
 
+import ChangePasswordView from '@/views/ChangePasswordView.vue';
 
 import AgentView from '@/views/agent/AgentView.vue';
 import AgentAddView from '@/views/agent/AgentAddView.vue';
@@ -13,6 +14,8 @@ import ClientStatisticsView from '@/views/admin/ClientStatisticsView.vue';
 import OfficeView from '@/views/office/OfficeView.vue';
 import OfficeAddView from '@/views/office/OfficeAddView.vue';
 
+import OccupationView from '@/views/occupation/OccupationView.vue';
+import OccupationAddView from '@/views/occupation/OccupationAddView.vue';
 
 import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
 
@@ -151,6 +154,15 @@ const routes = [
     }
   },
   {
+    path: '/change-password/',
+    name: 'change_password',
+    component: ChangePasswordView,
+    meta: {
+      title: 'مستشفى صابر | تغيير كلمة المرور ',
+
+    }
+  },
+  {
     path: '/',
     name: 'home',
     component: HomeView,
@@ -163,7 +175,7 @@ const routes = [
 
   {
     path: '/office/',
-    name: 'Office',
+    name: 'office',
     component: OfficeView,
     meta: {
       requiresAuth: true,
@@ -194,7 +206,7 @@ const routes = [
 
   {
     path: '/agent/',
-    name: 'Agent',
+    name: 'agent',
     component: AgentView,
     meta: {
       requiresAuth: true,
@@ -219,6 +231,37 @@ const routes = [
     meta: {
       requiresAuth: true,
       title: 'مستشفى صابر | تعديل مندوب ',
+
+    }
+  },
+
+  {
+    path: '/occupation/',
+    name: 'occupation',
+    component: OccupationView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | المهن ',
+
+    }
+  },
+  {
+    path: '/occupation/add/',
+    name: 'add_occupation',
+    component: OccupationAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | اضافة مهنة ',
+
+    }
+  },
+  {
+    path: '/occupation/:id/',
+    name: 'edit_occupation',
+    component: OccupationAddView,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | تعديل مهنة ',
 
     }
   },

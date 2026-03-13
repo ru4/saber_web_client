@@ -32,6 +32,9 @@
                         <option value="logged">عمليات الدخول والخروج</option>
                         <option value="test">عمليات الفحوصات</option>
                         <option value="searched">عمليات البحث للمستخدمين</option>
+                        <option value="client">عمليات العملاء</option>
+                        <option value="report">عمليات التقارير</option>
+
                         <option value="report was viewed">
                           التحقق الخارجي من التقارير
                         </option>
@@ -104,6 +107,8 @@
                       <th class="text-right">الوصف</th>
                       <th class="text-right">العنصر</th>
                       <th>الوقت</th>
+                      <th>IP</th>
+                      <th>User Agent</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -144,6 +149,12 @@
                           <rect x="8" y="15" width="2" height="2"></rect>
                         </svg>
                         {{ formate_datetime(log.timestamp) }}
+                      </td>
+                      <td class="text-right">
+                        {{ log.data?.userip }}
+                      </td>
+                      <td class="text-right">
+                        {{ log.data?.useragent }}
                       </td>
                     </tr>
                   </tbody>

@@ -195,7 +195,7 @@
                         {{ client.passport_no }}
                       </td>
                       <td v-if="client.name">
-                        {{ client.occupation }}
+                        {{ client.occupation_name }}
                       </td>
                       <td v-if="client.name">
                         {{ client.office_name }}
