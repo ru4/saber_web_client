@@ -1,45 +1,64 @@
 <template>
-
-    <span v-click-away="onClickAway" class="dropdown">
-        <button @click="toggle" class="btn dropdown-toggle align-text-top" aria-expanded="false">{{ count }}</button>
-        <div :class="active ? 'show' : ''" class="dropdown-menu dropdown-menu-end">
-            <slot>
-            </slot>
-
-        </div>
-    </span>
+  <span v-click-away="onClickAway" class="dropdown" ref="triggerRef">
+    <button
+      @click="toggle"
+      class="btn dropdown-toggle align-text-top"
+      aria-expanded="false"
+    >
+      {{ count }}
+    </button>
+    <Teleport to="body">
+      <div v-if="active" class="dropdown-menu dropdown-menu-end show" :style="menuStyle">
+        <slot></slot>
+      </div>
+    </Teleport>
+  </span>
 </template>
 
 <script>
-import { ref } from 'vue';
+import { ref, computed } from "vue";
 
 export default {
-    props: {
-        count: {
-            required: true
-        }
+  props: {
+    count: {
+      required: true,
     },
-    setup() {
-        // Reactive state
-        const active = ref(false);
+  },
+  setup() {
+    const active = ref(false);
+    const triggerRef = ref(null);
+    const buttonRect = ref(null);
 
-        // Methods
-        const toggle = () => {
-            active.value = !active.value;
-        };
+    const menuStyle = computed(() => {
+      if (!buttonRect.value) return {};
+      return {
+        position: "fixed",
+        top: `${buttonRect.value.bottom}px`,
+        left: `${buttonRect.value.left}px`,
+        zIndex: 9999,
+      };
+    });
 
-        const onClickAway = () => {
-            if (active.value) {
-                active.value = false;
-            }
-        };
+    const toggle = () => {
+      if (!active.value && triggerRef.value) {
+        buttonRect.value = triggerRef.value.getBoundingClientRect();
+      }
+      active.value = !active.value;
+    };
 
-        // Return reactive state and methods to the template
-        return {
-            active,
-            toggle,
-            onClickAway
-        };
-    }
+    const onClickAway = () => {
+      if (active.value) {
+        active.value = false;
+      }
+    };
+
+    return {
+      active,
+      triggerRef,
+      menuStyle,
+      toggle,
+      onClickAway,
+    };
+  },
 };
 </script>
