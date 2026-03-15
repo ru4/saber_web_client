@@ -42,6 +42,7 @@
           <div v-if="token && !is_add_device" class="mb-3">
             <label class="form-label">رمز OTP </label>
             <input
+              ref="otpInput"
               autocomplete="off"
               type="text"
               class="form-control mb-2"
@@ -92,7 +93,7 @@
   </div>
 </template>
 <script>
-import { ref, getCurrentInstance } from "vue";
+import { ref, watchEffect, nextTick, getCurrentInstance } from "vue";
 import AuthService from "@/services/AuthService.js";
 import VueQrcode from "vue-qrcode";
 
@@ -112,8 +113,17 @@ export default {
     const user = ref({});
     const is_add_device = ref(false);
     const qr = ref("");
+    const otpInput = ref(null);
 
     // Methods
+    watchEffect(() => {
+      if (token.value && !is_add_device.value) {
+        // nextTick ensures the input is rendered before focusing
+        nextTick(() => {
+          otpInput.value?.focus();
+        });
+      }
+    });
     const login = async () => {
       proxy.$store.dispatch("logout"); // Dispatch logout action
 
@@ -178,6 +188,7 @@ export default {
       login,
       device_confirm,
       add_device,
+      otpInput,
     };
   },
 };

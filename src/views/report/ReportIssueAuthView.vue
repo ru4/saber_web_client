@@ -15,6 +15,7 @@
           <div class="mb-3">
             <label class="form-label">ID</label>
             <input
+              ref="issueUidInput"
               autocomplete="off"
               :class="form_errors.detail ? 'is-invalid' : ''"
               v-model="form.issue_uid"
@@ -26,6 +27,7 @@
           <div class="mb-2">
             <label class="form-label">PIN</label>
             <input
+              ref="pinInput"
               type="number"
               :class="form_errors.detail ? 'is-invalid' : ''"
               v-model="form.pin"
@@ -74,7 +76,7 @@ input::-webkit-inner-spin-button {
 </style>
 
 <script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+import { ref, computed, onMounted, watchEffect, nextTick, getCurrentInstance } from "vue";
 
 export default {
   components: {},
@@ -84,6 +86,10 @@ export default {
     const axios = proxy.axios; // Access axios from global properties
     const store = proxy.$store; // Access Vuex store
     const router = proxy.$router; // Access Vue Router
+
+    //for foucus
+    const issueUidInput = ref(null);
+    const pinInput = ref(null);
 
     // Reactive state
     const form = ref({
@@ -103,6 +109,16 @@ export default {
     });
 
     // Methods
+    watchEffect(() => {
+      nextTick(() => {
+        if (form.value.issue_uid) {
+          pinInput.value?.focus();
+        } else {
+          issueUidInput.value?.focus();
+        }
+      });
+    });
+
     const submitForm = async () => {
       if (!form.value.issue_uid || !form.value.pin) {
         form_errors.value.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!";
@@ -139,6 +155,8 @@ export default {
       issue,
       is_authenticated,
       submitForm,
+      issueUidInput,
+      pinInput,
     };
   },
 };
