@@ -309,37 +309,6 @@
                               </a>
                             </div>
                           </div>
-                          <div class="col-12">
-                            <div class="form-label">صورة الجواز</div>
-
-                            <div>
-                              <input
-                                autocomplete="off"
-                                ref="file"
-                                type="file"
-                                class="form-control"
-                                :class="form_errors.passport ? 'is-invalid' : ''"
-                                @change="
-                                  (event) => (form.passport = event.target.files[0])
-                                "
-                                accept="image/*"
-                              />
-                              <div class="invalid-feedback">
-                                {{ form_errors.passport?.[0] }}
-                              </div>
-                              <a
-                                class="input-group-text"
-                                v-if="form.passport && !form.passport?.name"
-                                :href="form.passport"
-                                target="_blank"
-                              >
-                                <span
-                                  class="avatar avatar-md ms-2"
-                                  :style="{ backgroundImage: `url(${form.passport})` }"
-                                ></span>
-                              </a>
-                            </div>
-                          </div>
                         </div>
                       </fieldset>
 
@@ -402,6 +371,39 @@
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.date_of_issue?.[0] }}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-12">
+                            <div class="form-label">صورة الجواز</div>
+
+                            <div>
+                              <input
+                                autocomplete="off"
+                                ref="file"
+                                type="file"
+                                class="form-control"
+                                :class="form_errors.passport ? 'is-invalid' : ''"
+                                @change="
+                                  (event) => (form.passport = event.target.files[0])
+                                "
+                                accept="image/*"
+                              />
+                              <div class="invalid-feedback">
+                                {{ form_errors.passport?.[0] }}
+                              </div>
+                              <a
+                                class="input-group-text"
+                                v-if="form.passport && !form.passport?.name"
+                                :href="form.passport"
+                                target="_blank"
+                              >
+                                <span
+                                  class="avatar avatar-md ms-2"
+                                  :style="{ backgroundImage: `url(${form.passport})` }"
+                                ></span>
+                              </a>
                             </div>
                           </div>
                         </div>
