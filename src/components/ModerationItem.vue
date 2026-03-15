@@ -112,7 +112,7 @@
 
                   <td v-else>{{ field.verbose_name }}</td>
 
-                  <template v-if="fieldName === 'photo'">
+                  <template v-if="fieldName === 'photo' || fieldName === 'passport'">
                     <td>
                       <span class="photo-tag"><img :src="field.original" /></span>
                     </td>
