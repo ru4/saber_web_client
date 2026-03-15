@@ -381,13 +381,11 @@
                             <div>
                               <input
                                 autocomplete="off"
-                                ref="file"
+                                ref="passportFile"
                                 type="file"
                                 class="form-control"
                                 :class="form_errors.passport ? 'is-invalid' : ''"
-                                @change="
-                                  (event) => (form.passport = event.target.files[0])
-                                "
+                                @change="editPassport"
                                 accept="image/*"
                               />
                               <div class="invalid-feedback">
@@ -402,6 +400,17 @@
                                 <span
                                   class="avatar avatar-md ms-2"
                                   :style="{ backgroundImage: `url(${form.passport})` }"
+                                ></span>
+                              </a>
+                              <a
+                                class="input-group-text"
+                                v-else-if="passportTempUrl"
+                                :href="passportTempUrl"
+                                target="_blank"
+                              >
+                                <span
+                                  class="avatar avatar-md ms-2"
+                                  :style="{ backgroundImage: `url(${passportTempUrl})` }"
                                 ></span>
                               </a>
                             </div>
@@ -496,6 +505,7 @@ export default {
 
     // Reactive reference to store the image URL
     const imageTempUrl = ref(null);
+    const passportTempUrl = ref(null);
 
     // Computed property
     const isFormChanged = computed(() => {
@@ -597,6 +607,16 @@ export default {
         form.value.photo = "";
       }
     };
+    const editPassport = (event) => {
+      const fileInput = event.target.files[0];
+      if (fileInput) {
+        form.value.passport = fileInput;
+        passportTempUrl.value = URL.createObjectURL(fileInput);
+      } else {
+        form.value.passport = "";
+        passportTempUrl.value = null;
+      }
+    };
     const submitForm = async () => {
       if (!office_details_is_valid()) return;
 
@@ -695,6 +715,9 @@ export default {
       getData,
       editImage,
       imageTempUrl,
+
+      passportTempUrl,
+      editPassport,
 
       selected_occupation,
       occupations,
