@@ -89,7 +89,7 @@ axios.interceptors.response.use(
 
 // Set base URL for axios based on environment
 axios.defaults.baseURL = "https://api.sabertests.com";
-if (process.env.NODE_ENV === 'development') axios.defaults.baseURL = "http://localhost:8000";
+if (process.env.NODE_ENV === 'development') axios.defaults.baseURL = "http://localhost";
 
 // Create Vue app instance
 const app = createApp(App)
