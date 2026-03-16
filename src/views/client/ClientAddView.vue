@@ -475,6 +475,7 @@ export default {
       nationality: "YE",
       marital_status: 0,
       occupation_ref: null,
+      occupation: "",
       mobile: "",
       photo: "",
       passport: "",
