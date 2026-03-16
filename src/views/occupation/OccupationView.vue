@@ -66,6 +66,7 @@
                           <polyline points="6 15 12 9 18 15" />
                         </svg>
                       </th>
+                      <th>الاسم (بالانجليزية)</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -79,6 +80,7 @@
                         <span class="text-muted">{{ occupation.id }}</span>
                       </td>
                       <td>{{ occupation.name }}</td>
+                      <td>{{ occupation.name_en }}</td>
                       <td class="text-end">
                         <div class="btn-list flex-nowrap">
                           <button

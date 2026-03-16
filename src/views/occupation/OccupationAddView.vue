@@ -44,6 +44,19 @@
                               {{ form_errors.name?.[0] }}
                             </div>
                           </div>
+                          <div class="col-12 mb-3">
+                            <label class="form-label">الاسم (بالانجليزية)</label>
+                            <input
+                              autocomplete="off"
+                              class="form-control"
+                              :class="form_errors.name_en ? 'is-invalid' : ''"
+                              v-model="form.name_en"
+                              placeholder="اسم المهنة (بالانجليزية)"
+                            />
+                            <div class="invalid-feedback">
+                              {{ form_errors.name_en?.[0] }}
+                            </div>
+                          </div>
                         </div>
                       </fieldset>
                     </div>
@@ -84,6 +97,7 @@ export default {
     const form = ref({
       id: "",
       name: "",
+      name_en: "",
     });
     const msg = ref("");
     const form_errors = ref([]);
