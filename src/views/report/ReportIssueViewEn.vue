@@ -37,28 +37,10 @@
               </td>
 
               <td style="padding: 0px; direction: ltr" rowspan="4">
-                <span
-                  style="
-                    display: inline-block;
-                    background: #eee;
-                    display: inline-block;
-                    width: 120px;
-                    height: 159px;
-                    border: 3px solid #000;
-                    overflow: hidden;
-                  "
-                >
-                  <img
-                    v-if="allow_photo"
-                    :src="issue.client_data?.photo"
-                    alt="client photo"
-                    style="display: block; height: 100%; margin: 0 auto"
-                  />
-                </span>
                 <table
                   style="
                     font-size: 12px;
-                    margin-left: 5px;
+                    margin-right: 5px;
                     border: 3pt solid #000;
                     font-family: 'Arial';
                     display: inline-block;
@@ -94,6 +76,24 @@
                     </tr>
                   </tbody>
                 </table>
+                <span
+                  style="
+                    display: inline-block;
+                    background: #eee;
+                    display: inline-block;
+                    width: 120px;
+                    height: 159px;
+                    border: 3px solid #000;
+                    overflow: hidden;
+                  "
+                >
+                  <img
+                    v-if="allow_photo"
+                    :src="issue.client_data?.photo"
+                    alt="client photo"
+                    style="display: block; height: 100%; margin: 0 auto"
+                  />
+                </span>
               </td>
             </tr>
             <tr>
@@ -268,7 +268,7 @@
               <td colspan="1" class="left-text br-0 dir-ltr">H.I.V</td>
             </tr>
             <tr>
-              <td class="nowrap">Clinical Examination of Lungs</td>
+              <td class="">Clinical Examination of Lungs</td>
               <td>
                 <template v-if="!issue.report_data.clinical_examination_of_lungs"
                   >&#10004;</template
@@ -318,7 +318,7 @@
               <td colspan="1" class="left-text br-0 dir-ltr">H.C.V.</td>
             </tr>
             <tr>
-              <td class="nowrap">Clinical Examination of Limbs</td>
+              <td class="">Clinical Examination of Limbs</td>
               <td>
                 <template v-if="!issue.report_data.clinical_examination_of_limbs"
                   >&#10004;</template
@@ -343,7 +343,7 @@
               <td colspan="1" class="left-text br-0 dir-ltr">V.D.R.L.</td>
             </tr>
             <tr>
-              <td class="nowrap">Clinical Examination of Skin</td>
+              <td class="">Clinical Examination of Skin</td>
               <td>
                 <template v-if="!issue.report_data.clinical_examination_of_skin"
                   >&#10004;</template
@@ -535,7 +535,7 @@ td {
 }
 
 .font-13 {
-  font-size: 11pt;
+  font-size: 10pt;
 }
 
 .font-14 {
