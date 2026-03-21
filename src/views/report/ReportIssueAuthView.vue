@@ -44,7 +44,7 @@
       </form>
       <div v-else class="card card-md">
         <div class="card-body">
-          <div class="row">
+          <div class="row" :dir="issue.is_english ? 'ltr' : 'rtl'">
             <div class="col-12 text-center">
               <img
                 class="avatar avatar-xl"
@@ -53,11 +53,30 @@
               />
             </div>
             <div class="col-12 mt-4">
-              <h4 class="card-title m-0 mb-3">الاسم: {{ issue.client_name }}</h4>
-              <h4 class="card-title m-0">رقم الجوال: {{ issue.client_mobile }}</h4>
-              <h4 class="card-title m-0">تاريخ الفحص: {{ issue.report_date }}</h4>
-              <h4 class="card-title m-0">اسم المكتب: {{ issue.office_name }}</h4>
-              <h4 class="card-title m-0">رقم الطلب: {{ issue.application_no_out }}</h4>
+              <h4 class="card-title m-0 mb-3">
+                {{ issue.is_english ? "Name" : "الاسم" }}:
+                {{
+                  issue.is_english
+                    ? issue.client_name_en || issue.client_name
+                    : issue.client_name || issue.client_name_en
+                }}
+              </h4>
+              <h4 class="card-title m-0">
+                {{ issue.is_english ? "Mobile" : "رقم الجوال" }}:
+                {{ issue.client_mobile }}
+              </h4>
+              <h4 class="card-title m-0">
+                {{ issue.is_english ? "Examination Date" : "تاريخ الفحص" }}:
+                {{ issue.report_date }}
+              </h4>
+              <h4 v-if="issue.office_name" class="card-title m-0">
+                {{ issue.is_english ? "Office Name" : "اسم المكتب" }}:
+                {{ issue.office_name }}
+              </h4>
+              <h4 v-if="issue.application_no_out" class="card-title m-0">
+                {{ issue.is_english ? "Application No" : "رقم الطلب" }}:
+                {{ issue.application_no_out }}
+              </h4>
             </div>
           </div>
         </div>
