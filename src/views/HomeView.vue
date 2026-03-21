@@ -696,16 +696,6 @@
                   </div>
                 </div>
 
-                <!-- Reports by office bar chart -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
-                  </div>
-                  <div class="card-body">
-                    <ReportsByOfficeChart :data="reports_by_office" />
-                  </div>
-                </div>
-
                 <!-- Blood test results bar chart -->
                 <div class="card card-sm flex-fill">
                   <div class="card-header">
@@ -714,6 +704,16 @@
                   <div class="card-body">
                     <BloodTestChart :data="blood_test_stats" />
                   </div>
+                </div>
+              </div>
+
+              <!-- Reports by office bar chart -->
+              <div class="card card-sm flex-fill">
+                <div class="card-header">
+                  <h3 class="card-title">الفحوصات حسب المكتب</h3>
+                </div>
+                <div class="card-body">
+                  <ReportsByOfficeChart :data="reports_by_office" />
                 </div>
               </div>
             </template>
