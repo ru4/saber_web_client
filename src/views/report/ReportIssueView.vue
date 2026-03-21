@@ -109,7 +109,7 @@
             <tr>
               <td class="text-bold font-14 nowrap">
                 الحالة الاجتماعية:
-                {{ choices.marital_status[issue.client_data?.marital_status] }}
+                {{ issue.client_data?.marital_status }}
               </td>
               <td class="text-bold font-14 nowrap">
                 مكان إصدار الجواز: {{ issue.client_data?.place_of_issue }}

@@ -140,7 +140,10 @@
                               style="max-width: 2.5cm; max-height: 2.5cm"
                             />
                           </span>
-                          <h3 class="m-0 mb-3">{{ client.name }}</h3>
+                          <h3 v-if="client.name" class="m-0 mb-3">{{ client.name }}</h3>
+                          <h3 v-else-if="client.name_en" class="m-0 mb-3">
+                            {{ client.name_en }}
+                          </h3>
                         </div>
                       </div>
                       <div class="row divide-y">
@@ -591,11 +594,19 @@
                                           rx="2"
                                         ></rect>
                                       </svg>
+                                      <!-- language badge -->
+                                      <span
+                                        class="badge mx-1"
+                                        :class="issue.is_english ? 'bg-blue' : 'bg-green'"
+                                      >
+                                        {{ issue.is_english ? "EN" : "AR" }}
+                                      </span>
                                       <span class="mx-2">تقرير {{ issue.created }} </span>
                                     </a>
 
                                     <div class="dropdown-divider"></div>
                                     <button
+                                      v-if="client.name"
                                       @click="creat_new_issue(report)"
                                       class="dropdown-item"
                                     >
@@ -626,6 +637,39 @@
                                         <line x1="6" y1="15" x2="8" y2="15"></line>
                                       </svg>
                                       <span class="mx-2">إصدار تقرير جديد</span>
+                                    </button>
+                                    <button
+                                      v-if="client.name_en"
+                                      @click="creat_new_issue(report, true)"
+                                      class="dropdown-item"
+                                    >
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="icon icon-tabler icon-tabler-certificate"
+                                        width="24"
+                                        height="24"
+                                        viewBox="0 0 24 24"
+                                        stroke-width="2"
+                                        stroke="currentColor"
+                                        fill="none"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                      >
+                                        <path
+                                          stroke="none"
+                                          d="M0 0h24v24H0z"
+                                          fill="none"
+                                        ></path>
+                                        <circle cx="15" cy="15" r="3"></circle>
+                                        <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5"></path>
+                                        <path
+                                          d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73"
+                                        ></path>
+                                        <line x1="6" y1="9" x2="18" y2="9"></line>
+                                        <line x1="6" y1="12" x2="9" y2="12"></line>
+                                        <line x1="6" y1="15" x2="8" y2="15"></line>
+                                      </svg>
+                                      <span class="mx-2">إصدار تقرير انجليزي</span>
                                     </button>
                                   </DropDown>
                                 </td>
@@ -882,8 +926,12 @@ export default {
     };
 
     const open_report_issue = (issue) => {
+      const routeName = issue.is_english
+        ? "report_issue_with_pin_en"
+        : "report_issue_with_pin";
+
       const url = proxy.$router.resolve({
-        name: "report_issue_with_pin",
+        name: routeName,
         params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
       });
       window.open(url.href, "_blank");
@@ -952,7 +1000,7 @@ export default {
       }
     };
 
-    const creat_new_issue = async (report) => {
+    const creat_new_issue = async (report, is_english = false) => {
       if (
         !confirm("إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.")
       )
@@ -961,6 +1009,7 @@ export default {
       try {
         const issue_response = await axios.post("/api/report-issue/", {
           report: report.id,
+          is_english: is_english,
         });
 
         report.reports_issues.forEach(function (issue) {

@@ -184,6 +184,19 @@
                             </div>
                           </div>
                           <div class="col-12 mb-3">
+                            <label class="form-label text-end">English Name</label>
+                            <input
+                              autocomplete="off"
+                              class="form-control text-end"
+                              :class="form_errors.name_en ? 'is-invalid' : ''"
+                              v-model="form.name_en"
+                              placeholder="Name in English"
+                            />
+                            <div class="invalid-feedback text-end">
+                              {{ form_errors.name_en?.[0] }}
+                            </div>
+                          </div>
+                          <div class="col-12 mb-3">
                             <label class="form-label">تاريخ الميلاد</label>
                             <input
                               autocomplete="off"
@@ -468,6 +481,7 @@ export default {
     const placeOfIssueOptions = ref([]);
     const form = ref({
       name: "",
+      name_en: "",
       dob: "",
       passport_no: "",
       date_of_issue: "",

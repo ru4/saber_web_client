@@ -27,6 +27,7 @@ import SampleView from '@/views/sample/SampleView.vue';
 
 import ReportView from '@/views/report/ReportView.vue';
 import ReportIssueView from '@/views/report/ReportIssueView.vue';
+import ReportIssueViewEn from '@/views/report/ReportIssueViewEn.vue';
 import ReportIssueAuthView from '@/views/report/ReportIssueAuthView.vue';
 import ReportAddView from '@/views/report/ReportAddView.vue';
 import LogsView from '@/views/admin/LogsView.vue';
@@ -358,6 +359,17 @@ const routes = [
 
     }
 
+  },
+
+  {
+    path: "/report/:issue_uid/en/:pin/",
+    name: "report_issue_with_pin_en",
+    component: ReportIssueViewEn,
+    meta: {
+      requiresAuth: true,
+      title: 'مستشفى صابر | تقرير ',
+
+    }
   },
   {
     path: '/report/client/:height_blood_sample_uid/add/',

@@ -89,7 +89,7 @@
                           })
                         "
                       >
-                        <span v-if="client.name" class="text-muted">
+                        <span v-if="client.name || client.name_en" class="text-muted">
                           <small>
                             <span
                               v-if="client.status == 0"
@@ -186,24 +186,33 @@
                           })
                         "
                       >
-                        <span v-if="client.name" class="avatar avatar-sm mx-2">
+                        <span
+                          v-if="client.name || client.name_en"
+                          class="avatar avatar-sm mx-2"
+                        >
                           <img :src="client.photo" />
                         </span>
-                        {{ client.name || "غير موجود" }}
+                        {{ client.name || client.name_en || "غير موجود" }}
                       </td>
                       <td>
                         {{ client.passport_no }}
                       </td>
-                      <td v-if="client.name">
+                      <td v-if="client.name || client.name_en">
                         {{ client.occupation_name }}
                       </td>
-                      <td v-if="client.name">
+                      <td v-if="client.name || client.name_en">
                         {{ client.office_name }}
                       </td>
-                      <td v-if="client.name">{{ client.last_report_date || "-" }}</td>
-                      <td v-if="client.name">{{ get_date(client.created) }}</td>
-                      <td v-if="client.name">{{ client.notes }}</td>
-                      <td v-if="client.name">
+                      <td v-if="client.name || client.name_en">
+                        {{ client.last_report_date || "-" }}
+                      </td>
+                      <td v-if="client.name || client.name_en">
+                        {{ get_date(client.created) }}
+                      </td>
+                      <td v-if="client.name || client.name_en">
+                        {{ client.notes }}
+                      </td>
+                      <td v-if="client.name || client.name_en">
                         <div class="btn-list flex-nowrap">
                           <button
                             class="btn d-sm-inline-block"
