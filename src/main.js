@@ -74,6 +74,12 @@ axios.interceptors.response.use(
             axios.defaults.headers.common['Authorization'] = "";
             store.dispatch('logout');
             router.push('/login/');
+        } else if (error.response.status === 500) {
+            store.dispatch('http_error', { error });
+            notify({
+                text: "حدث خطأ ما! يرجى المحاولة لاحقًا.",
+                type: 'error',
+            });
         } else {
             store.dispatch('http_error', { error });
             let msg = formatErrorMessage(error.response?.data);
