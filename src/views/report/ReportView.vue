@@ -176,10 +176,17 @@
                               ></path>
                               <rect x="7" y="13" width="10" height="8" rx="2"></rect>
                             </svg>
-                            <span class="mx-2">تقرير {{ issue.created }} </span>
+                            <span
+                              class="badge mx-1"
+                              :class="issue.is_english ? 'bg-blue' : 'bg-green'"
+                            >
+                              {{ issue.is_english ? "EN" : "AR" }}
+                            </span>
+                            <span class="mx-1">تقرير {{ issue.created }}</span>
                           </a>
 
                           <div class="dropdown-divider"></div>
+
                           <button @click="creat_new_issue(report)" class="dropdown-item">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -204,6 +211,35 @@
                               <line x1="6" y1="15" x2="8" y2="15"></line>
                             </svg>
                             <span class="mx-2">إصدار تقرير جديد</span>
+                          </button>
+
+                          <button
+                            @click="creat_new_issue(report, true)"
+                            class="dropdown-item"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon icon-tabler icon-tabler-certificate"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                              <circle cx="15" cy="15" r="3"></circle>
+                              <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5"></path>
+                              <path
+                                d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73"
+                              ></path>
+                              <line x1="6" y1="9" x2="18" y2="9"></line>
+                              <line x1="6" y1="12" x2="9" y2="12"></line>
+                              <line x1="6" y1="15" x2="8" y2="15"></line>
+                            </svg>
+                            <span class="mx-2">إصدار تقرير انجليزي</span>
                           </button>
                         </DropDown>
                       </td>
@@ -287,11 +323,36 @@ export default {
 
     // Methods
     const open_report_issue = (issue) => {
-      let url = proxy.$router.resolve({
-        name: "report_issue_with_pin",
+      const routeName = issue.is_english
+        ? "report_issue_with_pin_en"
+        : "report_issue_with_pin";
+
+      const url = proxy.$router.resolve({
+        name: routeName,
         params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
       });
       window.open(url.href, "_blank");
+    };
+
+    const creat_new_issue = async (report, is_english = false) => {
+      if (
+        confirm(
+          "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
+        ) !== true
+      )
+        return false;
+      try {
+        const issue_response = await axios.post("/api/report-issue/", {
+          report: report.id,
+          is_english: is_english,
+        });
+        report.reports_issues.forEach(function (issue) {
+          issue.status = 0;
+        });
+        report.reports_issues.unshift(issue_response.data);
+      } catch (error) {
+        console.error(error);
+      }
     };
 
     const getData = async (url) => {
@@ -308,27 +369,6 @@ export default {
       }
       if (proxy.$store.getters.getHttpError) {
         msg.value = proxy.$store.getters.getHttpError.message;
-      }
-    };
-
-    const creat_new_issue = async (report) => {
-      if (
-        confirm(
-          "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
-        ) !== true
-      )
-        return false;
-      try {
-        const issue_response = await axios.post("/api/report-issue/", {
-          report: report.id,
-        });
-        // Perform Success Action
-        report.reports_issues.forEach(function (issue) {
-          issue.status = 0;
-        });
-        report.reports_issues.unshift(issue_response.data);
-      } catch (error) {
-        console.error(error);
       }
     };
 
