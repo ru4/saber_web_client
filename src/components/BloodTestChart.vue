@@ -1,5 +1,5 @@
 <template>
-  <div ref="chartEl" style="height: 250px;"></div>
+  <div ref="chartEl" style="height: 250px"></div>
 </template>
 
 <script>
@@ -27,7 +27,16 @@ export default {
       chart = new ApexCharts(chartEl.value, {
         chart: { type: "bar", height: 250, toolbar: { show: false } },
         series: [{ name: "حالات إيجابية", data: values }],
-        xaxis: { categories: labels },
+        xaxis: {
+          categories: labels,
+          labels: {
+            trim: false,
+            hideOverlappingLabels: false,
+            style: {
+              fontSize: "10px",
+            },
+          },
+        },
         colors: ["#d63939"],
         plotOptions: { bar: { borderRadius: 4, horizontal: false } },
         dataLabels: { enabled: true },
