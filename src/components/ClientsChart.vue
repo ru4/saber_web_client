@@ -1,87 +1,144 @@
 <template>
-    <div>
-        <BarChart v-if="testData" :chartData="testData" :chartOptions="chartOptions" />
-        <div v-else>Loading chart data...</div>
+  <div>
+    <!-- Custom legend toggles -->
+    <div class="d-flex gap-2 mb-3 justify-content-center">
+      <button
+        v-for="(series, index) in seriesMeta"
+        :key="index"
+        @click="toggleSeries(index)"
+        class="btn btn-sm"
+        :style="{
+          backgroundColor: series.visible ? colors[index] : '#e0e0e0',
+          color: series.visible ? '#fff' : '#999',
+          border: 'none',
+          borderRadius: '6px',
+          transition: 'all 0.2s',
+        }"
+      >
+        {{ series.name }}
+      </button>
     </div>
+    <div ref="chartEl" style="height: 300px"></div>
+  </div>
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
-import { BarChart } from 'vue-chart-3';
-import { Chart, registerables } from 'chart.js';
-import axios from 'axios';
+import { ref, onMounted, reactive } from "vue";
+import axios from "axios";
 
-Chart.register(...registerables);
+export default {
+  name: "ClientsChart",
+  setup() {
+    const chartEl = ref(null);
+    let chart = null;
+    let fullData = null;
 
-export default ({
-    name: 'ClientsChart',
-    components: { BarChart },
-    setup() {
-        const testData = ref(null);
-        const chartOptions = ref({
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                },
-                title: {
-                    display: true,
-                    text: 'الإحصائيات (آخر 30 يوم)',
-                },
-            },
-            scales: {
-                x: {
-                    title: {
-                        display: true,
-                        text: 'التواريخ',
-                    },
-                },
-                y: {
-                    title: {
-                        display: true,
-                        text: 'القيم',
-                    },
-                },
-            },
-        });
+    const colors = ["#40A0FC", "#50E7A6", "#FEBC4B"];
+    const seriesMeta = reactive([]);
 
-        const fetchChartData = async () => {
-            try {
-                const response = await axios.get('/api/count-per-day/');
-                const data = response.data;
+    const toggleSeries = (index) => {
+      seriesMeta[index].visible = !seriesMeta[index].visible;
+      updateChart();
+    };
 
-                // Format the dates
-                const formattedDates = data.xaxis.categories.map(date =>
-                    new Date(date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })
-                );
+    const updateChart = () => {
+      if (!chart || !fullData) return;
 
-                // Prepare the datasets
-                const datasets = data.series.map(series => ({
-                    label: series.name,
-                    data: series.data,
-                    backgroundColor: series.name === 'التقارير'
-                        ? '#FEBC4B'
-                        : series.name === 'العملاء'
-                            ? '#40A0FC'
-                            : '#50E7A6',
-                }));
+      const visibleSeries = fullData.series.filter((_, i) => seriesMeta[i].visible);
+      const visibleColors = colors.filter((_, i) => seriesMeta[i].visible);
 
-                // Update chart data
-                testData.value = {
-                    labels: formattedDates,
-                    datasets: datasets,
-                };
-            } catch (error) {
-                console.error('Error fetching chart data:', error);
-            }
-        };
+      chart.updateOptions(
+        {
+          series: visibleSeries.map((s) => ({ name: s.name, data: s.data })),
+          colors: visibleColors,
+        },
+        true,
+        true
+      ); // redraw=true, animate=true
+    };
 
-        onMounted(() => {
-            fetchChartData();
-        });
+    const renderChart = (data) => {
+      fullData = data;
+      if (!chartEl.value) return;
+      if (chart) chart.destroy();
 
-        return { testData, chartOptions };
-    },
-});
+      const ApexCharts = window.ApexCharts;
+      if (!ApexCharts) return;
+
+      const formattedDates = data.xaxis.categories.map((date) =>
+        new Date(date).toLocaleDateString("en-US", { month: "short", day: "2-digit" })
+      );
+
+      // populate seriesMeta for custom legend
+      seriesMeta.splice(0, seriesMeta.length);
+      data.series.forEach((s) => {
+        seriesMeta.push({ name: s.name, visible: true });
+      });
+
+      chart = new ApexCharts(chartEl.value, {
+        chart: {
+          type: "bar",
+          height: 300,
+          toolbar: { show: false },
+        },
+        series: data.series.map((s) => ({
+          name: s.name,
+          data: s.data,
+        })),
+        xaxis: {
+          categories: formattedDates,
+          title: { text: "التواريخ" },
+        },
+        yaxis: {
+          title: { text: "القيم" },
+          forceNiceScale: true,
+        },
+        colors: colors,
+        plotOptions: {
+          bar: { borderRadius: 3, columnWidth: "60%" },
+        },
+        dataLabels: { enabled: false },
+        legend: { show: false },
+        tooltip: {
+          shared: true,
+          intersect: false,
+          y: {
+            formatter: (val) => `${val}`,
+          },
+        },
+        states: {
+          normal: { filter: { type: "none" } },
+          hover: { filter: { type: "lighten", value: 0.1 } },
+          active: {
+            allowMultipleDataPointsSelection: false,
+            filter: { type: "none" },
+          },
+        },
+      });
+      chart.render();
+    };
+
+    const fetchChartData = async () => {
+      try {
+        const response = await axios.get("/api/count-per-day/");
+        renderChart(response.data);
+      } catch (error) {
+        console.error("Error fetching chart data:", error);
+      }
+    };
+
+    onMounted(() => {
+      if (!window.ApexCharts) {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
+        script.onload = fetchChartData;
+        document.head.appendChild(script);
+      } else {
+        fetchChartData();
+      }
+    });
+
+    return { chartEl, seriesMeta, colors, toggleSeries };
+  },
+};
 </script>

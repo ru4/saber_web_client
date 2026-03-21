@@ -4,11 +4,9 @@
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
-        <!-- Page title -->
         <div class="page-header d-print-none">
           <div class="row align-items-center">
             <div class="col">
-              <!-- Page pre-title -->
               <div class="page-pretitle"></div>
               <h2 class="page-title">الرئيسية</h2>
             </div>
@@ -18,6 +16,7 @@
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
+            <!-- Search -->
             <div class="col-12">
               <div class="mb-2 flex-grow-1">
                 <form
@@ -58,15 +57,11 @@
                           : 'البحث بالاسم أو برقم الجواز…'
                       "
                     />
-
                     <span v-if="role != 5" class="input-group-text">
                       <a
                         href="#"
                         @click.prevent="toggleInputs"
                         class="link-secondary ms-2"
-                        data-bs-toggle="tooltip"
-                        aria-label="تحويل لبحث متعدد"
-                        data-bs-original-title="تحويل لبحث متعدد"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -78,7 +73,7 @@
                           stroke-width="2"
                           stroke-linecap="round"
                           stroke-linejoin="round"
-                          class="icon icon-tabler icons-tabler-outline icon-tabler-line-height"
+                          class="icon"
                         >
                           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                           <path d="M3 8l3 -3l3 3" />
@@ -92,17 +87,10 @@
                     </span>
                   </div>
                 </form>
-
                 <form v-else id="multi-search">
-                  <div class="input-group input-group-flat" id="">
+                  <div class="input-group input-group-flat">
                     <span class="input-group-text bg-white" @click.prevent="searchForm">
-                      <a
-                        href="#"
-                        class="link-secondary ms-2"
-                        data-bs-toggle="tooltip"
-                        aria-label="بحث"
-                        data-bs-original-title="بحث"
-                      >
+                      <a href="#" class="link-secondary ms-2">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           class="icon"
@@ -126,16 +114,12 @@
                       class="form-control form-control-lg"
                       rows="4"
                       placeholder="بحث متعدد بأرقام الجوازات…"
-                      aria-label="بحث متعدد بأرقام الجوازات…"
                     ></textarea>
                     <span class="input-group-text">
                       <a
                         href="#"
                         @click.prevent="toggleInputs"
                         class="link-secondary ms-2"
-                        data-bs-toggle="tooltip"
-                        aria-label="تحويل للبحث العادي"
-                        data-bs-original-title="تحويل للبحث العادي"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -147,7 +131,7 @@
                           stroke-width="2"
                           stroke-linecap="round"
                           stroke-linejoin="round"
-                          class="icon icon-tabler icons-tabler-outline icon-tabler-line-height"
+                          class="icon"
                         >
                           <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                           <path d="M3 8l3 -3l3 3" />
@@ -166,6 +150,7 @@
 
             <div class="hr mb-1"></div>
 
+            <!-- ── Main Count Cards ── -->
             <div class="col-12">
               <div class="row row-cards">
                 <div class="col-sm-6 col-lg-3">
@@ -174,7 +159,6 @@
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="bg-blue text-white avatar">
-                            <!-- Download SVG icon from http://tabler-icons.io/i/currency-dollar -->
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               class="icon icon-tabler icon-tabler-users"
@@ -211,7 +195,6 @@
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="bg-green text-white avatar">
-                            <!-- Download SVG icon from http://tabler-icons.io/i/shopping-cart -->
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               class="icon icon-tabler icon-tabler-test-pipe"
@@ -250,7 +233,6 @@
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="bg-twitter text-white avatar">
-                            <!-- Download SVG icon from http://tabler-icons.io/i/brand-twitter -->
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               class="icon icon-tabler icon-tabler-file-analytics"
@@ -284,14 +266,12 @@
                     </div>
                   </div>
                 </div>
-
                 <div class="col-sm-6 col-lg-3">
                   <div class="card card-sm">
                     <div class="card-body">
                       <div class="row align-items-center">
                         <div class="col-auto">
                           <span class="bg-twitter text-white avatar">
-                            <!-- Download SVG icon from http://tabler-icons.io/i/brand-twitter -->
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               class="icon icon-tabler icon-tabler-certificate"
@@ -326,171 +306,436 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
 
-                <div class="col-12">
-                  <div class="row row-cards">
-                    <div
-                      v-if="role == 1 || role == 5"
-                      :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
-                    >
-                      <div class="card">
-                        <div class="card-body">
-                          <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
-
-                          <div class="table-responsive" ref="scrollContainerTestReport">
-                            <table
-                              class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
+            <!-- ── Extra Count Cards (admin only) ── -->
+            <div v-if="role == 1" class="col-12">
+              <div class="row row-cards">
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm">
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="bg-warning text-white avatar">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
                             >
-                              <thead>
-                                <tr>
-                                  <th>
-                                    اسم العميل
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      class="icon icon-sm text-dark icon-thick"
-                                      width="24"
-                                      height="24"
-                                      viewBox="0 0 24 24"
-                                      stroke-width="2"
-                                      stroke="currentColor"
-                                      fill="none"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                    >
-                                      <path
-                                        stroke="none"
-                                        d="M0 0h24v24H0z"
-                                        fill="none"
-                                      ></path>
-                                      <polyline points="6 15 12 9 18 15"></polyline>
-                                    </svg>
-                                  </th>
-                                  <th class="text-center">رقم الجواز</th>
-                                  <th class="text-center">تاريخ</th>
-                                  <th></th>
-                                </tr>
-                              </thead>
-                              <infinite-scroll
-                                api-endpoint="/api/client-without-testreport/"
-                                :container="$refs.scrollContainerTestReport"
-                              >
-                                <template v-slot="{ item }">
-                                  <tr
-                                    class="cursor-pointer"
-                                    @click="
-                                      $router.push({
-                                        name: 'detail_client',
-                                        params: { id: item.id },
-                                      })
-                                    "
-                                  >
-                                    <td>
-                                      <span class="avatar avatar-sm mx-2">
-                                        <img :src="item.photo" />
-                                      </span>
-                                      {{ item.name }}
-                                    </td>
-                                    <td class="text-center">
-                                      {{ item.passport_no }}
-                                    </td>
-                                    <td class="text-center">
-                                      {{ get_date(item.created) }}
-                                    </td>
-                                  </tr>
-                                </template>
-                              </infinite-scroll>
-                            </table>
-                          </div>
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <circle cx="12" cy="12" r="9" />
+                              <line x1="12" y1="8" x2="12" y2="12" />
+                              <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                          </span>
                         </div>
-                      </div>
-                    </div>
-
-                    <div
-                      v-if="role == 1 || role == 4"
-                      :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
-                    >
-                      <div class="card">
-                        <div class="card-body">
-                          <h3 class="card-title">العملاء في انتظار سحب عينة الدم</h3>
-
-                          <div class="table-responsive" ref="scrollContainer">
-                            <table
-                              class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
-                            >
-                              <thead>
-                                <tr>
-                                  <th>
-                                    اسم العميل
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      class="icon icon-sm text-dark icon-thick"
-                                      width="24"
-                                      height="24"
-                                      viewBox="0 0 24 24"
-                                      stroke-width="2"
-                                      stroke="currentColor"
-                                      fill="none"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                    >
-                                      <path
-                                        stroke="none"
-                                        d="M0 0h24v24H0z"
-                                        fill="none"
-                                      ></path>
-                                      <polyline points="6 15 12 9 18 15"></polyline>
-                                    </svg>
-                                  </th>
-                                  <th class="text-center">رقم الجواز</th>
-                                  <th class="text-center">تاريخ</th>
-                                  <th></th>
-                                </tr>
-                              </thead>
-                              <infinite-scroll
-                                api-endpoint="/api/client-without-bloodtest/"
-                                :container="$refs.scrollContainer"
-                              >
-                                <template v-slot="{ item }">
-                                  <tr
-                                    class="cursor-pointer"
-                                    @click="
-                                      $router.push({
-                                        name: 'detail_client',
-                                        params: { id: item.id },
-                                      })
-                                    "
-                                  >
-                                    <td>
-                                      <span class="avatar avatar-sm mx-2">
-                                        <img :src="item.photo" />
-                                      </span>
-                                      {{ item.name }}
-                                    </td>
-                                    <td class="text-center">
-                                      {{ item.passport_no }}
-                                    </td>
-                                    <td class="text-center">
-                                      {{ get_date(item.created) }}
-                                    </td>
-                                  </tr>
-                                </template>
-                              </infinite-scroll>
-                            </table>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            {{ formatNumber(pending_moderation_count) }}
                           </div>
+                          <div class="text-muted">بانتظار الموافقة</div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-
-                <div class="col-lg-12">
-                  <div class="card">
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm">
                     <div class="card-body">
-                      <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
-                      <div>
-                        <ClientsChart />
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="bg-orange text-white avatar">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <path
+                                d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2"
+                              />
+                              <rect x="9" y="3" width="6" height="4" rx="2" />
+                              <line x1="9" y1="12" x2="9.01" y2="12" />
+                              <line x1="13" y1="12" x2="15" y2="12" />
+                              <line x1="9" y1="16" x2="9.01" y2="16" />
+                              <line x1="13" y1="16" x2="15" y2="16" />
+                            </svg>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            {{ formatNumber(active_notes_count) }}
+                          </div>
+                          <div class="text-muted">ملاحظات نشطة</div>
+                        </div>
                       </div>
                     </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm">
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="bg-red text-white avatar">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <circle cx="12" cy="12" r="9" />
+                              <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                            </svg>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            {{ formatNumber(blocked_count) }}
+                          </div>
+                          <div class="text-muted">عملاء محظورون</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                  <div class="card card-sm">
+                    <div class="card-body">
+                      <div class="row align-items-center">
+                        <div class="col-auto">
+                          <span class="bg-danger text-white avatar">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <circle cx="12" cy="12" r="9" />
+                              <line x1="12" y1="8" x2="12" y2="12" />
+                              <line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                          </span>
+                        </div>
+                        <div class="col">
+                          <div class="font-weight-medium">
+                            {{ formatNumber(unfit_count) }}
+                          </div>
+                          <div class="text-muted">نتائج غير لائق</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Waiting Lists ── -->
+            <div class="col-12">
+              <div class="row row-cards">
+                <div
+                  v-if="role == 1 || role == 5"
+                  :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
+                >
+                  <div class="card">
+                    <div class="card-body">
+                      <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
+                      <div class="table-responsive" ref="scrollContainerTestReport">
+                        <table
+                          class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
+                        >
+                          <thead>
+                            <tr>
+                              <th>اسم العميل</th>
+                              <th class="text-center">رقم الجواز</th>
+                              <th class="text-center">تاريخ</th>
+                            </tr>
+                          </thead>
+                          <infinite-scroll
+                            api-endpoint="/api/client-without-testreport/"
+                            :container="$refs.scrollContainerTestReport"
+                          >
+                            <template v-slot="{ item }">
+                              <tr
+                                class="cursor-pointer"
+                                @click="
+                                  $router.push({
+                                    name: 'detail_client',
+                                    params: { id: item.id },
+                                  })
+                                "
+                              >
+                                <td>
+                                  <span class="avatar avatar-sm mx-2"
+                                    ><img :src="item.photo"
+                                  /></span>
+                                  {{ item.name }}
+                                </td>
+                                <td class="text-center">{{ item.passport_no }}</td>
+                                <td class="text-center">{{ get_date(item.created) }}</td>
+                              </tr>
+                            </template>
+                          </infinite-scroll>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-if="role == 1 || role == 4"
+                  :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
+                >
+                  <div class="card">
+                    <div class="card-body">
+                      <h3 class="card-title">العملاء في انتظار سحب عينة الدم</h3>
+                      <div class="table-responsive" ref="scrollContainer">
+                        <table
+                          class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
+                        >
+                          <thead>
+                            <tr>
+                              <th>اسم العميل</th>
+                              <th class="text-center">رقم الجواز</th>
+                              <th class="text-center">تاريخ</th>
+                            </tr>
+                          </thead>
+                          <infinite-scroll
+                            api-endpoint="/api/client-without-bloodtest/"
+                            :container="$refs.scrollContainer"
+                          >
+                            <template v-slot="{ item }">
+                              <tr
+                                class="cursor-pointer"
+                                @click="
+                                  $router.push({
+                                    name: 'detail_client',
+                                    params: { id: item.id },
+                                  })
+                                "
+                              >
+                                <td>
+                                  <span class="avatar avatar-sm mx-2"
+                                    ><img :src="item.photo"
+                                  /></span>
+                                  {{ item.name }}
+                                </td>
+                                <td class="text-center">{{ item.passport_no }}</td>
+                                <td class="text-center">{{ get_date(item.created) }}</td>
+                              </tr>
+                            </template>
+                          </infinite-scroll>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Admin Tables ── -->
+            <template v-if="role == 1">
+              <!-- Pending Moderation -->
+              <!-- Pending Moderation -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">طلبات الموافقة المعلقة</h3>
+                    <div class="card-actions">
+                      <router-link to="/admin/moderations/" class="btn btn-sm btn-primary"
+                        >عرض الكل</router-link
+                      >
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap table-hover">
+                      <thead>
+                        <tr>
+                          <th>العميل</th>
+                          <th class="text-center">الحقل المعدل</th>
+                          <th class="text-center">بواسطة</th>
+                          <th class="text-center">التاريخ</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="mod in pending_moderations" :key="mod.id">
+                          <td>{{ mod.name }}</td>
+                          <td class="text-center">
+                            <span
+                              v-for="(field, key) in mod.proposed_data"
+                              :key="key"
+                              class="badge bg-yellow-lt me-1"
+                            >
+                              {{ field.verbose_name || key }}
+                            </span>
+                          </td>
+                          <td class="text-center">{{ mod.created_by }}</td>
+                          <td class="text-center">{{ get_date(mod.created_at) }}</td>
+                          <td class="text-end">
+                            <router-link
+                              :to="`/client/detail/${mod.object_id}/`"
+                              class="btn btn-sm"
+                            >
+                              مراجعة
+                            </router-link>
+                          </td>
+                        </tr>
+                        <tr v-if="!pending_moderations.length">
+                          <td colspan="5" class="text-center text-muted">
+                            لا توجد طلبات معلقة
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clients with active internal notes -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">عملاء بملاحظات نشطة</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap table-hover">
+                      <thead>
+                        <tr>
+                          <th>العميل</th>
+                          <th class="text-center">الملاحظة</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="note in active_notes" :key="note.id">
+                          <td>{{ note.client_name }}</td>
+                          <td class="text-center">{{ note.note }}</td>
+                          <td class="text-end">
+                            <router-link
+                              :to="`/client/detail/${note.client}/`"
+                              class="btn btn-sm"
+                              >عرض</router-link
+                            >
+                          </td>
+                        </tr>
+                        <tr v-if="!active_notes.length">
+                          <td colspan="4" class="text-center text-muted">
+                            لا توجد ملاحظات نشطة
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Top 10 Offices -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">أكثر المكاتب نشاطاً هذا الشهر</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap table-hover">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>اسم المكتب</th>
+                          <th class="text-center">عدد العملاء</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="(office, index) in top_offices" :key="office.id">
+                          <td>{{ index + 1 }}</td>
+                          <td>{{ office.name }}</td>
+                          <td class="text-center">
+                            <span class="badge bg-blue">{{ office.client_count }}</span>
+                          </td>
+                        </tr>
+                        <tr v-if="!top_offices.length">
+                          <td colspan="3" class="text-center text-muted">
+                            لا توجد بيانات
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fit vs Unfit donut -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">نسبة اللياقة</h3>
+                  </div>
+                  <div class="card-body">
+                    <FitUnfitChart :fit="fit_count" :unfit="unfit_count" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reports by office bar chart -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
+                  </div>
+                  <div class="card-body">
+                    <ReportsByOfficeChart :data="reports_by_office" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Blood test results bar chart -->
+              <div class="col-12 col-lg-6">
+                <div class="card">
+                  <div class="card-header">
+                    <h3 class="card-title">نتائج فحوصات الدم</h3>
+                  </div>
+                  <div class="card-body">
+                    <BloodTestChart :data="blood_test_stats" />
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <!-- Main chart (all roles) -->
+            <div class="col-lg-12">
+              <div class="card">
+                <div class="card-body">
+                  <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
+                  <div>
+                    <ClientsChart />
                   </div>
                 </div>
               </div>
@@ -500,7 +745,6 @@
       </div>
 
       <FooterBar />
-      <!-- footer -->
     </div>
   </div>
 </template>
@@ -512,6 +756,9 @@ import SideBar from "@/components/SideBar.vue";
 import InfiniteScroll from "@/components/InfiniteScroll.vue";
 import { get_date } from "@/script.js";
 import ClientsChart from "@/components/ClientsChart.vue";
+import FitUnfitChart from "@/components/FitUnfitChart.vue";
+import ReportsByOfficeChart from "@/components/ReportsByOfficeChart.vue";
+import BloodTestChart from "@/components/BloodTestChart.vue";
 
 export default {
   components: {
@@ -519,13 +766,15 @@ export default {
     SideBar,
     InfiniteScroll,
     ClientsChart,
+    FitUnfitChart,
+    ReportsByOfficeChart,
+    BloodTestChart,
   },
   setup() {
-    // Accessing axios from global properties
     const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // now you can use axios
+    const axios = proxy.axios;
 
-    // Reactive state
+    // ── Existing state ──
     const client_count = ref("");
     const test_count = ref("");
     const report_count = ref("");
@@ -534,12 +783,20 @@ export default {
     const searchTerms = ref("");
     const ismultiSearch = ref(false);
 
-    // Computed properties
-    const role = computed(() => {
-      return proxy.$store.getters.getUser.role;
-    });
+    // ── New state ──
+    const pending_moderation_count = ref(0);
+    const active_notes_count = ref(0);
+    const blocked_count = ref(0);
+    const unfit_count = ref(0);
+    const fit_count = ref(0);
+    const pending_moderations = ref([]);
+    const active_notes = ref([]);
+    const top_offices = ref([]);
+    const reports_by_office = ref([]);
+    const blood_test_stats = ref({});
 
-    // Methods
+    const role = computed(() => proxy.$store.getters.getUser.role);
+
     const toggleInputs = () => {
       ismultiSearch.value = !ismultiSearch.value;
     };
@@ -566,25 +823,65 @@ export default {
     };
 
     const getData = async () => {
+      // Basic counts (all roles)
       const all_counts_response = await axios.get("/api/all-counts/");
       client_count.value = all_counts_response?.data.clients;
       test_count.value = all_counts_response?.data.tests;
       report_count.value = all_counts_response?.data.report_issues;
       sample_count.value = all_counts_response?.data.blood_samples;
+
+      // Admin-only data
+      if (role.value == 1) {
+        const [
+          extra_counts_res,
+          moderations_res,
+          notes_res,
+          top_offices_res,
+          reports_by_office_res,
+          blood_test_res,
+        ] = await Promise.all([
+          axios.get("/api/extra-counts/"),
+          axios.get("/api/moderations/?status=pending&limit=6"),
+          axios.get("/api/active-notes/"),
+          axios.get("/api/top-offices/"),
+          axios.get("/api/reports-by-office/"),
+          axios.get("/api/blood-test-stats/"),
+        ]);
+
+        pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
+        active_notes_count.value = extra_counts_res?.data.active_notes;
+        blocked_count.value = extra_counts_res?.data.blocked_clients;
+        unfit_count.value = extra_counts_res?.data.unfit;
+        fit_count.value = extra_counts_res?.data.fit;
+
+        pending_moderations.value = moderations_res?.data.results || [];
+        active_notes.value = notes_res?.data || [];
+        top_offices.value = top_offices_res?.data || [];
+        reports_by_office.value = reports_by_office_res?.data || [];
+        blood_test_stats.value = blood_test_res?.data || {};
+      }
     };
 
-    // Lifecycle hook equivalent to 'created'
     onMounted(() => {
       getData();
     });
 
-    // Returning state, computed properties, and methods to the template
     return {
       get_date,
       client_count,
       test_count,
       report_count,
       sample_count,
+      pending_moderation_count,
+      active_notes_count,
+      blocked_count,
+      unfit_count,
+      fit_count,
+      pending_moderations,
+      active_notes,
+      top_offices,
+      reports_by_office,
+      blood_test_stats,
       searchTerm,
       searchTerms,
       ismultiSearch,
@@ -602,7 +899,6 @@ export default {
   overflow: auto;
   max-height: 300px;
 }
-
 .table-responsive td {
   max-width: 205px;
   overflow-x: auto;
