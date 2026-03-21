@@ -564,9 +564,8 @@
             <!-- ── Admin Tables ── -->
             <template v-if="role == 1">
               <!-- Pending Moderation -->
-              <!-- Pending Moderation -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+              <div class="d-flex flex-wrap gap-3">
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">طلبات الموافقة المعلقة</h3>
                     <div class="card-actions">
@@ -618,11 +617,9 @@
                     </table>
                   </div>
                 </div>
-              </div>
 
-              <!-- Clients with active internal notes -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+                <!-- Clients with active internal notes -->
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">عملاء بملاحظات نشطة</h3>
                   </div>
@@ -656,11 +653,9 @@
                     </table>
                   </div>
                 </div>
-              </div>
 
-              <!-- Top 10 Offices -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+                <!-- Top 10 Offices -->
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">أكثر المكاتب نشاطاً هذا الشهر</h3>
                   </div>
@@ -690,11 +685,9 @@
                     </table>
                   </div>
                 </div>
-              </div>
 
-              <!-- Fit vs Unfit donut -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+                <!-- Fit vs Unfit donut -->
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">نسبة اللياقة</h3>
                   </div>
@@ -702,11 +695,9 @@
                     <FitUnfitChart :fit="fit_count" :unfit="unfit_count" />
                   </div>
                 </div>
-              </div>
 
-              <!-- Reports by office bar chart -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+                <!-- Reports by office bar chart -->
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">الفحوصات حسب المكتب</h3>
                   </div>
@@ -714,11 +705,9 @@
                     <ReportsByOfficeChart :data="reports_by_office" />
                   </div>
                 </div>
-              </div>
 
-              <!-- Blood test results bar chart -->
-              <div class="col-12 col-lg-6">
-                <div class="card">
+                <!-- Blood test results bar chart -->
+                <div class="card card-sm flex-fill">
                   <div class="card-header">
                     <h3 class="card-title">نتائج فحوصات الدم</h3>
                   </div>
