@@ -695,7 +695,52 @@
                     <FitUnfitChart :fit="fit_count" :unfit="unfit_count" />
                   </div>
                 </div>
+                <!-- Top Occupations -->
+                <div class="card card-sm flex-fill">
+                  <div class="card-header">
+                    <h3 class="card-title">أكثر المهن شيوعاً</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap table-hover">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>المهنة</th>
+                          <th class="text-center">عدد العملاء</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="(occupation, index) in top_occupations"
+                          :key="occupation.id"
+                        >
+                          <td>{{ index + 1 }}</td>
+                          <td>{{ occupation.name }}</td>
+                          <td class="text-center">
+                            <span class="badge bg-green">{{
+                              occupation.client_count
+                            }}</span>
+                          </td>
+                        </tr>
+                        <tr v-if="!top_occupations.length">
+                          <td colspan="3" class="text-center text-muted">
+                            لا توجد بيانات
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
 
+                <!-- Reports by office bar chart -->
+                <div class="card card-sm flex-fill">
+                  <div class="card-header">
+                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
+                  </div>
+                  <div class="card-body">
+                    <ReportsByOfficeChart :data="reports_by_office" />
+                  </div>
+                </div>
                 <!-- Blood test results bar chart -->
                 <div class="card card-sm flex-fill">
                   <div class="card-header">
@@ -705,15 +750,14 @@
                     <BloodTestChart :data="blood_test_stats" />
                   </div>
                 </div>
-              </div>
-
-              <!-- Reports by office bar chart -->
-              <div class="card card-sm flex-fill">
-                <div class="card-header">
-                  <h3 class="card-title">الفحوصات حسب المكتب</h3>
-                </div>
-                <div class="card-body">
-                  <ReportsByOfficeChart :data="reports_by_office" />
+                <!-- Clients by Place of Issue Map -->
+                <div class="card card-sm flex-fill">
+                  <div class="card-header">
+                    <h3 class="card-title">العملاء حسب مكان الإصدار</h3>
+                  </div>
+                  <div class="card-body p-2">
+                    <ClientsByPlaceOfIssueMap />
+                  </div>
                 </div>
               </div>
             </template>
@@ -748,6 +792,7 @@ import ClientsChart from "@/components/ClientsChart.vue";
 import FitUnfitChart from "@/components/FitUnfitChart.vue";
 import ReportsByOfficeChart from "@/components/ReportsByOfficeChart.vue";
 import BloodTestChart from "@/components/BloodTestChart.vue";
+import ClientsByPlaceOfIssueMap from "@/components/ClientsByPlaceOfIssueMap.vue";
 
 export default {
   components: {
@@ -758,12 +803,13 @@ export default {
     FitUnfitChart,
     ReportsByOfficeChart,
     BloodTestChart,
+    ClientsByPlaceOfIssueMap,
   },
   setup() {
     const { proxy } = getCurrentInstance();
     const axios = proxy.axios;
 
-    // ── Existing state ──
+    // ──  state ──
     const client_count = ref("");
     const test_count = ref("");
     const report_count = ref("");
@@ -772,7 +818,6 @@ export default {
     const searchTerms = ref("");
     const ismultiSearch = ref(false);
 
-    // ── New state ──
     const pending_moderation_count = ref(0);
     const active_notes_count = ref(0);
     const blocked_count = ref(0);
@@ -783,6 +828,7 @@ export default {
     const top_offices = ref([]);
     const reports_by_office = ref([]);
     const blood_test_stats = ref({});
+    const top_occupations = ref([]);
 
     const role = computed(() => proxy.$store.getters.getUser.role);
 
@@ -828,6 +874,7 @@ export default {
           top_offices_res,
           reports_by_office_res,
           blood_test_res,
+          top_occupations_res,
         ] = await Promise.all([
           axios.get("/api/extra-counts/"),
           axios.get("/api/moderations/?status=pending&limit=6"),
@@ -835,6 +882,7 @@ export default {
           axios.get("/api/top-offices/"),
           axios.get("/api/reports-by-office/"),
           axios.get("/api/blood-test-stats/"),
+          axios.get("/api/top-occupations/"),
         ]);
 
         pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
@@ -848,6 +896,7 @@ export default {
         top_offices.value = top_offices_res?.data || [];
         reports_by_office.value = reports_by_office_res?.data || [];
         blood_test_stats.value = blood_test_res?.data || {};
+        top_occupations.value = top_occupations_res?.data || [];
       }
     };
 
@@ -871,6 +920,7 @@ export default {
       top_offices,
       reports_by_office,
       blood_test_stats,
+      top_occupations,
       searchTerm,
       searchTerms,
       ismultiSearch,

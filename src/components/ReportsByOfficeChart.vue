@@ -1,5 +1,5 @@
 <template>
-  <div ref="chartEl" style="height: 250px;"></div>
+  <div ref="chartEl"></div>
 </template>
 
 <script>
