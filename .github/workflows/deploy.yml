@@ -63,14 +63,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       
+      - name: Get version from config
+        id: get_version
+        run: echo "version=$(jq -r '.version' src-tauri/tauri.conf.json)" >> $GITHUB_OUTPUT
+        
       - name: Build Tauri App
         id: tauri_build
         uses: tauri-apps/tauri-action@v0
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "App v${{ github.ref_name }}"
+          # This still creates a tag on GitHub, but we'll use the config version for the title
+          tagName: v${{ steps.get_version.outputs.version }} 
+          releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
 
       # Upload the artifacts so the next job can find them
       - name: Upload artifacts for Updater
@@ -95,23 +100,25 @@ jobs:
 
       - name: Organize and Rename Artifacts
         run: |
-          mkdir -p final_assets
-          VERSION_CLEAN=${GITHUB_REF_NAME#v}
+          mkdir -p final_assets/releases
           
-          # 1. Process Windows (MSI/EXE)
-          # We look for the .msi.sig but we want the user to download the EXE usually
-          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/Saberlabs_x64.msi.sig
-          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/Saberlabs_x64_installer.msi
+          # EXTRACT VERSION FROM tauri.conf.json
+          VERSION_CLEAN=$(jq -r '.version' src-tauri/tauri.conf.json)
+          echo "Building updater for version: $VERSION_CLEAN"
+          
+          # 1. Process Windows (MSI)
+          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/releases/Saberlabs_x64.msi.sig
+          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/releases/Saberlabs_x64_installer.msi
           
           # 2. Process MacOS (DMG)
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/Saberlabs_x64.dmg.sig
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/Saberlabs_x64.dmg
+          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
+          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
 
           # 3. Process Linux (AppImage)
-          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/Saberlabs_amd64.AppImage.sig
-          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage final_assets/Saberlabs_amd64.AppImage
+          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/releases/Saberlabs_amd64.AppImage.sig
+          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage final_assets/releases/Saberlabs_amd64.AppImage
 
-          # Generate the latest.json using these FIXED names
+          # Generate the latest.json using the extracted version
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION_CLEAN",
@@ -119,15 +126,15 @@ jobs:
             "pub_date": "$(date -u +'%Y-%m-%dT%H:%M:%SZ')",
             "platforms": {
               "windows-x86_64": {
-                "signature": "$(cat final_assets/Saberlabs_x64.msi.sig)",
+                "signature": "$(cat final_assets/releases/Saberlabs_x64.msi.sig)",
                 "url": "https://update.sabertests.com/releases/Saberlabs_x64_installer.msi"
               },
               "darwin-x86_64": {
-                "signature": "$(cat final_assets/Saberlabs_x64.dmg.sig)",
+                "signature": "$(cat final_assets/releases/Saberlabs_x64.dmg.sig)",
                 "url": "https://update.sabertests.com/releases/Saberlabs_x64.dmg"
               },
               "linux-x86_64": {
-                "signature": "$(cat final_assets/Saberlabs_amd64.AppImage.sig)",
+                "signature": "$(cat final_assets/releases/Saberlabs_amd64.AppImage.sig)",
                 "url": "https://update.sabertests.com/releases/Saberlabs_amd64.AppImage"
               }
             }
