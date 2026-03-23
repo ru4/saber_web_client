@@ -336,9 +336,9 @@ export default {
 
     const creat_new_issue = async (report, is_english = false) => {
       if (
-        confirm(
+        (await confirm(
           "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
-        ) !== true
+        )) !== true
       )
         return false;
       try {

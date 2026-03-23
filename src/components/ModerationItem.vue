@@ -164,7 +164,7 @@ export default {
 
     // Methods
     const approve = async (id) => {
-      if (confirm("الموافقة على التعديلات؟") !== true) return false;
+      if ((await confirm("الموافقة على التعديلات؟")) !== true) return false;
       item_class.value = "bg-blue";
 
       try {
@@ -183,7 +183,7 @@ export default {
     };
 
     const reject = async (id) => {
-      if (confirm("إلغاء التعديلات؟") !== true) return false;
+      if ((await confirm("إلغاء التعديلات؟")) !== true) return false;
       item_class.value = "bg-red";
 
       try {

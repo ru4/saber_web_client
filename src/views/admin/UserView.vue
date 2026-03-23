@@ -339,7 +339,9 @@ export default {
     // Methods
     const force_change_password = async (user) => {
       if (
-        confirm("سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!") !== true
+        (await confirm(
+          "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
+        )) !== true
       )
         return false;
 
@@ -357,7 +359,7 @@ export default {
       }
     };
     const reset2fa = async (user) => {
-      if (confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!") !== true) return false;
+      if ((await confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!")) !== true) return false;
 
       try {
         await axios.patch(dataUrl + user.id + "/", { reset2fa: user.id });

@@ -21,7 +21,7 @@
 </template>
 
 <script>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, shallowRef, onMounted, onUnmounted } from "vue";
 import axios from "axios";
 
 const YEMEN_COORDINATES = {
@@ -74,8 +74,7 @@ export default {
     const mapEl = ref(null);
     const topPlaces = ref([]);
     const loading = ref(false);
-    let mapInstance = null;
-
+    const mapInstance = shallowRef(null);
     const coordinatesCache = { ...YEMEN_COORDINATES };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -121,7 +120,7 @@ export default {
     };
 
     const renderMap = async (data) => {
-      if (!mapInstance) return;
+      if (!mapInstance.value) return;
 
       const max = Math.max(...data.map((d) => d.count));
       topPlaces.value = data.slice(0, 10);
@@ -158,6 +157,8 @@ export default {
     };
 
     const addMarker = (place, coords, max) => {
+      if (!mapInstance.value) return; // Guard clause
+
       const radius = Math.max(8, Math.min(40, (place.count / max) * 40));
       const color = getColor(place.count, max);
 
@@ -169,7 +170,7 @@ export default {
         opacity: 1,
         fillOpacity: 0.8,
       })
-        .addTo(mapInstance)
+        .addTo(mapInstance.value)
         .bindPopup(
           `<div style="text-align:center; font-family: Arial; direction: rtl;">
             <strong style="font-size:14px;">${place.place_of_issue}</strong><br/>
@@ -182,7 +183,8 @@ export default {
     const initMap = () => {
       if (!window.L || !mapEl.value) return;
 
-      mapInstance = window.L.map(mapEl.value, {
+      // Assign to .value
+      mapInstance.value = window.L.map(mapEl.value, {
         center: [15.5527, 48.5164],
         zoom: 6,
         zoomControl: true,
@@ -190,14 +192,11 @@ export default {
 
       window.L.tileLayer(
         "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        {
-          attribution: "© OpenStreetMap © CARTO",
-          maxZoom: 18,
-        }
-      ).addTo(mapInstance);
+        { attribution: "© OpenStreetMap © CARTO", maxZoom: 18 }
+      ).addTo(mapInstance.value); // Use .value here
 
       setTimeout(() => {
-        mapInstance.invalidateSize();
+        mapInstance.value.invalidateSize(); // Use .value here
       }, 200);
 
       axios.get("/api/clients-by-place/").then((res) => {
@@ -227,9 +226,9 @@ export default {
     });
 
     onUnmounted(() => {
-      if (mapInstance) {
-        mapInstance.remove();
-        mapInstance = null;
+      if (mapInstance.value) {
+        mapInstance.value.remove();
+        mapInstance.value = null;
       }
     });
 

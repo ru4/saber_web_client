@@ -334,7 +334,7 @@ export default {
 
     // Methods
     const deleteClient = async (clientId) => {
-      if (!confirm("حذف العميل؟")) return false;
+      if ((await confirm("حذف العميل؟")) !== true) return false;
       const url = dataUrl + urlArgs.value;
 
       try {

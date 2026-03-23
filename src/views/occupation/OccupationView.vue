@@ -202,7 +202,7 @@ export default {
     const form_errors = ref([]);
 
     const change_status = async (id, status) => {
-      if (confirm("تغيير حالة المهنة؟") !== true) return false;
+      if ((await confirm("تغيير حالة المهنة؟")) !== true) return false;
 
       const url = dataUrl + id + "/change_status/";
 
