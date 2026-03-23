@@ -114,37 +114,32 @@ jobs:
           path: all-bundles
 
       - name: Organize and Rename Artifacts
+        shell: bash
         run: |
           mkdir -p final_assets/releases
-          
-          # EXTRACT VERSION FROM tauri.conf.json
-          VERSION_CLEAN=$(jq -r '.version' src-tauri/tauri.conf.json)
-          echo "Building updater for version: $VERSION_CLEAN"
-          
-          # # 1. Process Windows (MSI)
-          # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/releases/Saberlabs_x64.msi.sig
-          # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/releases/Saberlabs_x64_installer.msi
-          
-          # 2. Process MacOS (DMG)
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
+          VERSION_CLEAN=$(node -e "console.log(require('./src-tauri/tauri.conf.json').version)")
 
-          # 3. Process Linux (AppImage)
-          # cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/releases/Saberlabs_amd64.AppImage.sig
-          # cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage final_assets/releases/Saberlabs_amd64.AppImage
+         
+          # 2. MACOS: .tar.gz (Update) and .dmg (Installer)
+          find all-bundles/artifacts-macos-latest -name "*.app.tar.gz" -exec cp {} final_assets/releases/Saberlabs_x64.app.tar.gz \;
+          find all-bundles/artifacts-macos-latest -name "*.app.tar.gz.sig" -exec cp {} final_assets/releases/Saberlabs_x64.app.tar.gz.sig \;
+          find all-bundles/artifacts-macos-latest -name "*.dmg" -exec cp {} final_assets/releases/Saberlabs_x64.dmg \;
 
-          # Generate the latest.json using the extracted version
+         
+
+          # 4. GENERATE latest.json
+          # Note: MacOS updater MUST use the .tar.gz URL
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION_CLEAN",
             "notes": "Saberlabs Update v$VERSION_CLEAN",
             "pub_date": "$(date -u +'%Y-%m-%dT%H:%M:%SZ')",
             "platforms": {
-              
+             
               "darwin-x86_64": {
-                "signature": "$(cat final_assets/releases/Saberlabs_x64.dmg.sig)",
-                "url": "https://update.sabertests.com/releases/Saberlabs_x64.dmg"
-              
+                "signature": "$(cat final_assets/releases/Saberlabs_x64.app.tar.gz.sig)",
+                "url": "https://update.sabertests.com/releases/Saberlabs_x64.app.tar.gz"
+             
               }
             }
           }
@@ -159,3 +154,4 @@ jobs:
           source: "final_assets/*"
           target: "~/nq_project/update/"
           strip_components: 1
+          overwrite: true
