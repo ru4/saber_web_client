@@ -125,13 +125,13 @@ jobs:
           # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/releases/Saberlabs_x64.msi.sig
           # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/releases/Saberlabs_x64_installer.msi
           
-          # # 2. Process MacOS (DMG)
-          # cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
-          # cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
+          # 2. Process MacOS (DMG)
+          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
+          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
 
           # 3. Process Linux (AppImage)
-          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/releases/Saberlabs_amd64.AppImage.sig
-          cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage final_assets/releases/Saberlabs_amd64.AppImage
+          # cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/releases/Saberlabs_amd64.AppImage.sig
+          # cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage final_assets/releases/Saberlabs_amd64.AppImage
 
           # Generate the latest.json using the extracted version
           cat <<EOF > final_assets/latest.json
