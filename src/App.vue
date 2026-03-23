@@ -1,4 +1,5 @@
 <template>
+  <UpdaterCheck />
   <router-view :key="$route.fullPath" />
   <notifications position="bottom right" />
   <LoadingIndicator />
@@ -10,10 +11,12 @@
 <script>
 import { onMounted, getCurrentInstance } from "vue";
 import LoadingIndicator from "@/components/LoadingIndicator.vue";
+import UpdaterCheck from "@/components/UpdaterCheck.vue";
 
 export default {
   components: {
     LoadingIndicator,
+    UpdaterCheck,
   },
   setup() {
     const { proxy } = getCurrentInstance();

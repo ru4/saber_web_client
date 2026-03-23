@@ -1,72 +1,50 @@
 {
-  "$schema": "../node_modules/@tauri-apps/cli/schema.json",
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Saberlabs",
+  "version": "1.8.0",
+  "identifier": "com.saber.labs",
   "build": {
-    "beforeBuildCommand": "npm run build",
     "beforeDevCommand": "npm run serve",
+    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:8080"
   },
+  "app": {
+    "windows": [
+      {
+        "title": "مستشفى صابر | الشهادات الصحية",
+        "width": 1280,
+        "height": 720,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "capabilities": [
+        "desktop-capability"
+      ]
+    }
+  },
   "bundle": {
     "active": true,
-    "category": "DeveloperTool",
-    "copyright": "",
     "targets": "all",
-    "externalBin": [],
     "icon": [
       "icons/32x32.png",
       "icons/192x192.png",
       "icons/icon.ico"
     ],
-    "windows": {
-      "certificateThumbprint": null,
-      "digestAlgorithm": "sha256",
-      "timestampUrl": ""
-    },
-    "longDescription": "",
-    "macOS": {
-      "entitlements": null,
-      "exceptionDomain": "",
-      "frameworks": [],
-      "providerShortName": null,
-      "signingIdentity": null
-    },
-    "resources": [],
-    "shortDescription": "",
-    "linux": {
-      "deb": {
-        "depends": []
-      }
-    },
-    "createUpdaterArtifacts": "v1Compatible"
+    "publisher": "Saber Labs",
+    "category": "DeveloperTool"
   },
-  "productName": "saberlabs reports",
-  "mainBinaryName": "saberlabs reports",
-  "version": "1.8.0",
-  "identifier": "com.saber.labs",
   "plugins": {
     "updater": {
-      "windows": {
-        "installMode": "basicUi"
-      },
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY0MDgwRUM0MjczRDkwMTYKUldRV2tEMG54QTRJOUNDR29ReE91WlFPTnk0NU5ka1VzZkd2aURkQVIwSDJ1YnZtVHhPaSs1RHMK",
       "endpoints": [
         "https://update.sabertests.com/latest.json"
-      ]
-    }
-  },
-  "app": {
-    "windows": [
-      {
-        "fullscreen": false,
-        "height": 720,
-        "resizable": true,
-        "title": "مستشفى صابر | الشهادات الصحية",
-        "width": 1280,
-        "useHttpsScheme": true
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY0MDgwRUM0MjczRDkwMTYKUldRV2tEMG54QTRJOUNDR29ReE91WlFPTnk0NU5ka1VzZkd2aURkQVIwSDJ1YnZtVHhPaSs1RHMK",
+      "windows": {
+        "installMode": "passive"
       }
-    ],
-    "security": {
-      "csp": null
     }
   }
 }
