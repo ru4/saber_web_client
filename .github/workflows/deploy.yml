@@ -51,32 +51,42 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      
       - name: setup node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
+
       - name: install Rust
         uses: dtolnay/rust-toolchain@stable
+
       - name: install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+
+      # 1. This creates the 'node_modules' folder so 'npm run tauri' works
+      - name: Install Frontend Dependencies
+        run: npm install
+
+      # 2. Extract version safely for the Release name
       - name: Get version from config
         id: get_version
-        run: echo "version=$(jq -r '.version' src-tauri/tauri.conf.json)" >> $GITHUB_OUTPUT
-        
+        run: |
+          VERSION=$(node -e "console.log(require('./src-tauri/tauri.conf.json').version)")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      # 3. Build the app using the 'tauri' script from your package.json
       - name: Build Tauri App
-        id: tauri_build
         uses: tauri-apps/tauri-action@v0
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          # This still creates a tag on GitHub, but we'll use the config version for the title
-          tagName: v${{ steps.get_version.outputs.version }} 
+          tagName: v${{ steps.get_version.outputs.version }}
           releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
-
+          
       # Upload the artifacts so the next job can find them
       - name: Upload artifacts for Updater
         uses: actions/upload-artifact@v4
