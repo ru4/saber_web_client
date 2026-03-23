@@ -121,13 +121,13 @@ jobs:
           VERSION_CLEAN=$(jq -r '.version' src-tauri/tauri.conf.json)
           echo "Building updater for version: $VERSION_CLEAN"
           
-          # 1. Process Windows (MSI)
-          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/releases/Saberlabs_x64.msi.sig
-          cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/releases/Saberlabs_x64_installer.msi
+          # # 1. Process Windows (MSI)
+          # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi.sig final_assets/releases/Saberlabs_x64.msi.sig
+          # cp all-bundles/artifacts-windows-latest/src-tauri/target/release/bundle/msi/*.msi final_assets/releases/Saberlabs_x64_installer.msi
           
-          # 2. Process MacOS (DMG)
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
-          cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
+          # # 2. Process MacOS (DMG)
+          # cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg.sig final_assets/releases/Saberlabs_x64.dmg.sig
+          # cp all-bundles/artifacts-macos-latest/src-tauri/target/release/bundle/dmg/*.dmg final_assets/releases/Saberlabs_x64.dmg
 
           # 3. Process Linux (AppImage)
           cp all-bundles/artifacts-ubuntu-22.04/src-tauri/target/release/bundle/appimage/*.AppImage.sig final_assets/releases/Saberlabs_amd64.AppImage.sig
@@ -140,17 +140,11 @@ jobs:
             "notes": "Saberlabs Update v$VERSION_CLEAN",
             "pub_date": "$(date -u +'%Y-%m-%dT%H:%M:%SZ')",
             "platforms": {
-              "windows-x86_64": {
-                "signature": "$(cat final_assets/releases/Saberlabs_x64.msi.sig)",
-                "url": "https://update.sabertests.com/releases/Saberlabs_x64_installer.msi"
-              },
+              
               "darwin-x86_64": {
                 "signature": "$(cat final_assets/releases/Saberlabs_x64.dmg.sig)",
                 "url": "https://update.sabertests.com/releases/Saberlabs_x64.dmg"
-              },
-              "linux-x86_64": {
-                "signature": "$(cat final_assets/releases/Saberlabs_amd64.AppImage.sig)",
-                "url": "https://update.sabertests.com/releases/Saberlabs_amd64.AppImage"
+              
               }
             }
           }
