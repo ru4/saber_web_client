@@ -77,6 +77,7 @@ jobs:
       # 2. Extract version safely for the Release name
       - name: Get version from config
         id: get_version
+        shell: bash
         run: |
           VERSION=$(node -e "console.log(require('./src-tauri/tauri.conf.json').version)")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
