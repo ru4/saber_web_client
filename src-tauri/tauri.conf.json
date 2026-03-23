@@ -27,14 +27,26 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "msi",
+      "nsis",
+      "appimage",
+      "dmg"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/192x192.png",
       "icons/icon.ico"
     ],
     "publisher": "Saber Labs",
-    "category": "DeveloperTool"
+    "category": "DeveloperTool",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "wix": {
+        "language": "en-US"
+      }
+    }
   },
   "plugins": {
     "updater": {
