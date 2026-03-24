@@ -1,6 +1,6 @@
-## 📘 README for `sabertests` (Saber Web Client)
+## README for `sabertests` (Saber Web Client)
 
-### 🔥 Project Overview
+### Project Overview
 
 `sabertests` is a Vue 3 + Tauri client app for managing medical client reports, samples, and admin workflows.  
 It supports:
@@ -14,7 +14,7 @@ It supports:
 
 ---
 
-## 🚀 Tech Stack
+## Tech Stack
 
 - Vue 3
 - Vuex + vuex-persistedstate
@@ -27,7 +27,7 @@ It supports:
 
 ---
 
-## 📁 Key Folder Structure
+## Key Folder Structure
 
 - src
   - `views/*` (pages for login, home, reports, admin workflows)
@@ -42,7 +42,7 @@ It supports:
 
 ---
 
-## ⚙️ Setup & Run
+## Setup & Run
 
 1. Install dependencies:
    - `npm install`
@@ -59,7 +59,7 @@ It supports:
 
 ---
 
-## 🧩 Available NPM Scripts
+## Available NPM Scripts
 
 - `npm run serve` — Vue dev server
 - `npm run build` — Vue production build
@@ -69,7 +69,7 @@ It supports:
 
 ---
 
-## 🗂️ Internationalization
+## Internationalization
 
 - Source locale files: en.json, ar.json
 - i18n loader configured via i18n.js
@@ -77,7 +77,7 @@ It supports:
 
 ---
 
-## 🛡️ Auth flow
+## Auth flow
 
 - `LoginOTPView.vue` for OTP authentication
 - `AuthService.js`: login/logout/token operations
@@ -85,7 +85,7 @@ It supports:
 
 ---
 
-## 🧪 Notes for Contributors
+## Notes for Contributors
 
 - Follow ESLint rules in package.json config.
 - Keep components modular and small.
@@ -93,7 +93,7 @@ It supports:
 
 ---
 
-## ✅ Quick Customization
+## Quick Customization
 
 - Add a new view:
   - `src/views/<area>/<NewView>.vue`
@@ -105,17 +105,9 @@ It supports:
 
 ---
 
-## 💡 Possible Improvements
+## Possible Improvements
 
 - add unit tests (`jest`/`vitest`)
 - add e2e tests (`cypress`)
 - add offline sync through Tauri filesystem
 - extend RBAC and audit logs in admin
-
-
----
-
-## 🛠️ Contact & support
-
-- Project path: saber_web_client
-- Use standard Vue + Tauri debugging (`DevTools`, `cargo tauri dev`) for desktop runtime issues.

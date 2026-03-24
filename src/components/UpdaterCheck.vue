@@ -23,12 +23,19 @@ const checkForUpdates = async () => {
 
       if (confirmed) {
         downloading.value = true;
+        let downloaded = 0;
+        let total = 0;
 
-        // Tracking progress for better UX
         await update.downloadAndInstall((event) => {
-          if (event.event === "Progress") {
-            // Calculate percentage if you want, or just show it's working
-            console.log(`Downloaded ${event.data.chunkLength} bytes`);
+          if (event.event === "Started") {
+            total = event.data.contentLength;
+          } else if (event.event === "Progress") {
+            downloaded += event.data.chunkLength;
+            if (total > 0) {
+              progress.value = Math.round((downloaded / total) * 100);
+            }
+          } else if (event.event === "Finished") {
+            progress.value = 100;
           }
         });
 

@@ -1,7 +1,8 @@
-name: Deploy M1 & Windows Update
+name: Deploy Update
 on:
   push:
-    branches: [ master ]
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -10,10 +11,9 @@ permissions:
 jobs:
   build_m1:
     runs-on: macos-latest
-    outputs:
-      version: ${{ steps.get_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -27,45 +27,35 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Get Version
-        id: get_version
-        run: |
-          VERSION=$(node -e "console.log(require('./src-tauri/tauri.conf.json').version)")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
       - name: Build Tauri App
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: v${{ steps.get_version.outputs.version }}
-          releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
+          tagName: ${{ github.ref_name }}
+          releaseName: "Saberlabs ${{ github.ref_name }}"
 
       - name: Organize Artifacts
         run: |
           mkdir -p final_assets/releases
 
-          VERSION=${{ steps.get_version.outputs.version }}
+          # Strip the leading 'v' from the tag (v1.9.2 -> 1.9.2)
+          VERSION="${{ github.ref_name }}"
+          VERSION="${VERSION#v}"
 
-          # 1. Find the Tauri-generated latest.json
+          # Extract signature from Tauri-generated latest.json
           TAURI_JSON=$(find . -name "latest.json" | head -n 1)
-
-          # 2. Extract the signature from the JSON
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
 
-          # 3. Define a versioned filename so old builds are never overwritten on the server
           VERSIONED_NAME="Saberlabs_${VERSION}_aarch64.app.tar.gz"
 
-          # 4. Find the actual .tar.gz and copy it under the versioned name
           ACTUAL_FILE=$(find src-tauri/target/release/bundle/macos -name "*.tar.gz" | grep -v ".sig" | head -n 1)
           cp "$ACTUAL_FILE" "final_assets/releases/$VERSIONED_NAME"
 
-          # 5. Copy the DMG with a versioned name too
           find src-tauri/target/release/bundle/dmg -name "*.dmg" \
             -exec cp {} "final_assets/releases/Saberlabs_${VERSION}_aarch64.dmg" \;
 
-          # 6. Write latest.json pointing at the versioned filename
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION",
@@ -91,8 +81,6 @@ jobs:
 
   build_windows:
     runs-on: windows-latest
-    outputs:
-      version: ${{ steps.get_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -109,20 +97,14 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      - name: Get Version
-        id: get_version
-        run: |
-          $VERSION = node -e "console.log(require('./src-tauri/tauri.conf.json').version)"
-          echo "version=$VERSION" >> $env:GITHUB_OUTPUT
-
       - name: Build Tauri App
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
-          tagName: v${{ steps.get_version.outputs.version }}
-          releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
+          tagName: ${{ github.ref_name }}
+          releaseName: "Saberlabs ${{ github.ref_name }}"
           args: --target x86_64-pc-windows-msvc
 
       - name: Organize Artifacts
@@ -130,7 +112,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path final_assets/releases
 
-          $VERSION = "${{ steps.get_version.outputs.version }}"
+          # Strip the leading 'v' from the tag (v1.9.2 -> 1.9.2)
+          $VERSION = "${{ github.ref_name }}".TrimStart("v")
 
           # --- NSIS (.exe) ---
           $NSIS_FILE = Get-ChildItem -Recurse -Path "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis" `
