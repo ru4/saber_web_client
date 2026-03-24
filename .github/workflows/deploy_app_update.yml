@@ -1,30 +1,26 @@
 name: Deploy M1 Update
 on:
   push:
-    branches:
-      - master
-
-permissions:
-  contents: write
+    branches: [ master ]
 
 jobs:
-  build_and_deploy:
+  build_m1:
     runs-on: macos-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin
 
-      - name: Install Frontend Dependencies
+      - name: Install Dependencies
         run: npm install
 
       - name: Get Version
@@ -42,27 +38,21 @@ jobs:
           tagName: v${{ steps.get_version.outputs.version }}
           releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
 
-      - name: Organize and Rename Artifacts
+      - name: Organize Artifacts
         run: |
           mkdir -p final_assets/releases
-          
-          # 1. Find the Tauri-generated latest.json
-          # (tauri-action usually puts it in the root or a platform folder)
           TAURI_JSON=$(find . -name "latest.json" | head -n 1)
           
-          # 2. Extract the Signature and Filename using 'jq'
-          # We grab the signature and the basename of the URL (e.g., Saberlabs_1.9.1_aarch64.app.tar.gz)
+          # Extract data from Tauri's auto-generated JSON
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
           FILE_URL=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON)
           FILE_NAME=$(basename $FILE_URL)
-          VERSION=$(jq -r '.version' $TAURI_JSON)
+          VERSION=${{ steps.get_version.outputs.version }}
           
-          # 3. Copy the actual binary to your releases folder
-          # We find the file that matches the name in the JSON
+          # Copy the .tar.gz bundle
           find src-tauri/target/release/bundle -name "$FILE_NAME" -exec cp {} final_assets/releases/ \;
 
-          # 4. Generate your custom latest.json for Nginx
-          # We keep the signature but point the URL to your server
+          # Create our custom latest.json for your server
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION",
@@ -76,6 +66,22 @@ jobs:
             }
           }
           EOF
+
+      - name: Upload to Workflow Storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: m1-assets
+          path: final_assets/
+
+  deploy:
+    needs: build_m1
+    runs-on: ubuntu-latest # Docker actions work here!
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: m1-assets
+          path: final_assets
 
       - name: SCP to Host
         uses: appleboy/scp-action@v0.1.7
