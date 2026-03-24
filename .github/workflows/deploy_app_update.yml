@@ -1,4 +1,4 @@
-name: Deploy M1 Update
+name: Deploy M1 & Windows Update
 on:
   push:
     branches: [ master ]
@@ -7,7 +7,6 @@ permissions:
   contents: write
   packages: write
 
-  
 jobs:
   build_m1:
     runs-on: macos-latest
@@ -46,12 +45,11 @@ jobs:
       - name: Organize Artifacts
         run: |
           mkdir -p final_assets/releases
-          
+
           # 1. Find the Tauri-generated latest.json
           TAURI_JSON=$(find . -name "latest.json" | head -n 1)
-          
+
           # 2. Extract the name the JSON *expects* and the signature
-          # We use jq to get the filename from the URL field
           EXPECTED_NAME=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON | xargs basename)
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
           VERSION=${{ steps.get_version.outputs.version }}
@@ -59,11 +57,10 @@ jobs:
           echo "JSON expects: $EXPECTED_NAME"
 
           # 3. Find the ACTUAL file and copy/rename it to the EXPECTED name
-          # This bridges the gap between 'Saberlabs.app.tar.gz' and 'Saberlabs_aarch64.app.tar.gz'
           ACTUAL_FILE=$(find src-tauri/target/release/bundle/macos -name "*.tar.gz" | grep -v ".sig" | head -n 1)
           cp "$ACTUAL_FILE" "final_assets/releases/$EXPECTED_NAME"
-          
-          # 4. Copy the DMG (usually named with version/arch already)
+
+          # 4. Copy the DMG
           find src-tauri/target/release/bundle/dmg -name "*.dmg" -exec cp {} final_assets/releases/Saberlabs_aarch64.dmg \;
 
           # 5. Create the final latest.json for your server
@@ -81,7 +78,6 @@ jobs:
           }
           EOF
 
-          # Debug check
           echo "Content of final_assets/releases:"
           ls final_assets/releases/
 
@@ -91,15 +87,131 @@ jobs:
           name: m1-assets
           path: final_assets/
 
-  deploy:
-    needs: build_m1
-    runs-on: ubuntu-latest # Docker actions work here!
+  build_windows:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.version }}
     steps:
-      - name: Download Artifacts
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Get Version
+        id: get_version
+        run: |
+          $VERSION = node -e "console.log(require('./src-tauri/tauri.conf.json').version)"
+          echo "version=$VERSION" >> $env:GITHUB_OUTPUT
+
+      - name: Build Tauri App
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        with:
+          tagName: v${{ steps.get_version.outputs.version }}
+          releaseName: "Saberlabs v${{ steps.get_version.outputs.version }}"
+          args: --target x86_64-pc-windows-msvc
+
+      - name: Organize Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path final_assets/releases
+
+          $VERSION = "${{ steps.get_version.outputs.version }}"
+
+          # --- NSIS (.exe) ---
+          $NSIS_FILE = Get-ChildItem -Recurse -Path "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis" `
+            -Filter "*.exe" | Select-Object -First 1
+          $NSIS_SIG_FILE = Get-ChildItem -Recurse -Path "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis" `
+            -Filter "*.exe.sig" | Select-Object -First 1
+
+          $NSIS_DEST = "Saberlabs_${VERSION}_x64-setup.exe"
+          Copy-Item $NSIS_FILE.FullName "final_assets/releases/$NSIS_DEST"
+          $NSIS_SIG = Get-Content $NSIS_SIG_FILE.FullName -Raw
+
+          # --- MSI ---
+          $MSI_FILE = Get-ChildItem -Recurse -Path "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi" `
+            -Filter "*.msi" | Select-Object -First 1
+          $MSI_SIG_FILE = Get-ChildItem -Recurse -Path "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi" `
+            -Filter "*.msi.sig" | Select-Object -First 1
+
+          $MSI_DEST = "Saberlabs_${VERSION}_x64_en-US.msi"
+          Copy-Item $MSI_FILE.FullName "final_assets/releases/$MSI_DEST"
+          $MSI_SIG = Get-Content $MSI_SIG_FILE.FullName -Raw
+
+          $PUB_DATE = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
+
+          # Write latest-windows.json (merged into final latest.json at deploy time)
+          $json = @{
+            version  = $VERSION
+            notes    = "Saberlabs Windows Update v$VERSION"
+            pub_date = $PUB_DATE
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = $NSIS_SIG.Trim()
+                url       = "https://update.sabertests.com/releases/$NSIS_DEST"
+              }
+            }
+          } | ConvertTo-Json -Depth 5
+
+          $json | Out-File -FilePath "final_assets/latest-windows.json" -Encoding utf8
+
+          Write-Host "Content of final_assets/releases:"
+          Get-ChildItem final_assets/releases/
+
+      - name: Upload to Workflow Storage
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-assets
+          path: final_assets/
+
+  deploy:
+    needs: [ build_m1, build_windows ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download M1 Artifacts
         uses: actions/download-artifact@v4
         with:
           name: m1-assets
           path: final_assets
+
+      - name: Download Windows Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-assets
+          path: windows_assets
+
+      - name: Merge Windows releases into final_assets
+        run: |
+          cp -r windows_assets/releases/. final_assets/releases/
+
+          # Merge windows platform entry into the existing latest.json
+          M1_JSON="final_assets/latest.json"
+          WIN_JSON="windows_assets/latest-windows.json"
+
+          WINDOWS_PLATFORM=$(jq '.platforms."windows-x86_64"' "$WIN_JSON")
+
+          jq --argjson win "$WINDOWS_PLATFORM" \
+            '.platforms["windows-x86_64"] = $win' \
+            "$M1_JSON" > final_assets/latest_merged.json
+
+          mv final_assets/latest_merged.json "$M1_JSON"
+
+          echo "Merged latest.json:"
+          cat "$M1_JSON"
+          echo "All releases:"
+          ls final_assets/releases/
 
       - name: SCP to Host
         uses: appleboy/scp-action@v0.1.7
@@ -108,7 +220,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           source: "final_assets/*"
-          target: "/tmp/saber_m1_deploy"
+          target: "/tmp/saber_deploy"
           rm: true
 
       - name: Move into Nginx Container
@@ -118,16 +230,11 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            # Create target paths
             docker exec nq_nginx mkdir -p /usr/share/nginx/html/updates/releases
-            
-            # Copy the entire contents of final_assets into the container's updates folder
-            # This preserves the 'releases' subfolder perfectly
-            docker cp /tmp/saber_m1_deploy/final_assets/. nq_nginx:/usr/share/nginx/html/updates/
-            
-            # DEBUG: Print the resulting structure inside the container
+
+            docker cp /tmp/saber_deploy/final_assets/. nq_nginx:/usr/share/nginx/html/updates/
+
             echo "Container Directory Structure:"
             docker exec nq_nginx ls -R /usr/share/nginx/html/updates
-            
-            # Clean up host
-            rm -rf /tmp/saber_m1_deploy
+
+            rm -rf /tmp/saber_deploy
