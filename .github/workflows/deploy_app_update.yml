@@ -49,21 +49,24 @@ jobs:
           
           # 1. Find the Tauri-generated latest.json
           TAURI_JSON=$(find . -name "latest.json" | head -n 1)
-          echo "Found Tauri JSON at: $TAURI_JSON"
           
-          # 2. Extract Data
+          # 2. Extract the name the JSON *expects* and the signature
+          # We use jq to get the filename from the URL field
+          EXPECTED_NAME=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON | xargs basename)
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
-          FILE_URL=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON)
-          FILE_NAME=$(basename $FILE_URL)
           VERSION=${{ steps.get_version.outputs.version }}
+
+          echo "JSON expects: $EXPECTED_NAME"
+
+          # 3. Find the ACTUAL file and copy/rename it to the EXPECTED name
+          # This bridges the gap between 'Saberlabs.app.tar.gz' and 'Saberlabs_aarch64.app.tar.gz'
+          ACTUAL_FILE=$(find src-tauri/target/release/bundle/macos -name "*.tar.gz" | grep -v ".sig" | head -n 1)
+          cp "$ACTUAL_FILE" "final_assets/releases/$EXPECTED_NAME"
           
-          echo "Targeting Binary: $FILE_NAME"
-          
-          # 3. Use find with -exec to copy specifically into releases/
-          # We search starting from src-tauri/target
-          find src-tauri/target/release/bundle/macos -name "$FILE_NAME" -exec cp {} final_assets/releases/ \;
-          
-          # 4. Generate the latest.json
+          # 4. Copy the DMG (usually named with version/arch already)
+          find src-tauri/target/release/bundle/dmg -name "*.dmg" -exec cp {} final_assets/releases/Saberlabs_aarch64.dmg \;
+
+          # 5. Create the final latest.json for your server
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION",
@@ -72,21 +75,15 @@ jobs:
             "platforms": {
               "darwin-aarch64": {
                 "signature": "$SIG",
-                "url": "https://update.sabertests.com/releases/$FILE_NAME"
+                "url": "https://update.sabertests.com/releases/$EXPECTED_NAME"
               }
             }
           }
           EOF
 
-          # 5. DEBUG: Check if files actually exist
-          echo "Checking final_assets content:"
-          ls -R final_assets/
-          
-          # 6. FAIL-FAST: Crash the build if the binary is missing
-          if [ ! -f "final_assets/releases/$FILE_NAME" ]; then
-            echo "Error: Binary $FILE_NAME was not found in final_assets/releases!"
-            exit 1
-          fi
+          # Debug check
+          echo "Content of final_assets/releases:"
+          ls final_assets/releases/
 
       - name: Upload to Workflow Storage
         uses: actions/upload-artifact@v4
