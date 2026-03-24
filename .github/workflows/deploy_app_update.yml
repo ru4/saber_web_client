@@ -1,0 +1,104 @@
+name: Build and Release (M1 Test)
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --target aarch64-apple-darwin
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: darwin-aarch64
+          path: |
+            src-tauri/target/aarch64-apple-darwin/release/bundle/**/*.dmg
+            src-tauri/target/aarch64-apple-darwin/release/bundle/**/*.dmg.sig
+            src-tauri/target/aarch64-apple-darwin/release/bundle/**/*.tar.gz
+            src-tauri/target/aarch64-apple-darwin/release/bundle/**/*.tar.gz.sig
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Download artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: darwin-aarch64
+          path: artifacts/
+
+      - name: Generate latest.json
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          MAC_ARM_SIG=$(cat artifacts/**/*.dmg.sig 2>/dev/null || echo "")
+
+          cat > latest.json << EOF
+          {
+            "version": "$VERSION",
+            "notes": "Release $VERSION",
+            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "platforms": {
+              "darwin-aarch64": {
+                "url": "https://update.sabertests.com/updates/releases/$VERSION/mac-arm/app_${VERSION}_aarch64.dmg",
+                "signature": "$MAC_ARM_SIG"
+              }
+            }
+          }
+          EOF
+
+          cat latest.json
+
+      - name: Copy files to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "latest.json,artifacts/"
+          target: /tmp/updates/
+
+      - name: Move files into nginx container
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+            VERSION=${GITHUB_REF_NAME#v}
+
+            docker exec nq_nginx mkdir -p /usr/share/nginx/html/updates/releases/$VERSION/mac-arm
+            docker cp /tmp/updates/latest.json nq_nginx:/usr/share/nginx/html/updates/latest.json
+            docker cp /tmp/updates/artifacts/. nq_nginx:/usr/share/nginx/html/updates/releases/$VERSION/mac-arm/
+
+            rm -rf /tmp/updates
+            echo "✅ M1 build $VERSION deployed"
