@@ -46,24 +46,26 @@ jobs:
         run: |
           mkdir -p final_assets/releases
 
+          VERSION=${{ steps.get_version.outputs.version }}
+
           # 1. Find the Tauri-generated latest.json
           TAURI_JSON=$(find . -name "latest.json" | head -n 1)
 
-          # 2. Extract the name the JSON *expects* and the signature
-          EXPECTED_NAME=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON | xargs basename)
+          # 2. Extract the signature from the JSON
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
-          VERSION=${{ steps.get_version.outputs.version }}
 
-          echo "JSON expects: $EXPECTED_NAME"
+          # 3. Define a versioned filename so old builds are never overwritten on the server
+          VERSIONED_NAME="Saberlabs_${VERSION}_aarch64.app.tar.gz"
 
-          # 3. Find the ACTUAL file and copy/rename it to the EXPECTED name
+          # 4. Find the actual .tar.gz and copy it under the versioned name
           ACTUAL_FILE=$(find src-tauri/target/release/bundle/macos -name "*.tar.gz" | grep -v ".sig" | head -n 1)
-          cp "$ACTUAL_FILE" "final_assets/releases/$EXPECTED_NAME"
+          cp "$ACTUAL_FILE" "final_assets/releases/$VERSIONED_NAME"
 
-          # 4. Copy the DMG
-          find src-tauri/target/release/bundle/dmg -name "*.dmg" -exec cp {} final_assets/releases/Saberlabs_aarch64.dmg \;
+          # 5. Copy the DMG with a versioned name too
+          find src-tauri/target/release/bundle/dmg -name "*.dmg" \
+            -exec cp {} "final_assets/releases/Saberlabs_${VERSION}_aarch64.dmg" \;
 
-          # 5. Create the final latest.json for your server
+          # 6. Write latest.json pointing at the versioned filename
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION",
@@ -72,7 +74,7 @@ jobs:
             "platforms": {
               "darwin-aarch64": {
                 "signature": "$SIG",
-                "url": "https://update.sabertests.com/releases/$EXPECTED_NAME"
+                "url": "https://update.sabertests.com/releases/$VERSIONED_NAME"
               }
             }
           }
@@ -152,7 +154,6 @@ jobs:
 
           $PUB_DATE = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
 
-          # Write latest-windows.json (merged into final latest.json at deploy time)
           $json = @{
             version  = $VERSION
             notes    = "Saberlabs Windows Update v$VERSION"
@@ -196,7 +197,6 @@ jobs:
         run: |
           cp -r windows_assets/releases/. final_assets/releases/
 
-          # Merge windows platform entry into the existing latest.json
           M1_JSON="final_assets/latest.json"
           WIN_JSON="windows_assets/latest-windows.json"
 
