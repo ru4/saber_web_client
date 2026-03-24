@@ -105,11 +105,20 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            # Create directories in the container
+            # 1. Ensure the target directory structure exists inside the container
             docker exec nq_nginx mkdir -p /usr/share/nginx/html/updates/releases
             
-            # Copy all files (latest.json and the releases folder)
-            docker cp /tmp/saber_m1_deploy/final_assets/. nq_nginx:/usr/share/nginx/html/updates
+            # 2. Copy the latest.json file to the 'updates' root
+            docker cp /tmp/saber_m1_deploy/final_assets/latest.json nq_nginx:/usr/share/nginx/html/updates/latest.json
             
-            # Clean up temporary files on host
+            # 3. Copy the CONTENTS of the releases folder into the container's releases folder
+            # Note: We use -a (archive mode) if available, but for docker cp, 
+            # specifying the folder explicitly is safer.
+            docker cp /tmp/saber_m1_deploy/final_assets/releases/. nq_nginx:/usr/share/nginx/html/updates/releases/
+            
+            # 4. Verify the transfer (Check the logs of this GitHub Action step)
+            echo "Verifying files inside container:"
+            docker exec nq_nginx ls -R /usr/share/nginx/html/updates
+            
+            # 5. Clean up host temp
             rm -rf /tmp/saber_m1_deploy
