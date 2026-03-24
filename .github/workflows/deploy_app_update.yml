@@ -3,6 +3,11 @@ on:
   push:
     branches: [ master ]
 
+permissions:
+  contents: write
+  packages: write
+
+  
 jobs:
   build_m1:
     runs-on: macos-latest
