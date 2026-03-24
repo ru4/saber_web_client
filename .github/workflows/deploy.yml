@@ -21,7 +21,7 @@ jobs:
           script: |
             set -e
             cd ~/saber_web_client
-            git pull origin master
+            git reset --hard origin/master  
             docker compose up --build
             echo "✅ Vue build complete"
 
