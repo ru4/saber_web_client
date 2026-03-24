@@ -46,18 +46,24 @@ jobs:
       - name: Organize Artifacts
         run: |
           mkdir -p final_assets/releases
-          TAURI_JSON=$(find . -name "latest.json" | head -n 1)
           
-          # Extract data from Tauri's auto-generated JSON
+          # 1. Find the Tauri-generated latest.json
+          TAURI_JSON=$(find . -name "latest.json" | head -n 1)
+          echo "Found Tauri JSON at: $TAURI_JSON"
+          
+          # 2. Extract Data
           SIG=$(jq -r '.platforms."darwin-aarch64".signature' $TAURI_JSON)
           FILE_URL=$(jq -r '.platforms."darwin-aarch64".url' $TAURI_JSON)
           FILE_NAME=$(basename $FILE_URL)
           VERSION=${{ steps.get_version.outputs.version }}
           
-          # Copy the .tar.gz bundle
-          find src-tauri/target/release/bundle -name "$FILE_NAME" -exec cp {} final_assets/releases/ \;
-
-          # Create our custom latest.json for your server
+          echo "Targeting Binary: $FILE_NAME"
+          
+          # 3. Use find with -exec to copy specifically into releases/
+          # We search starting from src-tauri/target
+          find src-tauri/target/release/bundle/macos -name "$FILE_NAME" -exec cp {} final_assets/releases/ \;
+          
+          # 4. Generate the latest.json
           cat <<EOF > final_assets/latest.json
           {
             "version": "$VERSION",
@@ -71,6 +77,16 @@ jobs:
             }
           }
           EOF
+
+          # 5. DEBUG: Check if files actually exist
+          echo "Checking final_assets content:"
+          ls -R final_assets/
+          
+          # 6. FAIL-FAST: Crash the build if the binary is missing
+          if [ ! -f "final_assets/releases/$FILE_NAME" ]; then
+            echo "Error: Binary $FILE_NAME was not found in final_assets/releases!"
+            exit 1
+          fi
 
       - name: Upload to Workflow Storage
         uses: actions/upload-artifact@v4
@@ -105,20 +121,16 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            # 1. Ensure the target directory structure exists inside the container
+            # Create target paths
             docker exec nq_nginx mkdir -p /usr/share/nginx/html/updates/releases
             
-            # 2. Copy the latest.json file to the 'updates' root
-            docker cp /tmp/saber_m1_deploy/final_assets/latest.json nq_nginx:/usr/share/nginx/html/updates/latest.json
+            # Copy the entire contents of final_assets into the container's updates folder
+            # This preserves the 'releases' subfolder perfectly
+            docker cp /tmp/saber_m1_deploy/final_assets/. nq_nginx:/usr/share/nginx/html/updates/
             
-            # 3. Copy the CONTENTS of the releases folder into the container's releases folder
-            # Note: We use -a (archive mode) if available, but for docker cp, 
-            # specifying the folder explicitly is safer.
-            docker cp /tmp/saber_m1_deploy/final_assets/releases/. nq_nginx:/usr/share/nginx/html/updates/releases/
-            
-            # 4. Verify the transfer (Check the logs of this GitHub Action step)
-            echo "Verifying files inside container:"
+            # DEBUG: Print the resulting structure inside the container
+            echo "Container Directory Structure:"
             docker exec nq_nginx ls -R /usr/share/nginx/html/updates
             
-            # 5. Clean up host temp
+            # Clean up host
             rm -rf /tmp/saber_m1_deploy
