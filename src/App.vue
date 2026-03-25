@@ -1,5 +1,5 @@
 <template>
-  <UpdaterCheck />
+  <UpdaterCheck v-if="isTauriApp" />
   <router-view :key="route.fullPath" />
   <notifications position="bottom right" />
   <LoadingIndicator />
@@ -9,7 +9,7 @@
 </style>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import LoadingIndicator from "@/components/LoadingIndicator.vue";
@@ -18,15 +18,16 @@ import UpdaterCheck from "@/components/UpdaterCheck.vue";
 // --- State ---
 const route = useRoute();
 const { locale } = useI18n();
+const isTauriApp = ref(false);
 
 // --- Lifecycle ---
 onMounted(async () => {
   locale.value = "ar";
 
   // 1. Detect Tauri 2
-  const isTauri = window.__TAURI_INTERNALS__ !== undefined;
+  isTauriApp.value = window.__TAURI_INTERNALS__ !== undefined;
 
-  if (isTauri) {
+  if (isTauriApp.value) {
     try {
       const { ask } = await import("@tauri-apps/plugin-dialog");
 
