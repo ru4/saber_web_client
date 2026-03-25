@@ -117,72 +117,44 @@ td {
   font-size: 14pt;
 }
 </style>
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
-import { get_issue_uid } from "@/script.js";
+<script setup>
+import { ref, onMounted, computed } from "vue";
+import { useRoute } from "vue-router";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import axios from "axios"; // Assuming axios is configured globally or imported
+import { get_issue_uid } from "@/script.js";
 
-export default {
-  setup() {
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
+// --- State ---
+const route = useRoute();
+const blood_test_uid = ref("");
+const qr_code = ref("");
+const id = computed(() => route.params.height_blood_sample_uid);
 
-    const blood_test_uid = ref("");
-    const id = ref(null);
-    const qr_code = ref("");
+// --- Helpers ---
+const isTauri = !!window.__TAURI_INTERNALS__;
+const appWindow = isTauri ? getCurrentWindow() : null;
 
-    const isTauri = () => "__TAURI_INTERNALS__" in window;
-
-    const printPage = async () => {
-      if (isTauri()) {
-        const appWindow = getCurrentWindow();
-        await appWindow.print();
-      } else {
-        window.print();
-      }
-    };
-
-    const goBackOrClose = async () => {
-      if (isTauri()) {
-        const appWindow = getCurrentWindow();
-        // if opened as a new window, close it
-        // otherwise go back
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          await appWindow.close();
-        }
-      } else {
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          window.close();
-        }
-      }
-    };
-
-    const getData = async () => {
-      const response = await axios.get(`/api/sample/${id.value}/`);
-      if (response) {
-        blood_test_uid.value = response.data.blood_test_uid.toString();
-        qr_code.value = response.data.qr_code;
-      }
-    };
-
-    onMounted(() => {
-      id.value = proxy.$route.params.height_blood_sample_uid;
-      getData();
-    });
-
-    return {
-      get_issue_uid,
-      blood_test_uid,
-      id,
-      qr_code,
-      goBackOrClose,
-      printPage,
-      getData,
-    };
-  },
+// --- Actions ---
+const getData = async () => {
+  try {
+    const { data } = await axios.get(`/api/sample/${id.value}/`);
+    blood_test_uid.value = data.blood_test_uid.toString();
+    qr_code.value = data.qr_code;
+  } catch (error) {
+    console.error("Failed to fetch data:", error);
+  }
 };
+
+const goBackOrClose = async () => {
+  const canGoBack = window.history.length > 1;
+
+  if (canGoBack) {
+    window.history.back();
+  } else {
+    isTauri ? await appWindow.close() : window.close();
+  }
+};
+
+// --- Lifecycle ---
+onMounted(getData);
 </script>
