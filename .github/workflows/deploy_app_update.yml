@@ -213,11 +213,10 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            docker exec nq_nginx mkdir -p /usr/share/nginx/html/updates/releases
+            mkdir -p ~/nq_project/updates/releases
+            cp -r /tmp/saber_deploy/final_assets/. ~/nq_project/updates/
 
-            docker cp /tmp/saber_deploy/final_assets/. nq_nginx:/usr/share/nginx/html/updates/
-
-            echo "Container Directory Structure:"
-            docker exec nq_nginx ls -R /usr/share/nginx/html/updates
+            echo "Directory Structure:"
+            ls -R ~/nq_project/updates/
 
             rm -rf /tmp/saber_deploy
