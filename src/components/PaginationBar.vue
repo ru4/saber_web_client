@@ -112,10 +112,17 @@ const navigate = (fullUrl) => {
     const url = new URL(fullUrl);
     const queryParams = Object.fromEntries(url.searchParams.entries());
 
+    // 1. Start with a copy of current queries
+    const newQuery = { ...route.query };
+
+    // 2. Remove the old pagination keys
+    delete newQuery.offset;
+    delete newQuery.limit;
+
     // Push to router using the same path but new query params
     router.push({
       path: route.path,
-      query: { ...route.query, ...queryParams },
+      query: { ...newQuery, ...queryParams },
     });
   } catch (e) {
     console.error("Invalid Pagination URL", e);
