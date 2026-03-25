@@ -4,20 +4,12 @@
   </div>
 </template>
 
-<script>
-import { computed, getCurrentInstance } from 'vue';
+<script setup>
+import { computed } from "vue";
+import { useStore } from "vuex";
 
-export default {
-  setup() {
-    // Access the global store
-    const { proxy } = getCurrentInstance();
-    const isLoading = computed(() => proxy.$store.getters.isLoading);
-
-    return {
-      isLoading
-    };
-  }
-};
+const store = useStore();
+const isLoading = computed(() => store.getters.isLoading);
 </script>
 
 <style>

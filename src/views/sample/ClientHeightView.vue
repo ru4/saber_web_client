@@ -97,101 +97,87 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, computed, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted, computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    // Accessing global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
 
-    // Reactive state
-    const form = ref({
-      blood_test_uid: "",
-      height: "",
-      client: "",
-      has_report: false,
-    });
+// --- State ---
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
-    const msg = ref("");
-    const form_errors = ref([]);
-    const initialForm = ref(null);
+const form = ref({
+  blood_test_uid: "",
+  height: "",
+  client: "",
+  has_report: false,
+});
 
-    // Computed property for checking if the form has changed
-    const isFormChanged = computed(() => {
-      return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-    });
+const msg = ref("");
+const form_errors = ref([]);
+const initialForm = ref(null);
 
-    // Methods
-    const submitForm = async () => {
-      let post_method = axios.post;
-      let url = `/api/sample/`;
+// --- Helpers ---
+const isFormChanged = computed(() => {
+  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+});
 
-      if (form.value.blood_test_uid) {
-        post_method = axios.put;
-        url = `/api/sample/${form.value.blood_test_uid}/`;
-      }
+// --- Actions ---
+const submitForm = async () => {
+  let post_method = axios.post;
+  let url = `/api/sample/`;
 
-      try {
-        const response = await post_method(url, form.value);
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          proxy.$router.replace({
-            name: "examination_label",
-            params: { height_blood_sample_uid: response.data.blood_test_uid },
-          });
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
+  if (form.value.blood_test_uid) {
+    post_method = axios.put;
+    url = `/api/sample/${form.value.blood_test_uid}/`;
+  }
 
-    const getData = async () => {
-      if (form.value.blood_test_uid) {
-        try {
-          const response = await axios.get(`/api/sample/${form.value.blood_test_uid}/`);
-          if (response) {
-            form.value.height = response.data.height;
-            form.value.moderation_status = response.data.moderation_status;
-            form.value.has_report = response.data.has_report;
-          }
-        } catch (error) {
-          console.error(error);
-        }
-      }
-
-      if (proxy.$store.getters.getHttpError) {
-        msg.value = proxy.$store.getters.getHttpError.message;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(async () => {
-      form.value.blood_test_uid = proxy.$route.params.blood_test_uid;
-      form.value.client = proxy.$route.params.id;
-      await getData();
-      initialForm.value = { ...form.value };
-    });
-
-    // Return values and methods for template
-    return {
-      form,
-      msg,
-      form_errors,
-      isFormChanged,
-      submitForm,
-      getData,
-    };
-  },
+  try {
+    const response = await post_method(url, form.value);
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace({
+        name: "examination_label",
+        params: { height_blood_sample_uid: response.data.blood_test_uid },
+      });
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+const getData = async () => {
+  if (form.value.blood_test_uid) {
+    try {
+      const response = await axios.get(`/api/sample/${form.value.blood_test_uid}/`);
+      if (response) {
+        form.value.height = response.data.height;
+        form.value.moderation_status = response.data.moderation_status;
+        form.value.has_report = response.data.has_report;
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  if (store.getters.getHttpError) {
+    msg.value = store.getters.getHttpError.message;
+  }
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  form.value.blood_test_uid = route.params.blood_test_uid;
+  form.value.client = route.params.id;
+  await getData();
+  initialForm.value = { ...form.value };
+});
 </script>

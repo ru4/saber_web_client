@@ -137,175 +137,136 @@
   white-space: normal;
 }
 </style>
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import { formate_datetime } from "@/script.js";
-
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    PaginationBar,
-    vSelect,
-  },
-  setup() {
-    // Accessing axios, router, and store via proxy
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // access axios from global properties
-    const router = proxy.$router;
-    const store = proxy.$store;
+// --- State ---
+const router = useRouter();
+const store = useStore();
+const selected_office = ref("");
+const selected_agent = ref("");
 
-    // Reactive state
-    const selected_office = ref("");
-    const selected_agent = ref("");
+const offices = ref([]);
+const agents = ref([]);
+const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
+const date_to = ref(formate_datetime(new Date()));
+const dataUrl = "/api/client-by/";
+const pagination_data = ref({});
+const urlArgs = ref("");
+const clients = ref([]);
 
-    const officeSearchQuery = ref("");
-    const agentSearchQuery = ref("");
-
-    const offices = ref([]);
-    const agents = ref([]);
-    const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
-    const date_to = ref(formate_datetime(new Date()));
-    const dataUrl = "/api/client-by/";
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-    const clients = ref([]);
-
-    // Methods
-
-    const addParamIfExists = (params, key, value) => {
-      if (value && value !== "") {
-        params.append(key, value);
-      }
-    };
-
-    const onfilterClick = async () => {
-      const params = new URLSearchParams();
-
-      addParamIfExists(params, "office", selected_office.value?.id);
-      addParamIfExists(params, "office_name", selected_office.value?.name);
-      addParamIfExists(params, "agent_name", selected_agent.value?.name);
-      addParamIfExists(params, "agent", selected_agent.value?.id);
-      addParamIfExists(params, "fromDate", date_from.value);
-      addParamIfExists(params, "toDate", date_to.value);
-
-      const urlArgsStr = `?${params.toString()}`;
-      const updatedUrl = fixTimeZone(urlArgsStr);
-      router.push(updatedUrl, { silent: true });
-    };
-
-    const fixTimeZone = (original_url) => {
-      const params = new URLSearchParams(original_url);
-
-      const fromDate = params.get("fromDate", "");
-      const toDate = params.get("toDate", "");
-
-      const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
-      const isotoDate = toDate ? new Date(toDate).toISOString() : "";
-
-      // Edit the fromDate parameter
-      if (isofromDate) params.set("fromDate", isofromDate);
-      if (isotoDate) params.set("toDate", isotoDate);
-
-      // Reconstruct the URL with the updated query string
-      const updatedUrl = `?${params.toString()}`;
-      return updatedUrl;
-    };
-
-    const getData = async (urlArgs) => {
-      const response = await axios.get(dataUrl + urlArgs);
-      if (response) {
-        clients.value = response.data.results;
-        pagination_data.value = response.data;
-      }
-      if (store.getters.getHttpError) {
-        // You may want to handle the error more robustly here
-        console.error(store.getters.getHttpError.message);
-      }
-    };
-
-    const searchOffices = async (officeSearchQuery) => {
-      if (officeSearchQuery.length > 2) {
-        try {
-          const response = await axios.get("/api/office/active/", {
-            params: { search: officeSearchQuery },
-          });
-          offices.value = response.data.results;
-        } catch (error) {
-          console.error("Error fetching offices:", error);
-        }
-      } else {
-        offices.value = [];
-      }
-    };
-
-    const searchAgents = async (agentSearchQuery) => {
-      if (agentSearchQuery.length > 2) {
-        try {
-          const response = await axios.get("/api/agent/active/", {
-            params: { search: agentSearchQuery },
-          });
-          agents.value = response.data.results;
-        } catch (error) {
-          console.error("Error fetching agents:", error);
-        }
-      } else {
-        agents.value = [];
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(async () => {
-      urlArgs.value = window.location.search;
-      await getData(urlArgs.value);
-
-      if (router.currentRoute.value.query.office) {
-        selected_office.value = {};
-        selected_office.value.name = router.currentRoute.value.query.office_name;
-        selected_office.value.id = router.currentRoute.value.query.office;
-      }
-
-      if (router.currentRoute.value.query.agent) {
-        selected_agent.value = {};
-        selected_agent.value.name = router.currentRoute.value.query.agent_name;
-        selected_agent.value.id = router.currentRoute.value.query.agent;
-      }
-      if (router.currentRoute.value.query.fromDate) {
-        date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
-      }
-      if (router.currentRoute.value.query.toDate) {
-        date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
-      }
-    });
-
-    // Return state and methods to template
-    return {
-      formate_datetime,
-
-      date_from,
-      date_to,
-      dataUrl,
-      pagination_data,
-      urlArgs,
-      onfilterClick,
-      fixTimeZone,
-      getData,
-      searchOffices,
-      searchAgents,
-      officeSearchQuery,
-      selected_office,
-      agentSearchQuery,
-      selected_agent,
-      offices,
-      agents,
-      clients,
-    };
-  },
+// --- Actions ---
+const addParamIfExists = (params, key, value) => {
+  if (value && value !== "") {
+    params.append(key, value);
+  }
 };
+
+const onfilterClick = async () => {
+  const params = new URLSearchParams();
+
+  addParamIfExists(params, "office", selected_office.value?.id);
+  addParamIfExists(params, "office_name", selected_office.value?.name);
+  addParamIfExists(params, "agent_name", selected_agent.value?.name);
+  addParamIfExists(params, "agent", selected_agent.value?.id);
+  addParamIfExists(params, "fromDate", date_from.value);
+  addParamIfExists(params, "toDate", date_to.value);
+
+  const urlArgsStr = `?${params.toString()}`;
+  const updatedUrl = fixTimeZone(urlArgsStr);
+  router.push(updatedUrl, { silent: true });
+};
+
+const fixTimeZone = (original_url) => {
+  const params = new URLSearchParams(original_url);
+
+  const fromDate = params.get("fromDate", "");
+  const toDate = params.get("toDate", "");
+
+  const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
+  const isotoDate = toDate ? new Date(toDate).toISOString() : "";
+
+  // Edit the fromDate parameter
+  if (isofromDate) params.set("fromDate", isofromDate);
+  if (isotoDate) params.set("toDate", isotoDate);
+
+  // Reconstruct the URL with the updated query string
+  const updatedUrl = `?${params.toString()}`;
+  return updatedUrl;
+};
+
+const getData = async (urlArgs) => {
+  const response = await axios.get(dataUrl + urlArgs);
+  if (response) {
+    clients.value = response.data.results;
+    pagination_data.value = response.data;
+  }
+  if (store.getters.getHttpError) {
+    // You may want to handle the error more robustly here
+    console.error(store.getters.getHttpError.message);
+  }
+};
+
+const searchOffices = async (officeSearchQuery) => {
+  if (officeSearchQuery.length > 2) {
+    try {
+      const response = await axios.get("/api/office/active/", {
+        params: { search: officeSearchQuery },
+      });
+      offices.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching offices:", error);
+    }
+  } else {
+    offices.value = [];
+  }
+};
+
+const searchAgents = async (agentSearchQuery) => {
+  if (agentSearchQuery.length > 2) {
+    try {
+      const response = await axios.get("/api/agent/active/", {
+        params: { search: agentSearchQuery },
+      });
+      agents.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+    }
+  } else {
+    agents.value = [];
+  }
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  urlArgs.value = window.location.search;
+  await getData(urlArgs.value);
+
+  if (router.currentRoute.value.query.office) {
+    selected_office.value = {};
+    selected_office.value.name = router.currentRoute.value.query.office_name;
+    selected_office.value.id = router.currentRoute.value.query.office;
+  }
+
+  if (router.currentRoute.value.query.agent) {
+    selected_agent.value = {};
+    selected_agent.value.name = router.currentRoute.value.query.agent_name;
+    selected_agent.value.id = router.currentRoute.value.query.agent;
+  }
+  if (router.currentRoute.value.query.fromDate) {
+    date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
+  }
+  if (router.currentRoute.value.query.toDate) {
+    date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
+  }
+});
 </script>

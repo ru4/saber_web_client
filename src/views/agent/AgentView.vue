@@ -187,103 +187,86 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance, watch } from "vue";
+<script setup>
+import { ref, onMounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    SideBar,
-    FooterBar,
-  },
-  setup() {
-    // Accessing axios from global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Now you can use axios
 
-    // Reactive state
-    const agents = ref([]);
-    const msg = ref("");
-    const dataUrl = "/api/agent/";
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-    const form_errors = ref([]);
+// --- State ---
+const router = useRouter();
+const route = useRoute();
+const store = useStore();
 
-    // Methods
-    const change_status = async (id, status) => {
-      if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
+const agents = ref([]);
+const msg = ref("");
+const dataUrl = "/api/agent/";
+const pagination_data = ref({});
+const urlArgs = ref("");
+const form_errors = ref([]);
 
-      const url = dataUrl + id + "/change_status/";
+// --- Actions ---
+const change_status = async (id, status) => {
+  if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
 
-      try {
-        await axios.post(url, { status: !status });
+  const url = dataUrl + id + "/change_status/";
 
-        const index = agents.value.findIndex((item) => item.id === id);
-        if (index !== -1) {
-          agents.value[index].status = !status;
-        }
+  try {
+    await axios.post(url, { status: !status });
 
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
+    const index = agents.value.findIndex((item) => item.id === id);
+    if (index !== -1) {
+      agents.value[index].status = !status;
+    }
 
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-        if (response) {
-          agents.value = response.data.results;
-          pagination_data.value = response.data;
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-
-          proxy.$router.replace(urlArgs.value, { silent: true });
-        }
-
-        if (proxy.$store.getters.getHttpError) {
-          msg.value = proxy.$store.getters.getHttpError.message;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Watch for route changes and refetch data
-    watch(
-      () => proxy.$route.query,
-      (query) => {
-        if (Object.keys(query).length === 0) {
-          getData(dataUrl);
-        }
-      }
-    );
-
-    return {
-      agents,
-      msg,
-      pagination_data,
-      urlArgs,
-      form_errors,
-      change_status,
-      getData,
-      dataUrl,
-    };
-  },
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (response) {
+      agents.value = response.data.results;
+      pagination_data.value = response.data;
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+
+      router.replace(urlArgs.value, { silent: true });
+    }
+
+    if (store.getters.getHttpError) {
+      msg.value = store.getters.getHttpError.message;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
+
+// Watch for route changes and refetch data
+watch(
+  () => route.query,
+  (query) => {
+    if (Object.keys(query).length === 0) {
+      getData(dataUrl);
+    }
+  }
+);
 </script>

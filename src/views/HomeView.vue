@@ -782,8 +782,11 @@
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import InfiniteScroll from "@/components/InfiniteScroll.vue";
@@ -794,143 +797,107 @@ import ReportsByOfficeChart from "@/components/ReportsByOfficeChart.vue";
 import BloodTestChart from "@/components/BloodTestChart.vue";
 import ClientsByPlaceOfIssueMap from "@/components/ClientsByPlaceOfIssueMap.vue";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    InfiniteScroll,
-    ClientsChart,
-    FitUnfitChart,
-    ReportsByOfficeChart,
-    BloodTestChart,
-    ClientsByPlaceOfIssueMap,
-  },
-  setup() {
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
 
-    // ──  state ──
-    const client_count = ref("");
-    const test_count = ref("");
-    const report_count = ref("");
-    const sample_count = ref("");
-    const searchTerm = ref("");
-    const searchTerms = ref("");
-    const ismultiSearch = ref(false);
+// --- State ---
+const store = useStore();
+const router = useRouter();
 
-    const pending_moderation_count = ref(0);
-    const active_notes_count = ref(0);
-    const blocked_count = ref(0);
-    const unfit_count = ref(0);
-    const fit_count = ref(0);
-    const pending_moderations = ref([]);
-    const active_notes = ref([]);
-    const top_offices = ref([]);
-    const reports_by_office = ref([]);
-    const blood_test_stats = ref({});
-    const top_occupations = ref([]);
+const client_count = ref("");
+const test_count = ref("");
+const report_count = ref("");
+const sample_count = ref("");
+const searchTerm = ref("");
+const searchTerms = ref("");
+const ismultiSearch = ref(false);
 
-    const role = computed(() => proxy.$store.getters.getUser.role);
+const pending_moderation_count = ref(0);
+const active_notes_count = ref(0);
+const blocked_count = ref(0);
+const unfit_count = ref(0);
+const fit_count = ref(0);
+const pending_moderations = ref([]);
+const active_notes = ref([]);
+const top_offices = ref([]);
+const reports_by_office = ref([]);
+const blood_test_stats = ref({});
+const top_occupations = ref([]);
 
-    const toggleInputs = () => {
-      ismultiSearch.value = !ismultiSearch.value;
-    };
+// --- Helpers ---
+const role = computed(() => store.getters.getUser.role);
 
-    const formatNumber = (number) => {
-      return new Intl.NumberFormat("en-US").format(number);
-    };
-
-    const searchForm = () => {
-      if (searchTerm.value && !ismultiSearch.value) {
-        if (role.value === "5") {
-          proxy.$router.push(`/sample/?search=${searchTerm.value}`);
-        } else {
-          proxy.$router.push(`/client/?search=${searchTerm.value}`);
-        }
-      } else if (searchTerms.value && ismultiSearch.value) {
-        const termsArray = searchTerms.value
-          .split(/[\s\n]+/)
-          .filter((term) => term.trim() !== "");
-        const jsonSearchTerms = JSON.stringify(termsArray);
-        const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
-        proxy.$router.push(`/client/?search=${encodedSearchTerms}`);
-      }
-    };
-
-    const getData = async () => {
-      // Basic counts (all roles)
-      const all_counts_response = await axios.get("/api/all-counts/");
-      client_count.value = all_counts_response?.data.clients;
-      test_count.value = all_counts_response?.data.tests;
-      report_count.value = all_counts_response?.data.report_issues;
-      sample_count.value = all_counts_response?.data.blood_samples;
-
-      // Admin-only data
-      if (role.value == 1) {
-        const [
-          extra_counts_res,
-          moderations_res,
-          notes_res,
-          top_offices_res,
-          reports_by_office_res,
-          blood_test_res,
-          top_occupations_res,
-        ] = await Promise.all([
-          axios.get("/api/extra-counts/"),
-          axios.get("/api/moderations/?status=pending&limit=6"),
-          axios.get("/api/active-notes/"),
-          axios.get("/api/top-offices/"),
-          axios.get("/api/reports-by-office/"),
-          axios.get("/api/blood-test-stats/"),
-          axios.get("/api/top-occupations/"),
-        ]);
-
-        pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
-        active_notes_count.value = extra_counts_res?.data.active_notes;
-        blocked_count.value = extra_counts_res?.data.blocked_clients;
-        unfit_count.value = extra_counts_res?.data.unfit;
-        fit_count.value = extra_counts_res?.data.fit;
-
-        pending_moderations.value = moderations_res?.data.results || [];
-        active_notes.value = notes_res?.data || [];
-        top_offices.value = top_offices_res?.data || [];
-        reports_by_office.value = reports_by_office_res?.data || [];
-        blood_test_stats.value = blood_test_res?.data || {};
-        top_occupations.value = top_occupations_res?.data || [];
-      }
-    };
-
-    onMounted(() => {
-      getData();
-    });
-
-    return {
-      get_date,
-      client_count,
-      test_count,
-      report_count,
-      sample_count,
-      pending_moderation_count,
-      active_notes_count,
-      blocked_count,
-      unfit_count,
-      fit_count,
-      pending_moderations,
-      active_notes,
-      top_offices,
-      reports_by_office,
-      blood_test_stats,
-      top_occupations,
-      searchTerm,
-      searchTerms,
-      ismultiSearch,
-      role,
-      toggleInputs,
-      formatNumber,
-      searchForm,
-    };
-  },
+// --- Actions ---
+const toggleInputs = () => {
+  ismultiSearch.value = !ismultiSearch.value;
 };
+
+const formatNumber = (number) => {
+  return new Intl.NumberFormat("en-US").format(number);
+};
+
+const searchForm = () => {
+  if (searchTerm.value && !ismultiSearch.value) {
+    if (role.value === "5") {
+      router.push(`/sample/?search=${searchTerm.value}`);
+    } else {
+      router.push(`/client/?search=${searchTerm.value}`);
+    }
+  } else if (searchTerms.value && ismultiSearch.value) {
+    const termsArray = searchTerms.value
+      .split(/[\s\n]+/)
+      .filter((term) => term.trim() !== "");
+    const jsonSearchTerms = JSON.stringify(termsArray);
+    const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
+    router.push(`/client/?search=${encodedSearchTerms}`);
+  }
+};
+
+const getData = async () => {
+  // Basic counts (all roles)
+  const all_counts_response = await axios.get("/api/all-counts/");
+  client_count.value = all_counts_response?.data.clients;
+  test_count.value = all_counts_response?.data.tests;
+  report_count.value = all_counts_response?.data.report_issues;
+  sample_count.value = all_counts_response?.data.blood_samples;
+
+  // Admin-only data
+  if (role.value == 1) {
+    const [
+      extra_counts_res,
+      moderations_res,
+      notes_res,
+      top_offices_res,
+      reports_by_office_res,
+      blood_test_res,
+      top_occupations_res,
+    ] = await Promise.all([
+      axios.get("/api/extra-counts/"),
+      axios.get("/api/moderations/?status=pending&limit=6"),
+      axios.get("/api/active-notes/"),
+      axios.get("/api/top-offices/"),
+      axios.get("/api/reports-by-office/"),
+      axios.get("/api/blood-test-stats/"),
+      axios.get("/api/top-occupations/"),
+    ]);
+
+    pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
+    active_notes_count.value = extra_counts_res?.data.active_notes;
+    blocked_count.value = extra_counts_res?.data.blocked_clients;
+    unfit_count.value = extra_counts_res?.data.unfit;
+    fit_count.value = extra_counts_res?.data.fit;
+
+    pending_moderations.value = moderations_res?.data.results || [];
+    active_notes.value = notes_res?.data || [];
+    top_offices.value = top_offices_res?.data || [];
+    reports_by_office.value = reports_by_office_res?.data || [];
+    blood_test_stats.value = blood_test_res?.data || {};
+    top_occupations.value = top_occupations_res?.data || [];
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  getData();
+});
 </script>
 
 <style scoped>

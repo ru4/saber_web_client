@@ -305,111 +305,85 @@
 }
 </style>
 
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useStore } from "vuex";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import DropDown from "@/components/DropDown.vue";
 import { formate_datetime } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    SideBar,
-    FooterBar,
-    DropDown,
-  },
-  setup() {
-    // Accessing axios from global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Now you can use axios
+// --- State ---
+const store = useStore();
+const users = ref([]);
+const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
+const pagination_data = ref({});
+const urlArgs = ref("");
 
-    // Reactive state
-    const users = ref([]);
-    const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
-    const pagination_data = ref({});
-    const urlArgs = ref("");
+const msg = ref("");
+const form_errors = ref([]);
 
-    const msg = ref("");
-    const form_errors = ref([]);
+// --- Actions ---
+const force_change_password = async (user) => {
+  if (
+    (await confirm(
+      "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
+    )) !== true
+  )
+    return false;
 
-    // Methods
-    const force_change_password = async (user) => {
-      if (
-        (await confirm(
-          "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
-        )) !== true
-      )
-        return false;
-
-      try {
-        await axios.patch(dataUrl + user.id + "/", { must_change_password: true });
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          // disable the button immediately without refetching
-          user.must_change_password = true;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    const reset2fa = async (user) => {
-      if ((await confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!")) !== true) return false;
-
-      try {
-        await axios.patch(dataUrl + user.id + "/", { reset2fa: user.id });
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          user.two_step_ver = false;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-        if (response) {
-          users.value = response.data.results;
-          pagination_data.value = response.data;
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-        }
-        if (proxy.$store.getters.getHttpError) {
-          msg.value = proxy.$store.getters.getHttpError.message;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Return everything needed in the template
-    return {
-      formate_datetime,
-      users,
-      pagination_data,
-      urlArgs,
-      msg,
-      form_errors,
-      reset2fa,
-      getData,
-      dataUrl,
-      force_change_password,
-    };
-  },
+  try {
+    await axios.patch(dataUrl + user.id + "/", { must_change_password: true });
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      // disable the button immediately without refetching
+      user.must_change_password = true;
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+const reset2fa = async (user) => {
+  if ((await confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!")) !== true) return false;
+
+  try {
+    await axios.patch(dataUrl + user.id + "/", { reset2fa: user.id });
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      user.two_step_ver = false;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (response) {
+      users.value = response.data.results;
+      pagination_data.value = response.data;
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+    }
+    if (store.getters.getHttpError) {
+      msg.value = store.getters.getHttpError.message;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
 </script>

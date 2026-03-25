@@ -455,50 +455,33 @@
   </aside>
 </template>
 
-<script>
-import { ref, computed, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed } from "vue";
+import { useStore } from "vuex";
+import { useRouter } from "vue-router";
+import axios from "axios";
 import AuthService from "@/services/AuthService.js";
 
-export default {
-  setup() {
-    const { proxy } = getCurrentInstance();
-    const store = proxy.$store;
-    const router = proxy.$router;
+const store = useStore();
+const router = useRouter();
 
-    // Reactive state
-    const isUserDropActive = ref(false);
-    const isMenuShowen = ref(false);
+const isUserDropActive = ref(false);
+const isMenuShowen = ref(false);
 
-    // Computed properties to replace Options API's computed
-    const username = computed(() => store.getters.getUser.username);
-    const role = computed(() => store.getters.getUser.role);
-    const isLoggedIn = computed(() => store.getters.isLoggedIn);
+const username = computed(() => store.getters.getUser.username);
+const role = computed(() => store.getters.getUser.role);
 
-    // Methods
-    const logout = async () => {
-      await AuthService.logout(proxy.axios);
-      store.dispatch("logout");
-      router.push("/login/");
-    };
+const logout = async () => {
+  await AuthService.logout(axios);
+  store.dispatch("logout");
+  router.push("/login/");
+};
 
-    const dropdownToggle = () => {
-      isUserDropActive.value = !isUserDropActive.value;
-    };
+const dropdownToggle = () => {
+  isUserDropActive.value = !isUserDropActive.value;
+};
 
-    const sideToggle = () => {
-      isMenuShowen.value = !isMenuShowen.value;
-    };
-
-    return {
-      isUserDropActive,
-      isMenuShowen,
-      username,
-      role,
-      isLoggedIn,
-      logout,
-      dropdownToggle,
-      sideToggle,
-    };
-  },
+const sideToggle = () => {
+  isMenuShowen.value = !isMenuShowen.value;
 };
 </script>

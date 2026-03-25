@@ -877,8 +877,10 @@
   </ModalWindow>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance, computed } from "vue";
+<script setup>
+import { ref, onMounted, computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import DropDown from "@/components/DropDown.vue";
@@ -886,187 +888,144 @@ import InternalNote from "@/components/InternalNote.vue";
 import ModalWindow from "@/components/ModalWindow.vue";
 import InfiniteScroll from "@/components/InfiniteScroll.vue";
 import { formate_datetime } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    DropDown,
-    InfiniteScroll,
-    InternalNote,
-    ModalWindow,
-  },
-  setup() {
-    // Accessing axios from global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
+// --- State ---
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const client = ref({});
+const reports = ref([]);
+const height_blood_samples = ref([]);
 
-    // Reactive state
-    const client = ref({});
-    const reports = ref([]);
-    const height_blood_samples = ref([]);
+const showModal = ref(false);
+const selectedClientId = ref(null);
+const note = ref("");
+const msg = ref("");
+const form_errors = ref([]);
 
-    const showModal = ref(false);
-    const selectedClientId = ref(null);
-    const note = ref("");
-    const msg = ref("");
-    const form_errors = ref([]);
+// --- Helpers ---
+const role = computed(() => store.getters.getUser.role);
 
-    // Computed properties
-    const role = computed(() => proxy.$store.getters.getUser.role);
+const clientID = computed(() => route.params.id);
 
-    const clientID = computed(() => proxy.$route.params.id);
-    // Methods
-    const open_sample_code = (sample) => {
-      const url = proxy.$router.resolve({
-        name: "examination_label",
-        params: { height_blood_sample_uid: sample.blood_test_uid },
-      });
-      window.open(url.href, "_blank");
-    };
+// --- Actions ---
+const open_sample_code = (sample) => {
+  const url = router.resolve({
+    name: "examination_label",
+    params: { height_blood_sample_uid: sample.blood_test_uid },
+  });
+  window.open(url.href, "_blank");
+};
 
-    const open_report_issue = (issue) => {
-      const routeName = issue.is_english
-        ? "report_issue_with_pin_en"
-        : "report_issue_with_pin";
+const open_report_issue = (issue) => {
+  const routeName = issue.is_english
+    ? "report_issue_with_pin_en"
+    : "report_issue_with_pin";
 
-      const url = proxy.$router.resolve({
-        name: routeName,
-        params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
-      });
-      window.open(url.href, "_blank");
-    };
+  const url = router.resolve({
+    name: routeName,
+    params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
+  });
+  window.open(url.href, "_blank");
+};
 
-    const getData = async () => {
-      try {
-        const response = await axios.get(`/api/client/${client.value.id}/`);
-        let height_blood_samples_response;
-        let reports_response;
+const getData = async () => {
+  try {
+    const response = await axios.get(`/api/client/${client.value.id}/`);
+    let height_blood_samples_response;
+    let reports_response;
 
-        if (role.value == "1" || role.value == "5") {
-          reports_response = await axios.get(
-            `/api/report/?report_client=${client.value?.id}`
-          );
-        }
+    if (role.value == "1" || role.value == "5") {
+      reports_response = await axios.get(
+        `/api/report/?report_client=${client.value?.id}`
+      );
+    }
 
-        if (role.value == "1" || role.value == "5" || role.value == "4") {
-          height_blood_samples_response = await axios.get(
-            `/api/sample/?client=${client.value?.id}`
-          );
-        }
+    if (role.value == "1" || role.value == "5" || role.value == "4") {
+      height_blood_samples_response = await axios.get(
+        `/api/sample/?client=${client.value?.id}`
+      );
+    }
 
-        if (response) client.value = response.data;
-        if (reports_response) reports.value = reports_response.data.results;
-        if (height_blood_samples_response)
-          height_blood_samples.value = height_blood_samples_response.data.results;
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
+    if (response) client.value = response.data;
+    if (reports_response) reports.value = reports_response.data.results;
+    if (height_blood_samples_response)
+      height_blood_samples.value = height_blood_samples_response.data.results;
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+};
 
-    const openModal = (id) => {
-      selectedClientId.value = id;
-      showModal.value = true;
-    };
+const openModal = (id) => {
+  selectedClientId.value = id;
+  showModal.value = true;
+};
 
-    const closeModal = () => {
-      showModal.value = false;
-    };
+const confirmBlock = async () => {
+  if (!note.value) {
+    alert("يجب عليك تقديم ملاحظة قبل حظر العميل.");
+    return;
+  }
 
-    const confirmBlock = async () => {
-      if (!note.value) {
-        alert("يجب عليك تقديم ملاحظة قبل حظر العميل.");
-        return;
-      }
+  showModal.value = false;
 
-      showModal.value = false;
-
-      try {
-        const url = `/api/client/${selectedClientId.value}/block/`;
-        await axios.post(url, {
-          status: 0,
-          note: note.value,
-        });
-
-        const httpError = proxy.$store.getters.getHttpError;
-        if (httpError) {
-          msg.value = httpError.message;
-          if (httpError.response.data) form_errors.value = httpError.response.data;
-        } else {
-          client.value.status = 0;
-        }
-      } catch (error) {
-        console.error("Error blocking client:", error);
-      }
-    };
-
-    const creat_new_issue = async (report, is_english = false) => {
-      if (
-        (await confirm(
-          "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
-        )) !== true
-      )
-        return false;
-
-      try {
-        const issue_response = await axios.post("/api/report-issue/", {
-          report: report.id,
-          is_english: is_english,
-        });
-
-        report.reports_issues.forEach(function (issue) {
-          issue.status = 0;
-        });
-
-        report.reports_issues.unshift(issue_response.data);
-      } catch (error) {
-        console.error("Error creating new issue:", error);
-      }
-    };
-
-    const get_last_date_tests = () => {
-      return reports.value[0]?.report_date;
-    };
-
-    const get_letter_date = () => {
-      return client.value.letter_date;
-    };
-
-    // Lifecycle hook
-    onMounted(() => {
-      client.value.id = proxy.$route.params.id;
-      getData();
+  try {
+    const url = `/api/client/${selectedClientId.value}/block/`;
+    await axios.post(url, {
+      status: 0,
+      note: note.value,
     });
 
-    return {
-      // Refs
-      client,
-      reports,
-      height_blood_samples,
-      showModal,
-      selectedClientId,
-      note,
-      msg,
-      form_errors,
-
-      // Computed
-      role,
-      clientID,
-
-      // Methods
-      open_sample_code,
-      open_report_issue,
-      getData,
-      openModal,
-      closeModal,
-      confirmBlock,
-      creat_new_issue,
-      get_last_date_tests,
-      get_letter_date,
-      formate_datetime,
-    };
-  },
+    const httpError = store.getters.getHttpError;
+    if (httpError) {
+      msg.value = httpError.message;
+      if (httpError.response.data) form_errors.value = httpError.response.data;
+    } else {
+      client.value.status = 0;
+    }
+  } catch (error) {
+    console.error("Error blocking client:", error);
+  }
 };
+
+const creat_new_issue = async (report, is_english = false) => {
+  if (
+    (await confirm(
+      "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
+    )) !== true
+  )
+    return false;
+
+  try {
+    const issue_response = await axios.post("/api/report-issue/", {
+      report: report.id,
+      is_english: is_english,
+    });
+
+    report.reports_issues.forEach(function (issue) {
+      issue.status = 0;
+    });
+
+    report.reports_issues.unshift(issue_response.data);
+  } catch (error) {
+    console.error("Error creating new issue:", error);
+  }
+};
+
+const get_last_date_tests = () => {
+  return reports.value[0]?.report_date;
+};
+
+const get_letter_date = () => {
+  return client.value.letter_date;
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  client.value.id = route.params.id;
+  getData();
+});
 </script>
 
 <style scoped>

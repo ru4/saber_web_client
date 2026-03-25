@@ -14,16 +14,8 @@
 </template>
 
 
-<script>
-import { ref } from 'vue';
+<script setup>
+import { ref } from "vue";
 
-export default {
-  setup() {
-    const currentYear = ref(new Date().getFullYear());
-
-    return {
-      currentYear
-    };
-  }
-};
+const currentYear = ref(new Date().getFullYear());
 </script>

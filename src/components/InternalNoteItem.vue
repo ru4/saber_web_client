@@ -61,63 +61,38 @@
     </div>
   </div>
 </template>
-<script>
-import { ref, getCurrentInstance } from "vue";
+<script setup>
+import { ref } from "vue";
+import axios from "axios";
 import { formate_datetime } from "@/script.js";
 
-export default {
-  props: ["internalnote"],
-  setup(props, { emit }) {
-    // Accessing axios and other global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
+const props = defineProps({
+  internalnote: Object,
+});
+const emit = defineEmits(["status-updated"]);
 
-    // Reactive state
-    const activeDropDown = ref(false);
-    const msg = ref("");
-    const form_errors = ref([]);
+const activeDropDown = ref(false);
 
-    // Methods
-    const change_status = async () => {
-      const note_status = props.internalnote.status === 1 ? 0 : 1;
-      const url = `/api/internal-note/${props.internalnote.id}/toggle_note_status/`;
+const change_status = async () => {
+  const note_status = props.internalnote.status === 1 ? 0 : 1;
+  const url = `/api/internal-note/${props.internalnote.id}/toggle_note_status/`;
 
-      try {
-        await axios.post(url, { status: note_status });
-        if (proxy.$store.getters.getHttpError) {
-          const error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) {
-            form_errors.value = error_obj.response.data;
-          }
-        }
-        // Emit event to parent component
-        emit("status-updated");
-      } catch (error) {
-        console.error("Error changing status:", error);
-      }
-    };
+  try {
+    await axios.post(url, { status: note_status });
+    emit("status-updated");
+  } catch (error) {
+    console.error("Error changing status:", error);
+  }
+};
 
-    const toggle = () => {
-      activeDropDown.value = !activeDropDown.value;
-    };
+const toggle = () => {
+  activeDropDown.value = !activeDropDown.value;
+};
 
-    const onClickAway = () => {
-      if (activeDropDown.value) {
-        activeDropDown.value = false;
-      }
-    };
-
-    return {
-      formate_datetime,
-      activeDropDown,
-      msg,
-      form_errors,
-      change_status,
-      toggle,
-      onClickAway,
-    };
-  },
+const onClickAway = () => {
+  if (activeDropDown.value) {
+    activeDropDown.value = false;
+  }
 };
 </script>
 

@@ -94,89 +94,75 @@ input::-webkit-inner-spin-button {
 }
 </style>
 
-<script>
-import { ref, computed, onMounted, watchEffect, nextTick, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted, watchEffect, nextTick } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 
-export default {
-  components: {},
-  setup() {
-    // Accessing global properties (axios, store)
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
-    const store = proxy.$store; // Access Vuex store
-    const router = proxy.$router; // Access Vue Router
+// --- State ---
+const router = useRouter();
+const store = useStore();
 
-    //for foucus
-    const issueUidInput = ref(null);
-    const pinInput = ref(null);
+// for focus
+const issueUidInput = ref(null);
+const pinInput = ref(null);
 
-    // Reactive state
-    const form = ref({
-      issue_uid: "",
-      pin: "",
-    });
+// Reactive state
+const form = ref({
+  issue_uid: "",
+  pin: "",
+});
 
-    const form_errors = ref({
-      detail: "",
-    });
+const form_errors = ref({
+  detail: "",
+});
 
-    const issue = ref({});
+const issue = ref({});
 
-    // Computed properties
-    const is_authenticated = computed(() => {
-      return store.getters.getReportPin !== "";
-    });
+// --- Helpers ---
+const is_authenticated = computed(() => {
+  return store.getters.getReportPin !== "";
+});
 
-    // Methods
-    watchEffect(() => {
-      nextTick(() => {
-        if (form.value.issue_uid) {
-          pinInput.value?.focus();
-        } else {
-          issueUidInput.value?.focus();
-        }
-      });
-    });
+// --- Actions ---
+watchEffect(() => {
+  nextTick(() => {
+    if (form.value.issue_uid) {
+      pinInput.value?.focus();
+    } else {
+      issueUidInput.value?.focus();
+    }
+  });
+});
 
-    const submitForm = async () => {
-      if (!form.value.issue_uid || !form.value.pin) {
-        form_errors.value.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!";
-        return;
-      }
+const submitForm = async () => {
+  if (!form.value.issue_uid || !form.value.pin) {
+    form_errors.value.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!";
+    return;
+  }
 
-      const authReportPin = form.value.pin;
-      try {
-        const response = await axios.post(
-          `/api/report-issue/${form.value.issue_uid || 0}/report_out/`,
-          { pin: authReportPin }
-        );
-        if (store.getters.getHttpError) {
-          let error_obj = store.getters.getHttpError;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          store.dispatch("authReportPin", authReportPin);
-          issue.value = response.data;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      form.value.issue_uid = router.currentRoute.value.params.uid;
-      store.dispatch("authReportPin", "");
-    });
-
-    return {
-      form,
-      form_errors,
-      issue,
-      is_authenticated,
-      submitForm,
-      issueUidInput,
-      pinInput,
-    };
-  },
+  const authReportPin = form.value.pin;
+  try {
+    const response = await axios.post(
+      `/api/report-issue/${form.value.issue_uid || 0}/report_out/`,
+      { pin: authReportPin }
+    );
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      store.dispatch("authReportPin", authReportPin);
+      issue.value = response.data;
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+// --- Lifecycle ---
+onMounted(() => {
+  form.value.issue_uid = router.currentRoute.value.params.uid;
+  store.dispatch("authReportPin", "");
+});
 </script>

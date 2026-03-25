@@ -176,115 +176,87 @@
   white-space: normal;
 }
 </style>
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import { formate_datetime } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    PaginationBar,
-  },
-  setup() {
-    // Accessing axios, router, and store via proxy
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // access axios from global properties
-    const router = proxy.$router;
-    const store = proxy.$store;
+// --- State ---
+const router = useRouter();
+const store = useStore();
+const logs = ref([]);
+const users = ref([]);
+const actor = ref("");
+const log_type = ref("");
+const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
+const date_to = ref(formate_datetime(new Date()));
+const dataUrl = "/api/activity/";
+const pagination_data = ref({});
+const urlArgs = ref("");
 
-    // Reactive state
-    const logs = ref([]);
-    const users = ref([]);
-    const actor = ref("");
-    const log_type = ref("");
-    const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
-    const date_to = ref(formate_datetime(new Date()));
-    const dataUrl = "/api/activity/";
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-
-    // Methods
-    const onfilterClick = async () => {
-      let urlArgsStr = `?actor=${actor.value}&search=${log_type.value}&fromDate=${date_from.value}&toDate=${date_to.value}`;
-      const updatedUrl = fixTimeZone(urlArgsStr);
-      router.push(updatedUrl, { silent: true });
-    };
-
-    const fixTimeZone = (original_url) => {
-      const params = new URLSearchParams(original_url);
-
-      const fromDate = params.get("fromDate", "");
-      const toDate = params.get("toDate", "");
-
-      const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
-      const isotoDate = toDate ? new Date(toDate).toISOString() : "";
-
-      // Edit the fromDate parameter
-      if (isofromDate) params.set("fromDate", isofromDate);
-      if (isotoDate) params.set("toDate", isotoDate);
-
-      // Reconstruct the URL with the updated query string
-      const updatedUrl = `?${params.toString()}`;
-      return updatedUrl;
-    };
-
-    const getData = async (urlArgs) => {
-      const response = await axios.get(dataUrl + urlArgs);
-      if (response) {
-        logs.value = response.data.results;
-        pagination_data.value = response.data;
-      }
-      if (store.getters.getHttpError) {
-        // You may want to handle the error more robustly here
-        console.error(store.getters.getHttpError.message);
-      }
-    };
-
-    const getUsers = async () => {
-      const response = await axios.get("/api/user/");
-      if (response) {
-        users.value = response.data.results;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(async () => {
-      urlArgs.value = window.location.search;
-      await getData(urlArgs.value);
-      await getUsers();
-
-      actor.value = router.currentRoute.value.query.actor || "";
-      log_type.value = router.currentRoute.value.query.search || "";
-
-      if (router.currentRoute.value.query.fromDate) {
-        date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
-      }
-      if (router.currentRoute.value.query.toDate) {
-        date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
-      }
-    });
-
-    // Return state and methods to template
-    return {
-      formate_datetime,
-      logs,
-      users,
-      actor,
-      log_type,
-      date_from,
-      date_to,
-      dataUrl,
-      pagination_data,
-      urlArgs,
-      onfilterClick,
-      fixTimeZone,
-      getData,
-      getUsers,
-    };
-  },
+// --- Actions ---
+const onfilterClick = async () => {
+  let urlArgsStr = `?actor=${actor.value}&search=${log_type.value}&fromDate=${date_from.value}&toDate=${date_to.value}`;
+  const updatedUrl = fixTimeZone(urlArgsStr);
+  router.push(updatedUrl, { silent: true });
 };
+
+const fixTimeZone = (original_url) => {
+  const params = new URLSearchParams(original_url);
+
+  const fromDate = params.get("fromDate", "");
+  const toDate = params.get("toDate", "");
+
+  const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
+  const isotoDate = toDate ? new Date(toDate).toISOString() : "";
+
+  // Edit the fromDate parameter
+  if (isofromDate) params.set("fromDate", isofromDate);
+  if (isotoDate) params.set("toDate", isotoDate);
+
+  // Reconstruct the URL with the updated query string
+  const updatedUrl = `?${params.toString()}`;
+  return updatedUrl;
+};
+
+const getData = async (urlArgs) => {
+  const response = await axios.get(dataUrl + urlArgs);
+  if (response) {
+    logs.value = response.data.results;
+    pagination_data.value = response.data;
+  }
+  if (store.getters.getHttpError) {
+    // You may want to handle the error more robustly here
+    console.error(store.getters.getHttpError.message);
+  }
+};
+
+const getUsers = async () => {
+  const response = await axios.get("/api/user/");
+  if (response) {
+    users.value = response.data.results;
+  }
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  urlArgs.value = window.location.search;
+  await getData(urlArgs.value);
+  await getUsers();
+
+  actor.value = router.currentRoute.value.query.actor || "";
+  log_type.value = router.currentRoute.value.query.search || "";
+
+  if (router.currentRoute.value.query.fromDate) {
+    date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
+  }
+  if (router.currentRoute.value.query.toDate) {
+    date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
+  }
+});
 </script>

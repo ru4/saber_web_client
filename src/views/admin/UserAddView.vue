@@ -179,95 +179,80 @@
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    const { proxy } = getCurrentInstance(); // Accessing proxy to get axios, store, and router
+// --- State ---
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const form = ref({
+  id: "",
+  username: "",
+  last_name: "",
+  first_name: "",
+  role: 2,
+  mobile: "",
+  password: "",
+  password2: "",
+  email: "",
+  is_active: true,
+  moderation_status: "",
+});
 
-    // Reactive state
-    const form = ref({
-      id: "",
-      username: "",
-      last_name: "",
-      first_name: "",
-      role: 2,
-      mobile: "",
-      password: "",
-      password2: "",
-      email: "",
-      is_active: true,
-      moderation_status: "",
-    });
+const msg = ref("");
+const form_errors = ref([]);
+const initialForm = ref(null);
 
-    const msg = ref("");
-    const form_errors = ref([]);
-    const initialForm = ref(null);
+// --- Helpers ---
+const isFormChanged = computed(() => {
+  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+});
 
-    // Computed properties
-    const isFormChanged = computed(() => {
-      return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-    });
+// --- Actions ---
+const submitForm = async () => {
+  let post_method = axios.post;
+  let url = `/api/user/`;
 
-    // Methods
-    const submitForm = async () => {
-      let post_method = proxy.axios.post;
-      let url = `/api/user/`;
+  if (form.value.id) {
+    post_method = axios.patch;
+    url = `/api/user/${form.value.id}/`;
+  }
 
-      if (form.value.id) {
-        post_method = proxy.axios.patch;
-        url = `/api/user/${form.value.id}/`;
-      }
+  try {
+    await post_method(url, form.value);
+    const error_obj = store.getters.getHttpError;
 
-      try {
-        await post_method(url, form.value);
-        const error_obj = proxy.$store.getters.getHttpError;
-
-        if (error_obj) {
-          msg.value = error_obj.message;
-          if (error_obj.response?.data) form_errors.value = error_obj.response.data;
-        } else {
-          proxy.$router.replace("/admin/users/");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const getData = async () => {
-      if (form.value.id) {
-        const response = await proxy.axios.get(`/api/user/${form.value.id}/`);
-        if (response) form.value = response.data;
-      }
-
-      const httpError = proxy.$store.getters.getHttpError;
-      if (httpError) msg.value = httpError.message;
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(async () => {
-      form.value.id = proxy.$route.params.id;
-      await getData();
-      initialForm.value = { ...form.value };
-    });
-
-    // Return all the reactive state, methods, and computed properties
-    return {
-      form,
-      msg,
-      form_errors,
-      initialForm,
-      isFormChanged,
-      submitForm,
-      getData,
-    };
-  },
+    if (error_obj) {
+      msg.value = error_obj.message;
+      if (error_obj.response?.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace("/admin/users/");
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+const getData = async () => {
+  if (form.value.id) {
+    const response = await axios.get(`/api/user/${form.value.id}/`);
+    if (response) form.value = response.data;
+  }
+
+  const httpError = store.getters.getHttpError;
+  if (httpError) msg.value = httpError.message;
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  form.value.id = route.params.id;
+  await getData();
+  initialForm.value = { ...form.value };
+});
 </script>

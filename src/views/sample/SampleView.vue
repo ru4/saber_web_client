@@ -169,82 +169,61 @@
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    // Accessing global properties (axios, $store, $router) using getCurrentInstance
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios
-    const $store = proxy.$store; // Access Vuex store
-    const $router = proxy.$router; // Access Vue Router
 
-    // Reactive state
-    const samples = ref([]);
-    const msg = ref("");
-    const dataUrl = "/api/sample/";
-    const pagination_data = ref("");
-    const urlArgs = ref("");
+// --- State ---
+const store = useStore();
+const router = useRouter();
 
-    // Computed properties
-    const role = computed(() => {
-      return $store.getters.getUser.role;
-    });
+const samples = ref([]);
+const msg = ref("");
+const dataUrl = "/api/sample/";
+const pagination_data = ref("");
+const urlArgs = ref("");
 
-    // Methods
-    const open_sample_code = (sample) => {
-      let url = $router.resolve({
-        name: "examination_label",
-        params: { height_blood_sample_uid: sample.blood_test_uid },
-      });
-      window.open(url.href, "_blank");
-    };
+// --- Helpers ---
+const role = computed(() => {
+  return store.getters.getUser.role;
+});
 
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-        if (response) {
-          samples.value = response.data.results;
-          pagination_data.value = response.data;
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-        }
-        if ($store.getters.getHttpError) {
-          msg.value = $store.getters.getHttpError.message;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Returning everything to be used in the template
-    return {
-      role,
-      samples,
-      msg,
-      dataUrl,
-      pagination_data,
-      urlArgs,
-      open_sample_code,
-      getData,
-    };
-  },
+// --- Actions ---
+const open_sample_code = (sample) => {
+  let url = router.resolve({
+    name: "examination_label",
+    params: { height_blood_sample_uid: sample.blood_test_uid },
+  });
+  window.open(url.href, "_blank");
 };
+
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (response) {
+      samples.value = response.data.results;
+      pagination_data.value = response.data;
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+    }
+    if (store.getters.getHttpError) {
+      msg.value = store.getters.getHttpError.message;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
 </script>

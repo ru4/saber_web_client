@@ -293,101 +293,80 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import DropDown from "@/components/DropDown.vue";
+import axios from "axios";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    FooterBar,
-    SideBar,
-    DropDown,
-  },
-  setup() {
-    // Accessing axios and other global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
+// --- State ---
+const router = useRouter();
+const store = useStore();
+const reports = ref([]);
+const msg = ref("");
+const dataUrl = "/api/report/";
+const pagination_data = ref("");
+const urlArgs = ref("");
 
-    // Reactive state
-    const reports = ref([]);
-    const msg = ref("");
-    const dataUrl = "/api/report/";
-    const pagination_data = ref("");
-    const urlArgs = ref("");
+// --- Actions ---
+const open_report_issue = (issue) => {
+  const routeName = issue.is_english
+    ? "report_issue_with_pin_en"
+    : "report_issue_with_pin";
 
-    // Methods
-    const open_report_issue = (issue) => {
-      const routeName = issue.is_english
-        ? "report_issue_with_pin_en"
-        : "report_issue_with_pin";
-
-      const url = proxy.$router.resolve({
-        name: routeName,
-        params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
-      });
-      window.open(url.href, "_blank");
-    };
-
-    const creat_new_issue = async (report, is_english = false) => {
-      if (
-        (await confirm(
-          "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
-        )) !== true
-      )
-        return false;
-      try {
-        const issue_response = await axios.post("/api/report-issue/", {
-          report: report.id,
-          is_english: is_english,
-        });
-        report.reports_issues.forEach(function (issue) {
-          issue.status = 0;
-        });
-        report.reports_issues.unshift(issue_response.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-        if (response) {
-          reports.value = response.data.results;
-          pagination_data.value = response.data;
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-        }
-      } catch (error) {
-        console.error(error);
-      }
-      if (proxy.$store.getters.getHttpError) {
-        msg.value = proxy.$store.getters.getHttpError.message;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    return {
-      reports,
-      msg,
-      pagination_data,
-      urlArgs,
-      open_report_issue,
-      getData,
-      creat_new_issue,
-      dataUrl,
-    };
-  },
+  const url = router.resolve({
+    name: routeName,
+    params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
+  });
+  window.open(url.href, "_blank");
 };
+
+const creat_new_issue = async (report, is_english = false) => {
+  if (
+    (await confirm(
+      "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
+    )) !== true
+  )
+    return false;
+  try {
+    const issue_response = await axios.post("/api/report-issue/", {
+      report: report.id,
+      is_english: is_english,
+    });
+    report.reports_issues.forEach(function (issue) {
+      issue.status = 0;
+    });
+    report.reports_issues.unshift(issue_response.data);
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (response) {
+      reports.value = response.data.results;
+      pagination_data.value = response.data;
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+  if (store.getters.getHttpError) {
+    msg.value = store.getters.getHttpError.message;
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
 </script>

@@ -68,53 +68,43 @@
   </div>
 </template>
 
-<script>
-import { ref, getCurrentInstance } from "vue";
+<script setup>
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import axios from "axios";
 
-export default {
-  setup() {
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
+// --- State ---
+const router = useRouter();
 
-    const password = ref("");
-    const password2 = ref("");
-    const form_errors = ref({});
-    const loading = ref(false);
-    const success = ref("");
+const password = ref("");
+const password2 = ref("");
+const form_errors = ref({});
+const loading = ref(false);
+const success = ref("");
 
-    const changePassword = async () => {
-      form_errors.value = {};
-      success.value = "";
-      loading.value = true;
+// --- Actions ---
+const changePassword = async () => {
+  form_errors.value = {};
+  success.value = "";
+  loading.value = true;
 
-      try {
-        const response = await axios.post("/api/users/change-password/", {
-          password: password.value,
-          password2: password2.value,
-        });
+  try {
+    const response = await axios.post("/api/users/change-password/", {
+      password: password.value,
+      password2: password2.value,
+    });
 
-        success.value = response.data.detail;
-        // Give user a moment to see the success message, then redirect
-        setTimeout(() => {
-          proxy.$router.push("/");
-        }, 1500);
-      } catch (error) {
-        if (error.response?.data) {
-          form_errors.value = error.response.data;
-        }
-      } finally {
-        loading.value = false;
-      }
-    };
-
-    return {
-      password,
-      password2,
-      form_errors,
-      loading,
-      success,
-      changePassword,
-    };
-  },
+    success.value = response.data.detail;
+    // Give user a moment to see the success message, then redirect
+    setTimeout(() => {
+      router.push("/");
+    }, 1500);
+  } catch (error) {
+    if (error.response?.data) {
+      form_errors.value = error.response.data;
+    }
+  } finally {
+    loading.value = false;
+  }
 };
 </script>

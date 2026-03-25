@@ -301,95 +301,70 @@
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useStore } from "vuex";
 import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import { get_date } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    SideBar,
-    PaginationBar,
-    FooterBar,
-    SearchBar,
-  },
-  setup() {
-    // Access global properties like axios, store, and router
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
-    const store = proxy.$store;
+// --- State ---
+const store = useStore();
+const clients = ref([]);
+const msg = ref("");
+const dataUrl = "/api/client/";
+const pagination_data = ref("");
+const urlArgs = ref("");
 
-    // Reactive state
-    const clients = ref([]);
-    const msg = ref("");
-    const dataUrl = "/api/client/";
-    const pagination_data = ref("");
-    const urlArgs = ref("");
+// --- Helpers ---
+const role = computed(() => store.getters.getUser.role);
 
-    // Computed properties
-    const role = computed(() => store.getters.getUser.role);
+// --- Actions ---
+// const deleteClient = async (clientId) => {
+//   if ((await confirm("حذف العميل؟")) !== true) return false;
+//   const url = dataUrl + urlArgs.value;
 
-    // Methods
-    const deleteClient = async (clientId) => {
-      if ((await confirm("حذف العميل؟")) !== true) return false;
-      const url = dataUrl + urlArgs.value;
+//   try {
+//     await axios.delete(url);
+//     if (store.getters.getHttpError) {
+//       const error_obj = store.getters.getHttpError;
+//       msg.value = error_obj.message;
+//       if (error_obj.response.data) {
+//         msg.value = error_obj.response.data;
+//       }
+//     }
 
-      try {
-        await axios.delete(url);
-        if (store.getters.getHttpError) {
-          const error_obj = store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) {
-            msg.value = error_obj.response.data;
-          }
-        }
+//     clients.value = clients.value.filter((client) => client.id !== clientId);
+//   } catch (error) {
+//     console.error("Error deleting client:", error);
+//   }
+// };
 
-        clients.value = clients.value.filter((client) => client.id !== clientId);
-      } catch (error) {
-        console.error("Error deleting client:", error);
-      }
-    };
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    if (response) {
+      pagination_data.value = response.data;
+      clients.value = response.data.results;
 
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-        if (response) {
-          pagination_data.value = response.data;
-          clients.value = response.data.results;
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+    }
 
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-        }
-
-        if (store.getters.getHttpError) {
-          msg.value = store.getters.getHttpError.message;
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Return state, computed properties, and methods
-    return {
-      get_date,
-      clients,
-      msg,
-      dataUrl,
-      pagination_data,
-      urlArgs,
-      role,
-      deleteClient,
-      getData,
-    };
-  },
+    if (store.getters.getHttpError) {
+      msg.value = store.getters.getHttpError.message;
+    }
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
 };
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
 </script>

@@ -183,108 +183,91 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance, watch } from "vue";
+<script setup>
+import { ref, onMounted, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    SideBar,
-    FooterBar,
-  },
-  setup() {
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access global axios instance
 
-    // Reactive state
-    const offices = ref([]);
-    const msg = ref("");
-    const dataUrl = "/api/office/";
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-    const form_errors = ref([]);
+// --- State ---
+const router = useRouter();
+const route = useRoute();
+const store = useStore();
 
-    // Methods
-    const change_status = async (id, status) => {
-      if ((await confirm("تغيير حالة المكتب؟")) !== true) return false;
+const offices = ref([]);
+const msg = ref("");
+const dataUrl = "/api/office/";
+const pagination_data = ref({});
+const urlArgs = ref("");
+const form_errors = ref([]);
 
-      const url = dataUrl + id + "/change_status/";
+// --- Actions ---
+const change_status = async (id, status) => {
+  if ((await confirm("تغيير حالة المكتب؟")) !== true) return false;
 
-      try {
-        await axios.post(url, { status: !status });
+  const url = dataUrl + id + "/change_status/";
 
-        const index = offices.value.findIndex((item) => item.id === id);
-        if (index !== -1) {
-          offices.value[index].status = !status; // Update the specific item
-        }
+  try {
+    await axios.post(url, { status: !status });
 
-        const error = proxy.$store.getters.getHttpError;
-        if (error) {
-          msg.value = error.message;
-          if (error.response?.data) {
-            form_errors.value = error.response.data;
-          }
-        }
-      } catch (err) {
-        console.error("Error changing status:", err);
+    const index = offices.value.findIndex((item) => item.id === id);
+    if (index !== -1) {
+      offices.value[index].status = !status; // Update the specific item
+    }
+
+    const error = store.getters.getHttpError;
+    if (error) {
+      msg.value = error.message;
+      if (error.response?.data) {
+        form_errors.value = error.response.data;
       }
-    };
-
-    const getData = async (url) => {
-      try {
-        const response = await axios.get(url);
-
-        if (response) {
-          offices.value = response.data.results;
-          pagination_data.value = response.data;
-
-          const urlParams = new URL(response.request.responseURL);
-          urlArgs.value = urlParams.search;
-
-          proxy.$router.replace(urlArgs.value, { silent: true });
-        }
-
-        const error = proxy.$store.getters.getHttpError;
-        if (error) {
-          msg.value = error.message;
-        }
-      } catch (err) {
-        console.error("Error fetching data:", err);
-      }
-    };
-
-    // Lifecycle hooks
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Watchers
-    watch(
-      () => proxy.$route.query,
-      (query) => {
-        if (Object.keys(query).length === 0) {
-          getData(dataUrl);
-        }
-      }
-    );
-
-    // Return to the template
-    return {
-      offices,
-      msg,
-      dataUrl,
-      pagination_data,
-      urlArgs,
-      form_errors,
-      change_status,
-      getData,
-    };
-  },
+    }
+  } catch (err) {
+    console.error("Error changing status:", err);
+  }
 };
+
+const getData = async (url) => {
+  try {
+    const response = await axios.get(url);
+
+    if (response) {
+      offices.value = response.data.results;
+      pagination_data.value = response.data;
+
+      const urlParams = new URL(response.request.responseURL);
+      urlArgs.value = urlParams.search;
+
+      router.replace(urlArgs.value, { silent: true });
+    }
+
+    const error = store.getters.getHttpError;
+    if (error) {
+      msg.value = error.message;
+    }
+  } catch (err) {
+    console.error("Error fetching data:", err);
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
+
+// Watchers
+watch(
+  () => route.query,
+  (query) => {
+    if (Object.keys(query).length === 0) {
+      getData(dataUrl);
+    }
+  }
+);
 </script>

@@ -88,84 +88,72 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    // Accessing axios from global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Now you can use axios
 
-    // Reactive state
-    const form = ref({
-      id: "",
-      name: "",
-      moderation_status: "",
-    });
-    const msg = ref("");
-    const form_errors = ref([]);
+// --- State ---
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
-    // Method to submit form
-    const submitForm = async () => {
-      let post_method = axios.post;
-      let url = `/api/office/`;
+const form = ref({
+  id: "",
+  name: "",
+  moderation_status: "",
+});
+const msg = ref("");
+const form_errors = ref([]);
 
-      if (form.value.id) {
-        post_method = axios.put;
-        url = `/api/office/${form.value.id}/`;
-      }
+// --- Actions ---
+const submitForm = async () => {
+  let post_method = axios.post;
+  let url = `/api/office/`;
 
-      try {
-        await post_method(url, form.value);
-        // Perform Success Action
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          proxy.$router.replace("/office/");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
+  if (form.value.id) {
+    post_method = axios.put;
+    url = `/api/office/${form.value.id}/`;
+  }
 
-    // Method to fetch data
-    const getData = async () => {
-      if (form.value.id) {
-        try {
-          const response = await axios.get(`/api/office/${form.value.id}/`);
-          if (response) form.value = response.data;
-        } catch (error) {
-          console.error(error);
-        }
-      }
-
-      if (proxy.$store.getters.getHttpError) {
-        msg.value = proxy.$store.getters.getHttpError.message;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      form.value.id = proxy.$route.params.id;
-      getData();
-    });
-
-    return {
-      form,
-      msg,
-      form_errors,
-      submitForm,
-      getData,
-    };
-  },
+  try {
+    await post_method(url, form.value);
+    // Perform Success Action
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace("/office/");
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+// Method to fetch data
+const getData = async () => {
+  if (form.value.id) {
+    try {
+      const response = await axios.get(`/api/office/${form.value.id}/`);
+      if (response) form.value = response.data;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  if (store.getters.getHttpError) {
+    msg.value = store.getters.getHttpError.message;
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  form.value.id = route.params.id;
+  getData();
+});
 </script>

@@ -586,85 +586,70 @@ td {
   font-size: 14pt;
 }
 </style>
-<script>
-import { ref, reactive, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, reactive, onMounted } from "vue";
+import { useRoute } from "vue-router";
 import VueQrcode from "vue-qrcode";
 import { get_issue_uid } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: { VueQrcode },
-  setup() {
-    // Accessing global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
+// --- State ---
+const route = useRoute();
 
-    // Reactive state
-    const issue = reactive({
-      id: "",
-      issue_uid: "",
-      random_pin: "",
-      qr_code: "",
-      report_data: {},
-      doctor: {},
-      created: "",
-      status: 1,
-    });
+// Reactive state
+const issue = reactive({
+  id: "",
+  issue_uid: "",
+  random_pin: "",
+  qr_code: "",
+  report_data: {},
+  doctor: {},
+  created: "",
+  status: 1,
+});
 
-    const choices = reactive({
-      nationality: "",
-      marital_status: "",
-      fittness: "",
-      positivity: "",
-      normality: "",
-      status: "",
-    });
+const choices = reactive({
+  nationality: "",
+  marital_status: "",
+  fittness: "",
+  positivity: "",
+  normality: "",
+  status: "",
+});
 
-    const issue_uid = ref(0);
-    const pin = ref(0);
-    const allow_photo = ref(true);
+const issue_uid = ref(0);
+const pin = ref(0);
+const allow_photo = ref(true);
 
-    // Methods
-    const getData = async () => {
-      try {
-        const response = await axios.get(
-          `/api/report-issue/${issue_uid.value}/?pin=${pin.value}`
-        );
-        const options_response = await axios.get("/api/choices/");
+// --- Actions ---
+const getData = async () => {
+  try {
+    const response = await axios.get(
+      `/api/report-issue/${issue_uid.value}/?pin=${pin.value}`
+    );
+    const options_response = await axios.get("/api/choices/");
 
-        if (options_response) {
-          Object.assign(choices, options_response.data);
-        }
+    if (options_response) {
+      Object.assign(choices, options_response.data);
+    }
 
-        if (response) {
-          Object.assign(issue, response.data);
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const get_normality_en = (value) => {
-      return value ? "Abnormal" : "Normal";
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      issue_uid.value = proxy.$route.params.issue_uid;
-      pin.value = proxy.$route.params.pin;
-
-      getData();
-    });
-
-    return {
-      get_issue_uid,
-      issue,
-      choices,
-      issue_uid,
-      pin,
-      allow_photo,
-      getData,
-      get_normality_en,
-    };
-  },
+    if (response) {
+      Object.assign(issue, response.data);
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+const get_normality_en = (value) => {
+  return value ? "Abnormal" : "Normal";
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  issue_uid.value = route.params.issue_uid;
+  pin.value = route.params.pin;
+
+  getData();
+});
 </script>

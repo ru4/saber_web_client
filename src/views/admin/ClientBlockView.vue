@@ -155,85 +155,59 @@
 }
 </style>
 
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useStore } from "vuex";
 import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
-import { formate_datetime } from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    PaginationBar,
-    SearchBar,
-    SideBar,
-    FooterBar,
-  },
-  setup() {
-    // Accessing axios and Vuex store from global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
-    const store = proxy.$store;
+// --- State ---
+const store = useStore();
+const clients = ref([]);
+const dataUrl = "/api/client/blocked_clients/";
+const searchUrl = "/admin/block-list/";
+const pagination_data = ref({});
+const urlArgs = ref("");
+const msg = ref(""); // Define msg as a reactive variable
+const form_errors = ref({}); // Define form_errors as a reactive variable
 
-    // Reactive state
-    const clients = ref([]);
-    const dataUrl = "/api/client/blocked_clients/";
-    const searchUrl = "/admin/block-list/";
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-    const msg = ref(""); // Define msg as a reactive variable
-    const form_errors = ref({}); // Define form_errors as a reactive variable
-
-    // Methods
-    const getData = async (url) => {
-      const response = await axios.get(url);
-      if (response) {
-        clients.value = response.data.results;
-        pagination_data.value = response.data;
-        const urlParams = new URL(response.request.responseURL);
-        urlArgs.value = urlParams.search;
-      }
-      if (store.getters.getHttpError) {
-        // Handle error
-        msg.value = store.getters.getHttpError.message;
-      }
-    };
-
-    const unblock_client = async (id) => {
-      if ((await confirm("الغاء حظر العميل؟")) !== true) return false;
-
-      const url = `/api/client/${id}/unblock/`;
-      await axios.post(url, { status: 1 }).then(() => {
-        // Success Action
-        if (store.getters.getHttpError) {
-          const error_obj = store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        }
-        // Remove the client from the list
-        clients.value = clients.value.filter((client) => client.id !== id);
-      });
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      getData(dataUrl + urlArgs.value);
-    });
-
-    // Returning state and methods to template
-    return {
-      formate_datetime,
-      clients,
-      pagination_data,
-      urlArgs,
-      msg, // Make msg available in the template
-      form_errors, // Make form_errors available in the template
-      getData,
-      unblock_client,
-      searchUrl, // Make searchUrl available in the template
-    };
-  },
+// --- Actions ---
+const getData = async (url) => {
+  const response = await axios.get(url);
+  if (response) {
+    clients.value = response.data.results;
+    pagination_data.value = response.data;
+    const urlParams = new URL(response.request.responseURL);
+    urlArgs.value = urlParams.search;
+  }
+  if (store.getters.getHttpError) {
+    // Handle error
+    msg.value = store.getters.getHttpError.message;
+  }
 };
+
+const unblock_client = async (id) => {
+  if ((await confirm("الغاء حظر العميل؟")) !== true) return false;
+
+  const url = `/api/client/${id}/unblock/`;
+  await axios.post(url, { status: 1 }).then(() => {
+    // Success Action
+    if (store.getters.getHttpError) {
+      const error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    }
+    // Remove the client from the list
+    clients.value = clients.value.filter((client) => client.id !== id);
+  });
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  getData(dataUrl + urlArgs.value);
+});
 </script>

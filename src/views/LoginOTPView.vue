@@ -92,104 +92,87 @@
     </div>
   </div>
 </template>
-<script>
-import { ref, watchEffect, nextTick, getCurrentInstance } from "vue";
+<script setup>
+import { ref, watchEffect, nextTick } from "vue";
+import { useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import AuthService from "@/services/AuthService.js";
 import VueQrcode from "vue-qrcode";
 
-export default {
-  components: { VueQrcode },
-  setup() {
-    // Accessing axios and other global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
 
-    // Reactive state
-    const username = ref("");
-    const password = ref("");
-    const otp = ref("");
-    const form_errors = ref([]);
-    const token = ref("");
-    const user = ref({});
-    const is_add_device = ref(false);
-    const qr = ref("");
-    const otpInput = ref(null);
+// --- State ---
+const store = useStore();
+const router = useRouter();
 
-    // Methods
-    watchEffect(() => {
-      if (token.value && !is_add_device.value) {
-        // nextTick ensures the input is rendered before focusing
-        nextTick(() => {
-          otpInput.value?.focus();
-        });
-      }
+const username = ref("");
+const password = ref("");
+const otp = ref("");
+const form_errors = ref([]);
+const token = ref("");
+const user = ref({});
+const is_add_device = ref(false);
+const qr = ref("");
+const otpInput = ref(null);
+
+// --- Actions ---
+watchEffect(() => {
+  if (token.value && !is_add_device.value) {
+    // nextTick ensures the input is rendered before focusing
+    nextTick(() => {
+      otpInput.value?.focus();
     });
-    const login = async () => {
-      proxy.$store.dispatch("logout"); // Dispatch logout action
+  }
+});
 
-      const credentials = {
-        username: username.value,
-        password: password.value,
-      };
+const login = async () => {
+  store.dispatch("logout"); // Dispatch logout action
 
-      const response = await AuthService.login(credentials, axios);
+  const credentials = {
+    username: username.value,
+    password: password.value,
+  };
 
-      if (proxy.$store.getters.getHttpError) {
-        let error_obj = proxy.$store.getters.getHttpError;
-        if (error_obj.response.data) form_errors.value = error_obj.response.data;
-      } else {
-        token.value = response.data.token;
-        is_add_device.value = response.data.is_add_device;
-      }
-    };
+  const response = await AuthService.login(credentials, axios);
 
-    const device_confirm = async () => {
-      const credentials = {
-        token: token.value,
-        otp: otp.value,
-      };
-      const response = await AuthService.device_confirm(credentials, axios);
+  if (store.getters.getHttpError) {
+    let error_obj = store.getters.getHttpError;
+    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+  } else {
+    token.value = response.data.token;
+    is_add_device.value = response.data.is_add_device;
+  }
+};
 
-      if (proxy.$store.getters.getHttpError) {
-        let error_obj = proxy.$store.getters.getHttpError;
-        if (error_obj.response.data) form_errors.value = error_obj.response.data;
-      } else {
-        user.value = response.data.user;
-        proxy.$store.dispatch("login", { token: token.value, user: user.value });
-        proxy.$router.push("/");
-      }
-    };
+const device_confirm = async () => {
+  const credentials = {
+    token: token.value,
+    otp: otp.value,
+  };
+  const response = await AuthService.device_confirm(credentials, axios);
 
-    const add_device = async () => {
-      const credentials = {
-        token: token.value,
-      };
-      const response = await AuthService.add_device(credentials, axios);
+  if (store.getters.getHttpError) {
+    let error_obj = store.getters.getHttpError;
+    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+  } else {
+    user.value = response.data.user;
+    store.dispatch("login", { token: token.value, user: user.value });
+    router.push("/");
+  }
+};
 
-      if (proxy.$store.getters.getHttpError) {
-        let error_obj = proxy.$store.getters.getHttpError;
-        if (error_obj.response.data) form_errors.value = error_obj.response.data;
-      } else {
-        qr.value = response;
-        is_add_device.value = false;
-      }
-    };
+const add_device = async () => {
+  const credentials = {
+    token: token.value,
+  };
+  const response = await AuthService.add_device(credentials, axios);
 
-    // Returning state, methods, and reactive properties to the template
-    return {
-      username,
-      password,
-      otp,
-      form_errors,
-      token,
-      user,
-      is_add_device,
-      qr,
-      login,
-      device_confirm,
-      add_device,
-      otpInput,
-    };
-  },
+  if (store.getters.getHttpError) {
+    let error_obj = store.getters.getHttpError;
+    if (error_obj.response.data) form_errors.value = error_obj.response.data;
+  } else {
+    qr.value = response;
+    is_add_device.value = false;
+  }
 };
 </script>

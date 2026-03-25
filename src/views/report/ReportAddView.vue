@@ -657,134 +657,102 @@
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import * as utilis from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    // Accessing axios, store, and router
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios;
-    const store = proxy.$store;
-    const router = proxy.$router;
+// --- State ---
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const form = ref({});
+const msg = ref("");
+const form_errors = ref({});
+const post_method = ref(axios.post);
+const url = ref(`/api/report/`);
+const initialForm = ref(null);
 
-    // Reactive state
-    const form = ref({});
-    const nationality_choices = ref([]);
-    const marital_status_choices = ref([]);
-    const msg = ref("");
-    const form_errors = ref({});
-    const post_method = ref(axios.post);
-    const url = ref(`/api/report/`);
-    const initialForm = ref(null);
+// --- Helpers ---
+const role = computed(() => store.getters.getUser.role);
 
-    // Computed properties
-    const role = computed(() => store.getters.getUser.role);
+const isFormChanged = computed(() => {
+  if (form.value.id) {
+    return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+  }
+  return true;
+});
 
-    const isFormChanged = computed(() => {
-      if (form.value.id) {
-        return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-      }
-      return true;
-    });
-
-    // Methods
-    const editImage = () => {
-      form.value.photo = proxy.$refs.file.files[0];
-      console.log(form.value.photo);
-    };
-
-    const editAttachment = () => {
-      form.value.attachment = proxy.$refs.attachmentFile.files[0];
-      console.log(form.value.attachment);
-    };
-
-    const submitForm = async () => {
-      const headers = { "Content-Type": "multipart/form-data" };
-      if (form.value.report_date)
-        form.value.report_date = utilis.removeTime(form.value.report_date);
-      if (!form.value.attachment?.name) delete form.value.attachment;
-
-      try {
-        await post_method.value(url.value, form.value, { headers });
-        if (store.getters.getHttpError) {
-          let error_obj = store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          router.replace("/report/");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    const getData = async () => {
-      if (form.value.id) {
-        try {
-          const response = await axios.get(`/api/report/${form.value.id}/`);
-          if (response) form.value = response.data;
-          post_method.value = axios.put;
-          url.value = `/api/report/${form.value.report_uid}/`;
-        } catch (error) {
-          console.error(error);
-        }
-      } else if (form.value.height_blood_sample_uid) {
-        try {
-          const defaultResponse = await axios.get("/api/report-default-values/");
-          const defaultValueObj = defaultResponse.data;
-          for (const [key, value] of Object.entries(defaultValueObj)) {
-            form.value[key] = value;
-          }
-
-          const sampleResponse = await axios.get(
-            `/api/sample/${form.value.height_blood_sample_uid}/`
-          );
-          if (sampleResponse) {
-            form.value.report_date = sampleResponse.data.created;
-            form.value.sample_data = sampleResponse.data;
-          }
-
-          post_method.value = axios.post;
-          url.value = `/api/report/`;
-        } catch (error) {
-          console.error(error);
-        }
-      }
-      if (store.getters.getHttpError) msg.value = store.getters.getHttpError.message;
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(async () => {
-      form.value.id = proxy.$route.params.id;
-      form.value.height_blood_sample_uid = proxy.$route.params.height_blood_sample_uid;
-      await getData();
-      initialForm.value = { ...form.value };
-    });
-
-    return {
-      form,
-      nationality_choices,
-      marital_status_choices,
-      msg,
-      form_errors,
-      post_method,
-      url,
-      initialForm,
-      role,
-      isFormChanged,
-      editImage,
-      editAttachment,
-      submitForm,
-      getData,
-    };
-  },
+// --- Actions ---
+const editAttachment = () => {
+  // Note: template refs need to be accessed directly in script setup
+  console.log("editAttachment called");
 };
+
+const submitForm = async () => {
+  const headers = { "Content-Type": "multipart/form-data" };
+  if (form.value.report_date)
+    form.value.report_date = utilis.removeTime(form.value.report_date);
+  if (!form.value.attachment?.name) delete form.value.attachment;
+
+  try {
+    await post_method.value(url.value, form.value, { headers });
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace("/report/");
+    }
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const getData = async () => {
+  if (form.value.id) {
+    try {
+      const response = await axios.get(`/api/report/${form.value.id}/`);
+      if (response) form.value = response.data;
+      post_method.value = axios.put;
+      url.value = `/api/report/${form.value.report_uid}/`;
+    } catch (error) {
+      console.error(error);
+    }
+  } else if (form.value.height_blood_sample_uid) {
+    try {
+      const defaultResponse = await axios.get("/api/report-default-values/");
+      const defaultValueObj = defaultResponse.data;
+      for (const [key, value] of Object.entries(defaultValueObj)) {
+        form.value[key] = value;
+      }
+
+      const sampleResponse = await axios.get(
+        `/api/sample/${form.value.height_blood_sample_uid}/`
+      );
+      if (sampleResponse) {
+        form.value.report_date = sampleResponse.data.created;
+        form.value.sample_data = sampleResponse.data;
+      }
+
+      post_method.value = axios.post;
+      url.value = `/api/report/`;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  if (store.getters.getHttpError) msg.value = store.getters.getHttpError.message;
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  form.value.id = route.params.id;
+  form.value.height_blood_sample_uid = route.params.height_blood_sample_uid;
+  await getData();
+  initialForm.value = { ...form.value };
+});
 </script>

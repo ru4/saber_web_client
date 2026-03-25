@@ -55,73 +55,54 @@
     </div>
   </div>
 </template>
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import ModerationItem from "@/components/ModerationItem.vue";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    PaginationBar,
-    ModerationItem,
-  },
-  setup() {
-    // Accessing the global instance to get axios, store, and router
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
-    const store = proxy.$store; // Access Vuex store from global properties
+// --- State ---
+const route = useRoute();
+const store = useStore();
+const moderation_objects = ref([]);
+const pagination_data = ref({});
+const urlArgs = ref("");
+const msg = ref("");
 
-    // Reactive state
-    const moderation_objects = ref([]);
-    const pagination_data = ref({});
-    const urlArgs = ref("");
-    const msg = ref("");
+const content_type_id = ref("");
+const object_id = ref("");
 
-    const content_type_id = ref("");
-    const object_id = ref("");
-
-    // Methods
-    const getData = async (url) => {
-      const response = await axios.get(url);
-      if (response) {
-        moderation_objects.value = response.data.results;
-        pagination_data.value = response.data;
-        const urlParams = new URL(response.request.responseURL);
-        urlArgs.value = urlParams.search;
-      }
-      if (store.getters.getHttpError) {
-        msg.value = store.getters.getHttpError.message;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      urlArgs.value = window.location.search;
-      content_type_id.value = proxy.$route.params.content_type_id;
-      object_id.value = proxy.$route.params.object_id;
-
-      if (content_type_id.value && object_id.value) {
-        getData(
-          `/api/moderations/for-content-object/?content_type_id=${content_type_id.value}&object_id=${object_id.value}` +
-            urlArgs.value
-        );
-      } else {
-        getData("/api/moderations/" + urlArgs.value);
-      }
-    });
-
-    // Returning state and methods to the template
-    return {
-      moderation_objects,
-      pagination_data,
-      urlArgs,
-      msg,
-      getData,
-    };
-  },
+// --- Actions ---
+const getData = async (url) => {
+  const response = await axios.get(url);
+  if (response) {
+    moderation_objects.value = response.data.results;
+    pagination_data.value = response.data;
+    const urlParams = new URL(response.request.responseURL);
+    urlArgs.value = urlParams.search;
+  }
+  if (store.getters.getHttpError) {
+    msg.value = store.getters.getHttpError.message;
+  }
 };
+
+// --- Lifecycle ---
+onMounted(() => {
+  urlArgs.value = window.location.search;
+  content_type_id.value = route.params.content_type_id;
+  object_id.value = route.params.object_id;
+
+  if (content_type_id.value && object_id.value) {
+    getData(
+      `/api/moderations/for-content-object/?content_type_id=${content_type_id.value}&object_id=${object_id.value}` +
+        urlArgs.value
+    );
+  } else {
+    getData("/api/moderations/" + urlArgs.value);
+  }
+});
 </script>

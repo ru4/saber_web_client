@@ -43,43 +43,33 @@
     </div>
   </div>
 </template>
-<script>
-import { ref, watch, getCurrentInstance } from "vue";
+<script setup>
+import { ref, watch } from "vue";
+import { useRouter, useRoute } from "vue-router";
 
-export default {
-  props: ["dataUrl", "legends"],
+const props = defineProps({
+  dataUrl: String,
+  legends: Boolean,
+});
 
-  setup(props) {
-    const { proxy } = getCurrentInstance();
-    const router = proxy.$router;
-    const route = proxy.$route;
+const router = useRouter();
+const route = useRoute();
 
-    // Reactive state
-    const searchTerm = ref("");
+const searchTerm = ref("");
 
-    // Search Form Logic
-    const searchForm = () => {
-      if (searchTerm.value) {
-        let dataUrl = props.dataUrl.replace("/api", "");
-        router.push(`${dataUrl}?search=${searchTerm.value}`);
-      }
-    };
-
-    // Watch for route query changes
-    watch(
-      () => route.query.search,
-      (search) => {
-        if (!search) searchTerm.value = "";
-        else searchTerm.value = search;
-      },
-      { immediate: true } // Ensures it initializes on component load
-    );
-
-    // Return the reactive variables and methods
-    return {
-      searchTerm,
-      searchForm,
-    };
-  },
+const searchForm = () => {
+  if (searchTerm.value) {
+    let dataUrl = props.dataUrl.replace("/api", "");
+    router.push(`${dataUrl}?search=${searchTerm.value}`);
+  }
 };
+
+watch(
+  () => route.query.search,
+  (search) => {
+    if (!search) searchTerm.value = "";
+    else searchTerm.value = search;
+  },
+  { immediate: true }
+);
 </script>

@@ -20,7 +20,7 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref, shallowRef, onMounted, onUnmounted } from "vue";
 import axios from "axios";
 
@@ -61,178 +61,162 @@ const YEMEN_COORDINATES = {
   الرياض: [24.6877, 46.7219],
   جدة: [21.4858, 39.1925],
   عمان: [31.9539, 35.9106],
-  المنامة: [26.2154, 50.5832], // Bahrain
-  الدوحة: [25.2854, 51.531], // Qatar
-
-  المنامه: [26.2154, 50.686], // Bahrain
-  الدوحه: [25.2954, 51.531], // Qatar
+  المنامة: [26.2154, 50.5832],
+  الدوحة: [25.2854, 51.531],
+  المنامه: [26.2154, 50.686],
+  الدوحه: [25.2954, 51.531],
 };
 
-export default {
-  name: "ClientsByPlaceOfIssueMap",
-  setup() {
-    const mapEl = ref(null);
-    const topPlaces = ref([]);
-    const loading = ref(false);
-    const mapInstance = shallowRef(null);
-    const coordinatesCache = { ...YEMEN_COORDINATES };
+const mapEl = ref(null);
+const topPlaces = ref([]);
+const loading = ref(false);
+const mapInstance = shallowRef(null);
+const coordinatesCache = { ...YEMEN_COORDINATES };
 
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-    const getCoords = async (place) => {
-      // 1. exact match in hardcoded
-      if (coordinatesCache[place]) return coordinatesCache[place];
+const getCoords = async (place) => {
+  if (coordinatesCache[place]) return coordinatesCache[place];
 
-      // 2. partial match in hardcoded
-      for (const [key, coords] of Object.entries(YEMEN_COORDINATES)) {
-        if (place.includes(key) || key.includes(place)) {
-          coordinatesCache[place] = coords;
-          return coords;
-        }
-      }
+  for (const [key, coords] of Object.entries(YEMEN_COORDINATES)) {
+    if (place.includes(key) || key.includes(place)) {
+      coordinatesCache[place] = coords;
+      return coords;
+    }
+  }
 
-      // 3. fallback to Nominatim WITHOUT Yemen bias
-      try {
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-            place
-          )}&format=json&limit=1&accept-language=ar`
-        );
-        const data = await response.json();
-        if (data.length) {
-          const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-          coordinatesCache[place] = coords;
-          return coords;
-        }
-      } catch (e) {
-        console.error("Geocoding failed for:", place, e);
-      }
+  try {
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        place
+      )}&format=json&limit=1&accept-language=ar`
+    );
+    const data = await response.json();
+    if (data.length) {
+      const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+      coordinatesCache[place] = coords;
+      return coords;
+    }
+  } catch (e) {
+    console.error("Geocoding failed for:", place, e);
+  }
 
-      return null;
-    };
-
-    const getColor = (count, max) => {
-      const ratio = count / max;
-      if (ratio > 0.7) return "#d63939";
-      if (ratio > 0.4) return "#f59f00";
-      if (ratio > 0.2) return "#2fb344";
-      return "#206bc4";
-    };
-
-    const renderMap = async (data) => {
-      if (!mapInstance.value) return;
-
-      const max = Math.max(...data.map((d) => d.count));
-      topPlaces.value = data.slice(0, 10);
-
-      // separate hardcoded (instant) from unknown (needs API)
-      const known = data.filter((d) => {
-        if (coordinatesCache[d.place_of_issue]) return true;
-        for (const key of Object.keys(YEMEN_COORDINATES)) {
-          if (d.place_of_issue.includes(key) || key.includes(d.place_of_issue))
-            return true;
-        }
-        return false;
-      });
-
-      const unknown = data.filter((d) => !known.includes(d));
-
-      // render known places immediately
-      for (const place of known) {
-        const coords = await getCoords(place.place_of_issue);
-        if (!coords) continue;
-        addMarker(place, coords, max);
-      }
-
-      // then fetch and render unknown places with rate limiting
-      if (unknown.length) {
-        loading.value = true;
-        for (const place of unknown) {
-          const coords = await getCoords(place.place_of_issue);
-          if (coords) addMarker(place, coords, max);
-          await sleep(1100);
-        }
-        loading.value = false;
-      }
-    };
-
-    const addMarker = (place, coords, max) => {
-      if (!mapInstance.value) return; // Guard clause
-
-      const radius = Math.max(8, Math.min(40, (place.count / max) * 40));
-      const color = getColor(place.count, max);
-
-      window.L.circleMarker(coords, {
-        radius,
-        fillColor: color,
-        color: "#fff",
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.8,
-      })
-        .addTo(mapInstance.value)
-        .bindPopup(
-          `<div style="text-align:center; font-family: Arial; direction: rtl;">
-            <strong style="font-size:14px;">${place.place_of_issue}</strong><br/>
-            <span style="font-size:18px; color:${color};">${place.count}</span>
-            <br/><small>عميل</small>
-          </div>`
-        );
-    };
-
-    const initMap = () => {
-      if (!window.L || !mapEl.value) return;
-
-      // Assign to .value
-      mapInstance.value = window.L.map(mapEl.value, {
-        center: [15.5527, 48.5164],
-        zoom: 6,
-        zoomControl: true,
-      });
-
-      window.L.tileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        { attribution: "© OpenStreetMap © CARTO", maxZoom: 18 }
-      ).addTo(mapInstance.value); // Use .value here
-
-      setTimeout(() => {
-        mapInstance.value.invalidateSize(); // Use .value here
-      }, 200);
-
-      axios.get("/api/clients-by-place/").then((res) => {
-        renderMap(res.data);
-      });
-    };
-
-    const loadLeaflet = () => {
-      if (window.L) {
-        initMap();
-        return;
-      }
-
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(link);
-
-      const script = document.createElement("script");
-      script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      script.onload = initMap;
-      document.head.appendChild(script);
-    };
-
-    onMounted(() => {
-      loadLeaflet();
-    });
-
-    onUnmounted(() => {
-      if (mapInstance.value) {
-        mapInstance.value.remove();
-        mapInstance.value = null;
-      }
-    });
-
-    return { mapEl, topPlaces, loading };
-  },
+  return null;
 };
+
+const getColor = (count, max) => {
+  const ratio = count / max;
+  if (ratio > 0.7) return "#d63939";
+  if (ratio > 0.4) return "#f59f00";
+  if (ratio > 0.2) return "#2fb344";
+  return "#206bc4";
+};
+
+const renderMap = async (data) => {
+  if (!mapInstance.value) return;
+
+  const max = Math.max(...data.map((d) => d.count));
+  topPlaces.value = data.slice(0, 10);
+
+  const known = data.filter((d) => {
+    if (coordinatesCache[d.place_of_issue]) return true;
+    for (const key of Object.keys(YEMEN_COORDINATES)) {
+      if (d.place_of_issue.includes(key) || key.includes(d.place_of_issue)) return true;
+    }
+    return false;
+  });
+
+  const unknown = data.filter((d) => !known.includes(d));
+
+  for (const place of known) {
+    const coords = await getCoords(place.place_of_issue);
+    if (!coords) continue;
+    addMarker(place, coords, max);
+  }
+
+  if (unknown.length) {
+    loading.value = true;
+    for (const place of unknown) {
+      const coords = await getCoords(place.place_of_issue);
+      if (coords) addMarker(place, coords, max);
+      await sleep(1100);
+    }
+    loading.value = false;
+  }
+};
+
+const addMarker = (place, coords, max) => {
+  if (!mapInstance.value) return;
+
+  const radius = Math.max(8, Math.min(40, (place.count / max) * 40));
+  const color = getColor(place.count, max);
+
+  window.L.circleMarker(coords, {
+    radius,
+    fillColor: color,
+    color: "#fff",
+    weight: 2,
+    opacity: 1,
+    fillOpacity: 0.8,
+  })
+    .addTo(mapInstance.value)
+    .bindPopup(
+      `<div style="text-align:center; font-family: Arial; direction: rtl;">
+        <strong style="font-size:14px;">${place.place_of_issue}</strong><br/>
+        <span style="font-size:18px; color:${color};">${place.count}</span>
+        <br/><small>عميل</small>
+      </div>`
+    );
+};
+
+const initMap = () => {
+  if (!window.L || !mapEl.value) return;
+
+  mapInstance.value = window.L.map(mapEl.value, {
+    center: [15.5527, 48.5164],
+    zoom: 6,
+    zoomControl: true,
+  });
+
+  window.L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: "© OpenStreetMap © CARTO",
+    maxZoom: 18,
+  }).addTo(mapInstance.value);
+
+  setTimeout(() => {
+    mapInstance.value.invalidateSize();
+  }, 200);
+
+  axios.get("/api/clients-by-place/").then((res) => {
+    renderMap(res.data);
+  });
+};
+
+const loadLeaflet = () => {
+  if (window.L) {
+    initMap();
+    return;
+  }
+
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  document.head.appendChild(link);
+
+  const script = document.createElement("script");
+  script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  script.onload = initMap;
+  document.head.appendChild(script);
+};
+
+onMounted(() => {
+  loadLeaflet();
+});
+
+onUnmounted(() => {
+  if (mapInstance.value) {
+    mapInstance.value.remove();
+    mapInstance.value = null;
+  }
+});
 </script>

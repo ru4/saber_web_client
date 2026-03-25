@@ -88,81 +88,69 @@
   </div>
 </template>
 
-<script>
-import { ref, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
+import axios from "axios";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-  },
-  setup() {
-    // Accessing axios and other global properties
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Access axios from global properties
 
-    // Reactive state
-    const form = ref({
-      id: "",
-      name: "",
-      moderation_status: "",
-    });
+// --- State ---
+const store = useStore();
+const route = useRoute();
+const router = useRouter();
 
-    const msg = ref("");
-    const form_errors = ref([]);
+const form = ref({
+  id: "",
+  name: "",
+  moderation_status: "",
+});
 
-    // Methods
-    const submitForm = async () => {
-      let post_method = axios.post;
-      let url = `/api/agent/`;
-      if (form.value.id) {
-        post_method = axios.put;
-        url = `/api/agent/${form.value.id}/`;
-      }
+const msg = ref("");
+const form_errors = ref([]);
 
-      try {
-        await post_method(url, form.value);
-        if (proxy.$store.getters.getHttpError) {
-          let error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          proxy.$router.replace("/agent/");
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
+// --- Actions ---
+const submitForm = async () => {
+  let post_method = axios.post;
+  let url = `/api/agent/`;
+  if (form.value.id) {
+    post_method = axios.put;
+    url = `/api/agent/${form.value.id}/`;
+  }
 
-    const getData = async () => {
-      if (form.value.id) {
-        try {
-          const response = await axios.get(`/api/agent/${form.value.id}/`);
-          if (response) form.value = response.data;
-        } catch (error) {
-          console.error(error);
-        }
-      }
-      if (proxy.$store.getters.getHttpError) {
-        msg.value = proxy.$store.getters.getHttpError.message;
-      }
-    };
-
-    // Lifecycle hook equivalent to 'created'
-    onMounted(() => {
-      form.value.id = proxy.$route.params.id;
-      getData();
-    });
-
-    return {
-      form,
-      msg,
-      form_errors,
-      submitForm,
-      getData,
-    };
-  },
+  try {
+    await post_method(url, form.value);
+    if (store.getters.getHttpError) {
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace("/agent/");
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };
+
+const getData = async () => {
+  if (form.value.id) {
+    try {
+      const response = await axios.get(`/api/agent/${form.value.id}/`);
+      if (response) form.value = response.data;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  if (store.getters.getHttpError) {
+    msg.value = store.getters.getHttpError.message;
+  }
+};
+
+// --- Lifecycle ---
+onMounted(() => {
+  form.value.id = route.params.id;
+  getData();
+});
 </script>

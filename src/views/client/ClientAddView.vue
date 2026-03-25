@@ -457,288 +457,241 @@
     </div>
   </div>
 </template>
-<script>
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
+<script setup>
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { useStore } from "vuex";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import * as utilis from "@/script.js";
+import axios from "axios";
 
-export default {
-  components: {
-    FooterBar,
-    SideBar,
-    vSelect,
-  },
-  setup() {
-    // Access axios and other global properties using getCurrentInstance
-    const { proxy } = getCurrentInstance();
-    const axios = proxy.axios; // Accessing axios from global properties
+// --- State ---
+const route = useRoute();
+const router = useRouter();
+const store = useStore();
+const customPlace = ref("");
+const placeOfIssueOptions = ref([]);
+const form = ref({
+  name: "",
+  name_en: "",
+  dob: "",
+  passport_no: "",
+  date_of_issue: "",
+  place_of_issue: "عدن",
+  nationality: "YE",
+  marital_status: 0,
+  occupation_ref: null,
+  occupation: "",
+  mobile: "",
+  photo: "",
+  passport: "",
+  letter_date: "",
+  application_no: "",
+  letter_no: "",
+  office: "",
+  agent: 1, // Default to the main office
+  notes: "",
+});
+const nationality_choices = ref([]);
+const marital_status_choices = ref([]);
+const msg = ref("");
+const selected_office = ref("");
+const selected_agent = ref({
+  id: 1,
+  name: "المركز الرئيسي", // Default to the main office
+});
+const offices = ref([]);
+const agents = ref([]);
+const selected_occupation = ref(null);
+const occupations = ref([]);
+const form_errors = ref([]);
+const initialForm = ref(null);
+const loading = ref(false);
 
-    // Reactive state
-    const customPlace = ref("");
-    const placeOfIssueOptions = ref([]);
-    const form = ref({
-      name: "",
-      name_en: "",
-      dob: "",
-      passport_no: "",
-      date_of_issue: "",
-      place_of_issue: "عدن",
-      nationality: "YE",
-      marital_status: 0,
-      occupation_ref: null,
-      occupation: "",
-      mobile: "",
-      photo: "",
-      passport: "",
-      letter_date: "",
-      application_no: "",
-      letter_no: "",
-      office: "",
-      agent: 1, // Default to the main office
-      notes: "",
-    });
-    const nationality_choices = ref([]);
-    const marital_status_choices = ref([]);
-    const msg = ref("");
-    const officeSearchQuery = ref("");
-    const selected_office = ref("");
-    const agentSearchQuery = ref("");
-    const selected_agent = ref({
-      id: 1,
-      name: "المركز الرئيسي", // Default to the main office
-    });
-    const offices = ref([]);
-    const agents = ref([]);
-    const selected_occupation = ref(null);
-    const occupations = ref([]);
-    const form_errors = ref([]);
-    const initialForm = ref(null);
-    const loading = ref(false);
+// Reactive reference to store the image URL
+const imageTempUrl = ref(null);
+const passportTempUrl = ref(null);
 
-    // Reactive reference to store the image URL
-    const imageTempUrl = ref(null);
-    const passportTempUrl = ref(null);
+// --- Helpers ---
+const isFormChanged = computed(() => {
+  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+});
 
-    // Computed property
-    const isFormChanged = computed(() => {
-      return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-    });
-
-    // Methods
-    const onOfficeSelect = (selectedValue) => {
-      form.value.office = selectedValue?.id || null;
-    };
-
-    const onAgentSelect = (selectedValue) => {
-      form.value.agent = selectedValue?.id || null;
-    };
-
-    const searchOffices = async (officeSearchQuery) => {
-      loading.value = true;
-
-      if (officeSearchQuery.length > 2) {
-        try {
-          const response = await axios.get("/api/office/active/", {
-            params: { search: officeSearchQuery },
-          });
-          offices.value = response.data.results;
-        } catch (error) {
-          console.error("Error fetching offices:", error);
-        }
-      } else {
-        offices.value = [];
-      }
-
-      loading.value = false;
-    };
-
-    const searchAgents = async (agentSearchQuery) => {
-      loading.value = true;
-
-      if (agentSearchQuery.length > 2) {
-        try {
-          const response = await axios.get("/api/agent/active/", {
-            params: { search: agentSearchQuery },
-          });
-          agents.value = response.data.results;
-        } catch (error) {
-          console.error("Error fetching agents:", error);
-        }
-      } else {
-        agents.value = [];
-      }
-
-      loading.value = false;
-    };
-
-    const searchOccupations = async (query) => {
-      loading.value = true;
-      if (query.length > 1) {
-        try {
-          const response = await axios.get("/api/occupation/active/", {
-            params: { search: query },
-          });
-          occupations.value = response.data.results;
-        } catch (error) {
-          console.error("Error fetching occupations:", error);
-        }
-      } else {
-        occupations.value = [];
-      }
-      loading.value = false;
-    };
-
-    const onOccupationSelect = (selectedValue) => {
-      form.value.occupation_ref = selectedValue?.id || null;
-    };
-
-    const set_custom_place_of_issue_value = () => {
-      const valueExists = placeOfIssueOptions.value.some(
-        (option) => option.value === form.value.place_of_issue
-      );
-      if (!valueExists) {
-        placeOfIssueOptions.value.push({
-          value: form.value.place_of_issue,
-          label: form.value.place_of_issue,
-        });
-      }
-
-      customPlace.value = "";
-    };
-
-    const office_details_is_valid = () => {
-      return true; // Implement your validation logic here if needed
-    };
-
-    const editImage = (event) => {
-      const fileInput = event.target.files[0];
-      if (fileInput) {
-        form.value.photo = fileInput; // Save the file object
-        imageTempUrl.value = URL.createObjectURL(fileInput); // Save the image URL
-      } else {
-        form.value.photo = "";
-      }
-    };
-    const editPassport = (event) => {
-      const fileInput = event.target.files[0];
-      if (fileInput) {
-        form.value.passport = fileInput;
-        passportTempUrl.value = URL.createObjectURL(fileInput);
-      } else {
-        form.value.passport = "";
-        passportTempUrl.value = null;
-      }
-    };
-    const submitForm = async () => {
-      if (!office_details_is_valid()) return;
-
-      const headers = { "Content-Type": "multipart/form-data" };
-      form.value.date_of_issue = utilis.removeTime(form.value.date_of_issue);
-      form.value.dob = utilis.removeTime(form.value.dob);
-      form.value.letter_date = utilis.removeTime(form.value.letter_date);
-
-      if (form.value.place_of_issue === "other") {
-        if (!customPlace.value.trim()) {
-          form_errors.value.place_of_issue = ["يرجى إدخال المكان"];
-          return;
-        }
-        form.value.place_of_issue = customPlace.value;
-      }
-
-      let post_method = axios.post;
-      let url = `/api/client/`;
-      if (form.value.id) {
-        post_method = axios.put;
-        url = `/api/client/${form.value.id}/`;
-      }
-      if (!form.value.photo?.name) delete form.value.photo;
-      if (!form.value.passport?.name) delete form.value.passport;
-
-      await post_method(url, form.value, { headers }).then(() => {
-        if (proxy.$store.getters.getHttpError) {
-          set_custom_place_of_issue_value();
-          let error_obj = proxy.$store.getters.getHttpError;
-          msg.value = error_obj.message;
-          if (error_obj.response.data) form_errors.value = error_obj.response.data;
-        } else {
-          proxy.$router.replace({ name: "client" });
-        }
-      });
-    };
-
-    const getData = async () => {
-      const options_response = await axios.get(`/api/place-of-issue-choices/`);
-      placeOfIssueOptions.value = options_response.data;
-
-      const response = await axios.options("/api/client/");
-      if (response) {
-        nationality_choices.value = response.data.actions.POST.nationality.choices;
-        marital_status_choices.value = response.data.actions.POST.marital_status.choices;
-      }
-
-      if (form.value.id) {
-        const response = await axios.get(`/api/client/${form.value.id}/`);
-        if (response) {
-          form.value = response.data;
-          selected_office.value = response.data.office_name;
-          selected_agent.value = response.data.agent_name;
-          selected_occupation.value = response.data.occupation_name;
-
-          set_custom_place_of_issue_value();
-        }
-      }
-
-      if (proxy.$store.getters.getHttpError)
-        msg.value = proxy.$store.getters.getHttpError.message;
-    };
-
-    // Lifecycle hook
-    onMounted(async () => {
-      form.value.id = proxy.$route.params.id;
-      await getData();
-      initialForm.value = { ...form.value };
-    });
-
-    // Return the reactive properties, computed, and methods to the template
-    return {
-      customPlace,
-      placeOfIssueOptions,
-      form,
-      nationality_choices,
-      marital_status_choices,
-      msg,
-      officeSearchQuery,
-      selected_office,
-      agentSearchQuery,
-      selected_agent,
-      offices,
-      agents,
-      form_errors,
-      initialForm,
-      loading,
-      isFormChanged,
-      onOfficeSelect,
-      onAgentSelect,
-      searchOffices,
-      searchAgents,
-      set_custom_place_of_issue_value,
-      office_details_is_valid,
-      submitForm,
-      getData,
-      editImage,
-      imageTempUrl,
-
-      passportTempUrl,
-      editPassport,
-
-      selected_occupation,
-      occupations,
-      searchOccupations,
-      onOccupationSelect,
-    };
-  },
+// --- Actions ---
+const onOfficeSelect = (selectedValue) => {
+  form.value.office = selectedValue?.id || null;
 };
+
+const onAgentSelect = (selectedValue) => {
+  form.value.agent = selectedValue?.id || null;
+};
+
+const searchOffices = async (officeSearchQuery) => {
+  loading.value = true;
+
+  if (officeSearchQuery.length > 2) {
+    try {
+      const response = await axios.get("/api/office/active/", {
+        params: { search: officeSearchQuery },
+      });
+      offices.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching offices:", error);
+    }
+  } else {
+    offices.value = [];
+  }
+
+  loading.value = false;
+};
+
+const searchAgents = async (agentSearchQuery) => {
+  loading.value = true;
+
+  if (agentSearchQuery.length > 2) {
+    try {
+      const response = await axios.get("/api/agent/active/", {
+        params: { search: agentSearchQuery },
+      });
+      agents.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+    }
+  } else {
+    agents.value = [];
+  }
+
+  loading.value = false;
+};
+
+const searchOccupations = async (query) => {
+  loading.value = true;
+  if (query.length > 1) {
+    try {
+      const response = await axios.get("/api/occupation/active/", {
+        params: { search: query },
+      });
+      occupations.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching occupations:", error);
+    }
+  } else {
+    occupations.value = [];
+  }
+  loading.value = false;
+};
+
+const onOccupationSelect = (selectedValue) => {
+  form.value.occupation_ref = selectedValue?.id || null;
+};
+
+const set_custom_place_of_issue_value = () => {
+  const valueExists = placeOfIssueOptions.value.some(
+    (option) => option.value === form.value.place_of_issue
+  );
+  if (!valueExists) {
+    placeOfIssueOptions.value.push({
+      value: form.value.place_of_issue,
+      label: form.value.place_of_issue,
+    });
+  }
+
+  customPlace.value = "";
+};
+
+const office_details_is_valid = () => {
+  return true; // Implement your validation logic here if needed
+};
+
+const editImage = (event) => {
+  const fileInput = event.target.files[0];
+  if (fileInput) {
+    form.value.photo = fileInput; // Save the file object
+    imageTempUrl.value = URL.createObjectURL(fileInput); // Save the image URL
+  } else {
+    form.value.photo = "";
+  }
+};
+const editPassport = (event) => {
+  const fileInput = event.target.files[0];
+  if (fileInput) {
+    form.value.passport = fileInput;
+    passportTempUrl.value = URL.createObjectURL(fileInput);
+  } else {
+    form.value.passport = "";
+    passportTempUrl.value = null;
+  }
+};
+const submitForm = async () => {
+  if (!office_details_is_valid()) return;
+
+  const headers = { "Content-Type": "multipart/form-data" };
+  form.value.date_of_issue = utilis.removeTime(form.value.date_of_issue);
+  form.value.dob = utilis.removeTime(form.value.dob);
+  form.value.letter_date = utilis.removeTime(form.value.letter_date);
+
+  if (form.value.place_of_issue === "other") {
+    if (!customPlace.value.trim()) {
+      form_errors.value.place_of_issue = ["يرجى إدخال المكان"];
+      return;
+    }
+    form.value.place_of_issue = customPlace.value;
+  }
+
+  let post_method = axios.post;
+  let url = `/api/client/`;
+  if (form.value.id) {
+    post_method = axios.put;
+    url = `/api/client/${form.value.id}/`;
+  }
+  if (!form.value.photo?.name) delete form.value.photo;
+  if (!form.value.passport?.name) delete form.value.passport;
+
+  await post_method(url, form.value, { headers }).then(() => {
+    if (store.getters.getHttpError) {
+      set_custom_place_of_issue_value();
+      let error_obj = store.getters.getHttpError;
+      msg.value = error_obj.message;
+      if (error_obj.response.data) form_errors.value = error_obj.response.data;
+    } else {
+      router.replace({ name: "client" });
+    }
+  });
+};
+
+const getData = async () => {
+  const options_response = await axios.get(`/api/place-of-issue-choices/`);
+  placeOfIssueOptions.value = options_response.data;
+
+  const response = await axios.options("/api/client/");
+  if (response) {
+    nationality_choices.value = response.data.actions.POST.nationality.choices;
+    marital_status_choices.value = response.data.actions.POST.marital_status.choices;
+  }
+
+  if (form.value.id) {
+    const response = await axios.get(`/api/client/${form.value.id}/`);
+    if (response) {
+      form.value = response.data;
+      selected_office.value = response.data.office_name;
+      selected_agent.value = response.data.agent_name;
+      selected_occupation.value = response.data.occupation_name;
+
+      set_custom_place_of_issue_value();
+    }
+  }
+
+  if (store.getters.getHttpError)
+    msg.value = store.getters.getHttpError.message;
+};
+
+// --- Lifecycle ---
+onMounted(async () => {
+  form.value.id = route.params.id;
+  await getData();
+  initialForm.value = { ...form.value };
+});
 </script>
