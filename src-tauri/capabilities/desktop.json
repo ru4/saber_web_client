@@ -6,11 +6,13 @@
     "linux"
   ],
   "windows": [
-    "main"
+    "*"
   ],
   "permissions": [
     "core:default",
     "core:window:allow-create",
+    "core:window:allow-close",
+    "core:webview:allow-print",
     "core:webview:allow-create-webview-window",
     "core:webview:allow-create-webview",
     "shell:allow-open",
