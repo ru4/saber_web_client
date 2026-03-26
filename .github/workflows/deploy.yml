@@ -35,7 +35,7 @@ jobs:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           message: |
-            ✅ Vue deployment successful
+            ✅ Saberlab web client Vue deployment successful
             By: ${{ github.actor }}
 
       - name: Notify on failure
@@ -45,5 +45,5 @@ jobs:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           message: |
-            ❌ Vue deployment failed
+            ❌ Saberlab web client Vue deployment failed
             Check: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
