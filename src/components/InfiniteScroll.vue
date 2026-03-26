@@ -15,12 +15,14 @@ const props = defineProps({
   container: { type: Object, default: null },
 });
 
+// --- State ---
 const items = ref([]);
 const offset = ref(props.initialOffset);
 const loading = ref(false);
 const allLoaded = ref(false);
 const limit = ref(0);
 
+// --- Methods ---
 const attachScrollListener = (container) => {
   container.addEventListener("scroll", handleScroll);
 };
@@ -63,6 +65,7 @@ const loadItems = async () => {
   }
 };
 
+// --- Lifecycle ---
 watch(
   () => props.container,
   (newContainer) => {

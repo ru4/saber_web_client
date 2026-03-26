@@ -9,9 +9,11 @@ import { ref, onMounted } from "vue";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 
+// --- State ---
 const downloading = ref(false);
 const progress = ref(0);
 
+// --- Methods ---
 const checkForUpdates = async () => {
   try {
     const update = await check();
@@ -49,6 +51,7 @@ const checkForUpdates = async () => {
   }
 };
 
+// --- Lifecycle ---
 onMounted(() => {
   checkForUpdates();
 });

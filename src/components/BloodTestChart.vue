@@ -1,61 +1,68 @@
 <template>
-  <div ref="chartEl" style="height: 250px"></div>
+  <apexchart
+    v-if="hasData"
+    height="250"
+    type="bar"
+    :options="chartOptions"
+    :series="series"
+  ></apexchart>
+  <div
+    v-else
+    style="height: 250px"
+    class="d-flex align-items-center justify-content-center"
+  >
+    <small class="text-muted">لا توجد بيانات للعرض</small>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { computed } from "vue";
+// No need to import from window; just import the component
+import VueApexCharts from "vue3-apexcharts";
 
 const props = defineProps({
   data: { type: Object, default: () => ({}) },
 });
 
-const chartEl = ref(null);
-let chart = null;
+// --- Constants ---
+const LABELS = ["H.I.V", "H.B.S.Ag", "H.C.V", "V.D.R.L", "M.P.S"];
+const KEYS = ["hiv", "hbsag", "hcv", "vdrl", "mps"];
 
-const renderChart = () => {
-  if (!chartEl.value || !Object.keys(props.data).length) return;
-  if (chart) chart.destroy();
+// --- Computed ---
+const hasData = computed(() => Object.keys(props.data).length > 0);
 
-  const ApexCharts = window.ApexCharts;
-  if (!ApexCharts) return;
+// Map the data to values for the series
+const series = computed(() => [
+  {
+    name: "حالات إيجابية",
+    data: KEYS.map((k) => props.data[k] || 0),
+  },
+]);
 
-  const labels = ["H.I.V", "H.B.S.Ag", "H.C.V", "V.D.R.L", "M.P.S"];
-  const keys = ["hiv", "hbsag", "hcv", "vdrl", "mps"];
-  const values = keys.map((k) => props.data[k] || 0);
-
-  chart = new ApexCharts(chartEl.value, {
-    chart: { type: "bar", height: 250, toolbar: { show: false } },
-    series: [{ name: "حالات إيجابية", data: values }],
-    xaxis: {
-      categories: labels,
-      labels: {
-        trim: false,
-        hideOverlappingLabels: false,
-        style: {
-          fontSize: "10px",
-        },
-      },
+// Configuration options
+const chartOptions = computed(() => ({
+  chart: {
+    id: "positive-cases-bar",
+    toolbar: { show: false },
+  },
+  xaxis: {
+    categories: LABELS,
+    labels: {
+      trim: false,
+      hideOverlappingLabels: false,
+      style: { fontSize: "10px" },
     },
-    colors: ["#d63939"],
-    plotOptions: { bar: { borderRadius: 4, horizontal: false } },
-    dataLabels: { enabled: true },
-    tooltip: {
-      y: { formatter: (val) => `${val} حالة` },
-    },
-  });
-  chart.render();
-};
+  },
+  colors: ["#d63939"],
+  plotOptions: {
+    bar: { borderRadius: 4, horizontal: false },
+  },
+  dataLabels: { enabled: true },
+  tooltip: {
+    y: { formatter: (val) => `${val} حالة` },
+  },
+}));
 
-onMounted(() => {
-  if (!window.ApexCharts) {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
-    script.onload = renderChart;
-    document.head.appendChild(script);
-  } else {
-    renderChart();
-  }
-});
-
-watch(() => props.data, renderChart, { deep: true });
+// Register the component locally
+const apexchart = VueApexCharts;
 </script>

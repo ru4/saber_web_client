@@ -121,6 +121,7 @@ const props = defineProps({
   },
 });
 
+// --- State ---
 const showModal = ref(false);
 const form = reactive({
   note: "",
@@ -130,6 +131,7 @@ const form = reactive({
 const form_errors = ref([]);
 const internalnotes = ref([]);
 
+// --- Computed ---
 const active_internalnotes = computed(() => {
   return internalnotes.value.filter((note) => note.status === 1);
 });
@@ -138,6 +140,7 @@ const inactive_internalnotes = computed(() => {
   return internalnotes.value.filter((note) => note.status === 0);
 });
 
+// --- Methods ---
 const reloadInternalNote = () => {
   getData();
 };
@@ -155,6 +158,7 @@ const addInternalNote = async () => {
   });
 };
 
+// --- Lifecycle ---
 onMounted(() => {
   getData();
 });

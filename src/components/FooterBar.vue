@@ -13,9 +13,9 @@
   </footer>
 </template>
 
-
 <script setup>
 import { ref } from "vue";
 
+// --- State ---
 const currentYear = ref(new Date().getFullYear());
 </script>

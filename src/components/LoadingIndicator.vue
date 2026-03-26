@@ -9,6 +9,8 @@ import { computed } from "vue";
 import { useStore } from "vuex";
 
 const store = useStore();
+
+// --- Computed ---
 const isLoading = computed(() => store.getters.isLoading);
 </script>
 

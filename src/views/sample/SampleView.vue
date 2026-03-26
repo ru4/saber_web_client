@@ -64,7 +64,10 @@
                       <td>
                         <div class="btn-list flex-nowrap">
                           <button
-                            v-if="sample.has_report == 0 && (role == 1 || role == 5)"
+                            v-if="
+                              sample.has_report == 0 &&
+                              (role == ROLES.ADMIN || role == ROLES.DOCTOR)
+                            "
                             @click="
                               $router.push({
                                 name: 'add_report_for_blood_sample',
@@ -178,7 +181,7 @@ import PaginationBar from "@/components/PaginationBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SideBar from "@/components/SideBar.vue";
-
+import { ROLES } from "@/constants.js";
 
 // --- State ---
 const store = useStore();

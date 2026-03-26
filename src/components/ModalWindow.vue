@@ -15,7 +15,6 @@
 <script setup>
 import { onMounted, onUnmounted } from "vue";
 
-// No 'const props =' needed since we only use 'visible' in the template
 defineProps({
   visible: {
     type: Boolean,

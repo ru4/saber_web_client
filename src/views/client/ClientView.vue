@@ -13,7 +13,10 @@
             </div>
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
-              <div v-if="role == 1 || role == 3" class="btn-list">
+              <div
+                v-if="role == ROLES.ADMIN || role == ROLES.RECEPTIONIST"
+                class="btn-list"
+              >
                 <router-link to="/client/add/" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -243,7 +246,7 @@
                             <span class="mx-1">عرض</span>
                           </button>
                           <button
-                            v-if="role == 1 || role == 3"
+                            v-if="role == ROLES.ADMIN || role == ROLES.RECEPTIONIST"
                             @click="
                               $router.push({
                                 name: 'edit_client',
@@ -276,7 +279,7 @@
                             <span class="mx-1">تعديل</span>
                           </button>
 
-                          <!-- <button  v-if="role == 1"
+                          <!-- <button  v-if="role == ROLES.ADMIN"
                                                     @click="deleteClient(client.id)"
 
                                                     class="btn btn-danger d-sm-inline-block">
@@ -309,6 +312,7 @@ import PaginationBar from "@/components/PaginationBar.vue";
 import FooterBar from "@/components/FooterBar.vue";
 import SearchBar from "@/components/SearchBar.vue";
 import { get_date } from "@/script.js";
+import { ROLES } from "@/constants.js";
 import axios from "axios";
 
 // --- State ---

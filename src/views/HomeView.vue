@@ -49,15 +49,17 @@
                       type="text"
                       class="form-control form-control-lg"
                       :placeholder="
-                        role == 5 ? 'البحث برقم العينة...' : 'بحث بالاسم أو برقم الجواز…'
+                        role == ROLES.DOCTOR
+                          ? 'البحث برقم العينة...'
+                          : 'بحث بالاسم أو برقم الجواز…'
                       "
                       :aria-label="
-                        role == 5
+                        role == ROLES.DOCTOR
                           ? 'البحث برقم العينة...'
                           : 'البحث بالاسم أو برقم الجواز…'
                       "
                     />
-                    <span v-if="role != 5" class="input-group-text">
+                    <span v-if="role != ROLES.DOCTOR" class="input-group-text">
                       <a
                         href="#"
                         @click.prevent="toggleInputs"
@@ -310,7 +312,7 @@
             </div>
 
             <!-- ── Extra Count Cards (admin only) ── -->
-            <div v-if="role == 1" class="col-12">
+            <div v-if="role == ROLES.ADMIN" class="col-12">
               <div class="row row-cards">
                 <div class="col-sm-6 col-lg-3">
                   <div class="card card-sm">
@@ -463,8 +465,8 @@
             <div class="col-12">
               <div class="row row-cards">
                 <div
-                  v-if="role == 1 || role == 5"
-                  :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
+                  v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
+                  :class="['col-sm-12', { 'col-lg-6': role === ROLES.ADMIN }]"
                 >
                   <div class="card">
                     <div class="card-body">
@@ -511,8 +513,8 @@
                   </div>
                 </div>
                 <div
-                  v-if="role == 1 || role == 4"
-                  :class="['col-sm-12', { 'col-lg-6': role === 1 }]"
+                  v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
+                  :class="['col-sm-12', { 'col-lg-6': role === ROLES.ADMIN }]"
                 >
                   <div class="card">
                     <div class="card-body">
@@ -562,7 +564,7 @@
             </div>
 
             <!-- ── Admin Tables ── -->
-            <template v-if="role == 1">
+            <template v-if="role == ROLES.ADMIN">
               <!-- Pending Moderation -->
               <div class="d-flex flex-wrap gap-3">
                 <div class="card card-sm flex-fill">
@@ -796,7 +798,7 @@ import FitUnfitChart from "@/components/FitUnfitChart.vue";
 import ReportsByOfficeChart from "@/components/ReportsByOfficeChart.vue";
 import BloodTestChart from "@/components/BloodTestChart.vue";
 import ClientsByPlaceOfIssueMap from "@/components/ClientsByPlaceOfIssueMap.vue";
-
+import { ROLES } from "@/constants.js";
 
 // --- State ---
 const store = useStore();

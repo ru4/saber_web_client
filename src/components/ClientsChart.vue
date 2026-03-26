@@ -1,133 +1,97 @@
 <template>
   <div>
-    <!-- Custom legend toggles -->
     <div class="d-flex gap-2 mb-3 justify-content-center">
       <button
-        v-for="(series, index) in seriesMeta"
+        v-for="(item, index) in seriesMeta"
         :key="index"
-        @click="toggleSeries(index)"
+        @click="item.visible = !item.visible"
         class="btn btn-sm"
         :style="{
-          backgroundColor: series.visible ? colors[index] : '#e0e0e0',
-          color: series.visible ? '#fff' : '#999',
+          backgroundColor: item.visible ? COLORS[index] : '#e0e0e0',
+          color: item.visible ? '#fff' : '#999',
           border: 'none',
           borderRadius: '6px',
-          transition: 'all 0.2s',
         }"
       >
-        {{ series.name }}
+        {{ item.name }}
       </button>
     </div>
-    <div ref="chartEl" style="height: 300px"></div>
+
+    <apexchart
+      v-if="chartData"
+      type="bar"
+      height="300"
+      :options="chartOptions"
+      :series="visibleSeries"
+    ></apexchart>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from "vue";
+import { ref, computed, onMounted, reactive } from "vue";
 import axios from "axios";
+import VueApexCharts from "vue3-apexcharts";
 
-const chartEl = ref(null);
-let chart = null;
-let fullData = null;
+// --- Constants ---
+const COLORS = ["#40A0FC", "#50E7A6", "#FEBC4B"];
 
-const colors = ["#40A0FC", "#50E7A6", "#FEBC4B"];
+// --- State ---
+const chartData = ref(null);
 const seriesMeta = reactive([]);
 
-const toggleSeries = (index) => {
-  seriesMeta[index].visible = !seriesMeta[index].visible;
-  updateChart();
-};
+// --- Computed ---
+// Automatically filters the series based on which buttons are active
+const visibleSeries = computed(() => {
+  if (!chartData.value) return [];
+  return chartData.value.series
+    .filter((_, i) => seriesMeta[i]?.visible)
+    .map((s) => ({ name: s.name, data: s.data }));
+});
 
-const updateChart = () => {
-  if (!chart || !fullData) return;
+// Automatically filters the colors to match visible series
+const activeColors = computed(() => {
+  return COLORS.filter((_, i) => seriesMeta[i]?.visible);
+});
 
-  const visibleSeries = fullData.series.filter((_, i) => seriesMeta[i].visible);
-  const visibleColors = colors.filter((_, i) => seriesMeta[i].visible);
+const chartOptions = computed(() => ({
+  chart: { toolbar: { show: false } },
+  colors: activeColors.value,
+  xaxis: {
+    categories: chartData.value?.xaxis.categories.map((date) =>
+      new Date(date).toLocaleDateString("en-US", { month: "short", day: "2-digit" })
+    ),
+    title: { text: "التواريخ" },
+  },
+  yaxis: { title: { text: "القيم" }, forceNiceScale: true },
+  plotOptions: { bar: { borderRadius: 3, columnWidth: "60%" } },
+  dataLabels: { enabled: false },
+  legend: { show: false }, // Using our custom legend instead
+  tooltip: { shared: true, intersect: false },
+}));
 
-  chart.updateOptions(
-    {
-      series: visibleSeries.map((s) => ({ name: s.name, data: s.data })),
-      colors: visibleColors,
-    },
-    true,
-    true
-  );
-};
-
-const renderChart = (data) => {
-  fullData = data;
-  if (!chartEl.value) return;
-  if (chart) chart.destroy();
-
-  const ApexCharts = window.ApexCharts;
-  if (!ApexCharts) return;
-
-  const formattedDates = data.xaxis.categories.map((date) =>
-    new Date(date).toLocaleDateString("en-US", { month: "short", day: "2-digit" })
-  );
-
-  seriesMeta.splice(0, seriesMeta.length);
-  data.series.forEach((s) => {
-    seriesMeta.push({ name: s.name, visible: true });
-  });
-
-  chart = new ApexCharts(chartEl.value, {
-    chart: {
-      type: "bar",
-      height: 300,
-      toolbar: { show: false },
-    },
-    series: data.series.map((s) => ({ name: s.name, data: s.data })),
-    xaxis: {
-      categories: formattedDates,
-      title: { text: "التواريخ" },
-    },
-    yaxis: {
-      title: { text: "القيم" },
-      forceNiceScale: true,
-    },
-    colors: colors,
-    plotOptions: {
-      bar: { borderRadius: 3, columnWidth: "60%" },
-    },
-    dataLabels: { enabled: false },
-    legend: { show: false },
-    tooltip: {
-      shared: true,
-      intersect: false,
-      y: {
-        formatter: (val) => `${val}`,
-      },
-    },
-    states: {
-      normal: { filter: { type: "none" } },
-      hover: { filter: { type: "lighten", value: 0.1 } },
-      active: {
-        allowMultipleDataPointsSelection: false,
-        filter: { type: "none" },
-      },
-    },
-  });
-  chart.render();
-};
-
+// --- Actions ---
 const fetchChartData = async () => {
   try {
     const response = await axios.get("/api/count-per-day/");
-    renderChart(response.data);
+    chartData.value = response.data;
+
+    // Initialize metadata for toggles
+    seriesMeta.splice(
+      0,
+      seriesMeta.length,
+      ...response.data.series.map((s) => ({
+        name: s.name,
+        visible: true,
+      }))
+    );
   } catch (error) {
     console.error("Error fetching chart data:", error);
   }
 };
 
-onMounted(() => {
-  if (!window.ApexCharts) {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
-    script.onload = fetchChartData;
-    document.head.appendChild(script);
-  } else {
-    fetchChartData();
-  }
-});
+// --- Lifecycle ---
+onMounted(fetchChartData);
+
+// Local registration
+const apexchart = VueApexCharts;
 </script>

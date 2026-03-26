@@ -65,7 +65,7 @@
 import { computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
-// Define props
+// --- Props & Setup ---
 const props = defineProps({
   pagination_data: {
     type: Object,
@@ -77,49 +77,50 @@ const props = defineProps({
 const router = useRouter();
 const route = useRoute();
 
+// --- Computed ---
 /**
- * COMPUTED: Calculate "From" and "To" indices automatically
+ * Calculates "From" and "To" indices for the display text
+ * based on current route offset and limit.
  */
 const indexData = computed(() => {
   const count = props.pagination_data?.count || 0;
   const resultsLength = props.pagination_data?.results?.length || 0;
 
-  // Parse route queries, defaulting to start of list
   const offset = parseInt(route.query.offset || 0);
   const limit = parseInt(route.query.limit || resultsLength);
 
   const from = count > 0 ? offset + 1 : 0;
   let to = offset + limit;
 
-  // Ensure "to" doesn't exceed total count
+  // Cap "to" at total count
   if (to > count) to = count;
 
   return { from, to };
 });
 
+// --- Actions ---
 /**
- * Unified navigation function
- * @param {string|null} fullUrl - The URL provided by the API (next or previous)
+ * Handles navigation by parsing the API's full URL
+ * and updating the Vue Router state.
  */
 const navigate = (fullUrl) => {
   if (!fullUrl) return;
 
-  // Smooth scroll to top
+  // UI: Smooth scroll to top on page change
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   try {
-    // Extract query parameters from the API URL
+    // Parse the full URL string from the API
     const url = new URL(fullUrl);
     const queryParams = Object.fromEntries(url.searchParams.entries());
 
-    // 1. Start with a copy of current queries
+    // Merge new pagination params with existing search/filter params
     const newQuery = { ...route.query };
 
-    // 2. Remove the old pagination keys
+    // Clean up old keys to ensure fresh replacement
     delete newQuery.offset;
     delete newQuery.limit;
 
-    // Push to router using the same path but new query params
     router.push({
       path: route.path,
       query: { ...newQuery, ...queryParams },

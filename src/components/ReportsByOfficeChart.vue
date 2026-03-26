@@ -1,45 +1,76 @@
 <template>
-  <div ref="chartEl"></div>
+  <div class="chart-container">
+    <apexchart
+      v-if="data.length"
+      type="bar"
+      height="250"
+      :options="chartOptions"
+      :series="series"
+    ></apexchart>
+
+    <div
+      v-else
+      style="height: 250px"
+      class="d-flex align-items-center justify-content-center"
+    >
+      <small class="text-muted">لا توجد بيانات للفحوصات</small>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { computed } from "vue";
+import VueApexCharts from "vue3-apexcharts";
 
+// --- Props ---
 const props = defineProps({
-  data: { type: Array, default: () => [] },
+  data: {
+    type: Array,
+    default: () => [],
+  },
 });
 
-const chartEl = ref(null);
-let chart = null;
+// --- Computed ---
+/**
+ * Series is automatically recalculated whenever props.data updates.
+ * No manual 'watch' or 'chart.destroy()' needed.
+ */
+const series = computed(() => [
+  {
+    name: "عدد الفحوصات",
+    data: props.data.map((item) => item.count),
+  },
+]);
 
-const renderChart = () => {
-  if (!chartEl.value || !props.data.length) return;
-  if (chart) chart.destroy();
+/**
+ * Chart configuration options.
+ * Using computed ensures categories (X-axis labels) stay in sync.
+ */
+const chartOptions = computed(() => ({
+  chart: {
+    toolbar: { show: false },
+    // Animations make the transitions smooth when data updates
+    animations: { enabled: true, easing: "easeinout", speed: 800 },
+  },
+  xaxis: {
+    categories: props.data.map((item) => item.name),
+  },
+  colors: ["#206bc4"],
+  plotOptions: {
+    bar: {
+      borderRadius: 4,
+      horizontal: false,
+      columnWidth: "55%",
+    },
+  },
+  dataLabels: { enabled: false },
+  tooltip: {
+    theme: "light",
+    x: { show: true },
+    y: { formatter: (val) => `${val} فحص` },
+  },
+}));
 
-  const ApexCharts = window.ApexCharts;
-  if (!ApexCharts) return;
-
-  chart = new ApexCharts(chartEl.value, {
-    chart: { type: "bar", height: 250, toolbar: { show: false } },
-    series: [{ name: "عدد الفحوصات", data: props.data.map((d) => d.count) }],
-    xaxis: { categories: props.data.map((d) => d.name) },
-    colors: ["#206bc4"],
-    plotOptions: { bar: { borderRadius: 4, horizontal: false } },
-    dataLabels: { enabled: false },
-  });
-  chart.render();
-};
-
-onMounted(() => {
-  if (!window.ApexCharts) {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
-    script.onload = renderChart;
-    document.head.appendChild(script);
-  } else {
-    renderChart();
-  }
-});
-
-watch(() => props.data, renderChart, { deep: true });
+// Local component registration
+const apexchart = VueApexCharts;
 </script>

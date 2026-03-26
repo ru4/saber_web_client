@@ -55,8 +55,10 @@ const props = defineProps({
 const router = useRouter();
 const route = useRoute();
 
+// --- State ---
 const searchTerm = ref("");
 
+// --- Methods ---
 const searchForm = () => {
   if (searchTerm.value) {
     let dataUrl = props.dataUrl.replace("/api", "");
@@ -64,6 +66,7 @@ const searchForm = () => {
   }
 };
 
+// --- Lifecycle ---
 watch(
   () => route.query.search,
   (search) => {

@@ -26,11 +26,12 @@ defineProps({
   },
 });
 
+// --- State ---
 const active = ref(false);
 const triggerRef = ref(null);
 const buttonRect = ref(null);
 
-// Update the position logic
+// --- Methods ---
 const updatePosition = () => {
   if (triggerRef.value) {
     buttonRect.value = triggerRef.value.getBoundingClientRect();
@@ -71,6 +72,6 @@ const cleanupListeners = () => {
   window.removeEventListener("resize", updatePosition);
 };
 
-// Ensure we don't leave listeners active if component is destroyed
+// --- Lifecycle ---
 onBeforeUnmount(cleanupListeners);
 </script>

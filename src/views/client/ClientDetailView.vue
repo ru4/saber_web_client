@@ -23,7 +23,11 @@
                   <h4 class="card-title">نظرة عامة حول العميل</h4>
                   <div class="btn-list flex-nowrap card-actions">
                     <button
-                      v-if="role == 1 || role == 3 || role == 5"
+                      v-if="
+                        role == ROLES.ADMIN ||
+                        role == ROLES.RECEPTIONIST ||
+                        role == ROLES.DOCTOR
+                      "
                       @click="
                         $router.push({ name: 'edit_client', params: { id: client.id } })
                       "
@@ -53,7 +57,7 @@
                       <span class="mx-1">تعديل</span>
                     </button>
                     <button
-                      v-if="role == 1"
+                      v-if="role == ROLES.ADMIN"
                       @click="
                         $router.push({
                           name: 'moderations_object',
@@ -84,7 +88,7 @@
 
                     <template v-if="client.status == 1">
                       <button
-                        v-if="role == 1 || role == 5"
+                        v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
                         @click="openModal(client.id)"
                         class="btn btn-danger d-sm-inline-block"
                       >
@@ -292,13 +296,16 @@
             <div class="col-12 col-lg-6">
               <InternalNote :clientID="clientID"></InternalNote>
               <br />
-              <div v-if="role == 1 || role == 5 || role == 4" class="col-12">
+              <div
+                v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR || role == ROLES.LAB"
+                class="col-12"
+              >
                 <div class="card">
                   <div class="card-header">
                     <h4 class="card-title">عينات الدم</h4>
                     <div class="card-actions">
                       <button
-                        v-if="role == 1 || role == 4"
+                        v-if="role == ROLES.ADMIN || role == ROLES.LAB"
                         @click="
                           $router.push({
                             name: 'height_client',
@@ -363,7 +370,7 @@
                                   <button
                                     v-if="
                                       height_blood_sample.has_report == 0 &&
-                                      (role == 1 || role == 5)
+                                      (role == ROLES.ADMIN || role == ROLES.DOCTOR)
                                     "
                                     @click="
                                       $router.push({
@@ -437,7 +444,7 @@
                 </div>
               </div>
               <br />
-              <div v-if="role == 1 || role == 5" class="col-12">
+              <div v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR" class="col-12">
                 <div class="card">
                   <div class="card-header">
                     <h4 class="card-title">فحوصات العميل</h4>
@@ -676,7 +683,7 @@
                                 <td class="text-end">
                                   <div class="btn-list flex-nowrap">
                                     <button
-                                      v-if="role == 1"
+                                      v-if="role == ROLES.ADMIN"
                                       @click="
                                         $router.push({
                                           name: 'moderations_object',
@@ -759,7 +766,7 @@
               </div>
 
               <br />
-              <div v-if="role == 1" class="col-12">
+              <div v-if="role == ROLES.ADMIN" class="col-12">
                 <div class="card">
                   <div class="card-header">
                     <h4 class="card-title">سجل العميل</h4>
@@ -888,6 +895,7 @@ import InternalNote from "@/components/InternalNote.vue";
 import ModalWindow from "@/components/ModalWindow.vue";
 import InfiniteScroll from "@/components/InfiniteScroll.vue";
 import { formate_datetime } from "@/script.js";
+import { ROLES } from "@/constants.js";
 import axios from "axios";
 
 // --- State ---

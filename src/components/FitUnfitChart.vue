@@ -1,61 +1,60 @@
 <template>
-  <div ref="chartEl" style="height: 250px"></div>
+  <apexchart
+    v-if="hasData"
+    type="donut"
+    height="250"
+    :options="chartOptions"
+    :series="series"
+  ></apexchart>
+
+  <div
+    v-else
+    style="height: 250px"
+    class="d-flex align-items-center justify-content-center"
+  >
+    <small class="text-muted">لا توجد بيانات كافية</small>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
+import { computed } from "vue";
+import VueApexCharts from "vue3-apexcharts";
 
+// --- Props ---
 const props = defineProps({
   fit: { type: Number, default: 0 },
   unfit: { type: Number, default: 0 },
 });
 
-const chartEl = ref(null);
-let chart = null;
+// --- Computed ---
+// Donut series is just a simple array of numbers
+const series = computed(() => [props.fit, props.unfit]);
 
-const renderChart = () => {
-  if (!chartEl.value) return;
-  if (chart) chart.destroy();
+const hasData = computed(() => props.fit > 0 || props.unfit > 0);
 
-  const ApexCharts = window.ApexCharts;
-  if (!ApexCharts) return;
-
-  chart = new ApexCharts(chartEl.value, {
-    chart: { type: "donut", height: 250 },
-    series: [props.fit, props.unfit],
-    labels: ["لائق", "غير لائق"],
-    colors: ["#2fb344", "#d63939"],
-    legend: { position: "bottom" },
-    dataLabels: { enabled: true },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: "65%",
-          labels: {
+const chartOptions = computed(() => ({
+  labels: ["لائق", "غير لائق"],
+  colors: ["#2fb344", "#d63939"],
+  legend: { position: "bottom" },
+  dataLabels: { enabled: true },
+  plotOptions: {
+    pie: {
+      donut: {
+        size: "65%",
+        labels: {
+          show: true,
+          total: {
             show: true,
-            total: {
-              show: true,
-              label: "المجموع",
-              formatter: (w) => w.globals.seriesTotals.reduce((a, b) => a + b, 0),
-            },
+            label: "المجموع",
+            // Dynamically calculates the total from the series
+            formatter: (w) => w.globals.seriesTotals.reduce((a, b) => a + b, 0),
           },
         },
       },
     },
-  });
-  chart.render();
-};
+  },
+}));
 
-onMounted(() => {
-  if (!window.ApexCharts) {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/apexcharts";
-    script.onload = renderChart;
-    document.head.appendChild(script);
-  } else {
-    renderChart();
-  }
-});
-
-watch(() => [props.fit, props.unfit], renderChart);
+// Local registration
+const apexchart = VueApexCharts;
 </script>

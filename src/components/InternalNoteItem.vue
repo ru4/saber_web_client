@@ -71,8 +71,10 @@ const props = defineProps({
 });
 const emit = defineEmits(["status-updated"]);
 
+// --- State ---
 const activeDropDown = ref(false);
 
+// --- Methods ---
 const change_status = async () => {
   const note_status = props.internalnote.status === 1 ? 0 : 1;
   const url = `/api/internal-note/${props.internalnote.id}/toggle_note_status/`;
