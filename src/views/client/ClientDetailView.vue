@@ -147,6 +147,17 @@
                           <h3 v-else-if="client.name_en" class="m-0 mb-3">
                             {{ client.name_en }}
                           </h3>
+                          <a
+                            class="input-group-text"
+                            v-if="client.passport && !client.passport?.name"
+                            :href="client.passport"
+                            target="_blank"
+                          >
+                            <span
+                              class="avatar avatar-md ms-2"
+                              :style="{ backgroundImage: `url(${client.passport})` }"
+                            ></span>
+                          </a>
                         </div>
                       </div>
                       <div class="row divide-y">
