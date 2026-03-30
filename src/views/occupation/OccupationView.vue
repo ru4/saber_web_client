@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -171,32 +170,23 @@
           </div>
         </div>
       </div>
-      <FooterBar />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-
+import { ref, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
+import api from "@/services/api";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
 
 // --- State ---
-const router = useRouter();
 const route = useRoute();
-const store = useStore();
 
 const occupations = ref([]);
-const msg = ref("");
 const dataUrl = "/api/occupation/";
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 const form_errors = ref([]);
 
 // --- Actions ---
@@ -206,60 +196,42 @@ const change_status = async (id, status) => {
   const url = dataUrl + id + "/change_status/";
 
   try {
-    await axios.post(url, { status: !status });
+    await api.post(url, { status: !status });
 
     const index = occupations.value.findIndex((item) => item.id === id);
     if (index !== -1) {
       occupations.value[index].status = !status;
     }
-
-    const error = store.getters.getHttpError;
-    if (error) {
-      msg.value = error.message;
-      if (error.response?.data) {
-        form_errors.value = error.response.data;
-      }
-    }
-  } catch (err) {
-    console.error("Error changing status:", err);
+  } catch (error) {
+    form_errors.value = error.response.data.fields;
   }
 };
 
 const getData = async (url) => {
   try {
-    const response = await axios.get(url);
-
-    if (response) {
+    const response = await api.get(url);
+    if (response && response.data) {
       occupations.value = response.data.results;
       pagination_data.value = response.data;
-
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
-
-      router.replace(urlArgs.value, { silent: true });
     }
-
-    const error = store.getters.getHttpError;
-    if (error) {
-      msg.value = error.message;
-    }
-  } catch (err) {
-    console.error("Error fetching data:", err);
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Failed to fetch occupations:", error);
   }
 };
 
 // --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
 
 watch(
   () => route.query,
-  (query) => {
-    if (Object.keys(query).length === 0) {
-      getData(dataUrl);
-    }
-  }
+  (newQuery) => {
+    // Convert the query object { page: 2 } into a string "?page=2"
+    const searchParams = new URLSearchParams(newQuery).toString();
+    const finalUrl = dataUrl + (searchParams ? `?${searchParams}` : "");
+
+    getData(finalUrl);
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
 );
 </script>

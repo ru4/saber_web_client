@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -166,7 +164,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -177,18 +175,16 @@
 }
 </style>
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
-import { formate_datetime } from "@/script.js";
-import axios from "axios";
+import { ref, watch, nextTick } from "vue";
+import { useRouter, useRoute } from "vue-router";
+
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import { formate_datetime } from "@/utils/utils.js";
+import api from "@/services/api";
 
 // --- State ---
+const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const logs = ref([]);
 const users = ref([]);
 const actor = ref("");
@@ -196,67 +192,67 @@ const log_type = ref("");
 const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
 const date_to = ref(formate_datetime(new Date()));
 const dataUrl = "/api/activity/";
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 
 // --- Actions ---
-const onfilterClick = async () => {
-  let urlArgsStr = `?actor=${actor.value}&search=${log_type.value}&fromDate=${date_from.value}&toDate=${date_to.value}`;
-  const updatedUrl = fixTimeZone(urlArgsStr);
-  router.push(updatedUrl, { silent: true });
+const onfilterClick = () => {
+  // Build a clean query object
+  const query = {
+    actor: actor.value || undefined,
+    search: log_type.value || undefined,
+    fromDate: date_from.value || undefined,
+    toDate: date_to.value || undefined,
+  };
+
+  // This updates the URL. The WATCH above will then call getData()
+  router.push({ query });
 };
 
-const fixTimeZone = (original_url) => {
-  const params = new URLSearchParams(original_url);
+const getData = async (queryString) => {
+  // Ensure we have a leading '?' if it's not empty
+  const cleanArgs =
+    queryString && !queryString.startsWith("?") ? `?${queryString}` : queryString;
 
-  const fromDate = params.get("fromDate", "");
-  const toDate = params.get("toDate", "");
-
-  const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
-  const isotoDate = toDate ? new Date(toDate).toISOString() : "";
-
-  // Edit the fromDate parameter
-  if (isofromDate) params.set("fromDate", isofromDate);
-  if (isotoDate) params.set("toDate", isotoDate);
-
-  // Reconstruct the URL with the updated query string
-  const updatedUrl = `?${params.toString()}`;
-  return updatedUrl;
-};
-
-const getData = async (urlArgs) => {
-  const response = await axios.get(dataUrl + urlArgs);
-  if (response) {
-    logs.value = response.data.results;
-    pagination_data.value = response.data;
-  }
-  if (store.getters.getHttpError) {
-    // You may want to handle the error more robustly here
-    console.error(store.getters.getHttpError.message);
+  try {
+    const response = await api.get(dataUrl + cleanArgs);
+    if (response && response.data) {
+      logs.value = response.data.results;
+      pagination_data.value = response.data;
+    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Failed to load activity logs", error);
   }
 };
 
 const getUsers = async () => {
-  const response = await axios.get("/api/user/");
+  const response = await api.get("/api/user/");
   if (response) {
     users.value = response.data.results;
   }
 };
 
 // --- Lifecycle ---
-onMounted(async () => {
-  urlArgs.value = window.location.search;
-  await getData(urlArgs.value);
-  await getUsers();
+watch(
+  () => route.query,
+  async (newQuery) => {
+    // 1. Fetch data
+    const params = new URLSearchParams(newQuery).toString();
+    await getData(params ? `?${params}` : "");
+    await getUsers(); // if this doesn't depend on query, see note below
 
-  actor.value = router.currentRoute.value.query.actor || "";
-  log_type.value = router.currentRoute.value.query.search || "";
+    // 2. Sync UI state from query
+    actor.value = newQuery.actor || "";
+    log_type.value = newQuery.search || "";
 
-  if (router.currentRoute.value.query.fromDate) {
-    date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
-  }
-  if (router.currentRoute.value.query.toDate) {
-    date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
-  }
-});
+    if (newQuery.fromDate) {
+      date_from.value = formate_datetime(newQuery.fromDate);
+    }
+    if (newQuery.toDate) {
+      date_to.value = formate_datetime(newQuery.toDate);
+    }
+  },
+  { deep: true, immediate: true }
+);
 </script>

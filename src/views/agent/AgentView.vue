@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -135,11 +134,8 @@
                               stroke-linejoin="round"
                             >
                               <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                              <line x1="4" y1="7" x2="20" y2="7" />
-                              <line x1="10" y1="11" x2="10" y2="17" />
-                              <line x1="14" y1="11" x2="14" y2="17" />
-                              <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                              <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                              <circle cx="12" cy="12" r="9" />
+                              <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
                             </svg>
                             <span class="mx-1">تعطيل</span>
                           </button>
@@ -181,92 +177,70 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-
+import { ref, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
+import api from "@/services/api";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
 
 // --- State ---
-const router = useRouter();
 const route = useRoute();
-const store = useStore();
 
 const agents = ref([]);
-const msg = ref("");
 const dataUrl = "/api/agent/";
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 const form_errors = ref([]);
 
 // --- Actions ---
-const change_status = async (id, status) => {
-  if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
 
-  const url = dataUrl + id + "/change_status/";
+const getData = async () => {
+  const queryString = new URLSearchParams(route.query).toString();
+  const finalUrl = dataUrl + (queryString ? `?${queryString}` : "");
 
   try {
-    await axios.post(url, { status: !status });
+    const response = await api.get(finalUrl);
+    if (response?.data) {
+      agents.value = response.data.results;
+      pagination_data.value = response.data;
+    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Failed to fetch agents:", error);
+  }
+};
 
+const change_status = async (id, status) => {
+  // Uses the Tauri-friendly confirm override from App.vue
+  if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
+
+  const url = `${dataUrl}${id}/change_status/`;
+
+  try {
+    await api.post(url, { status: !status });
     const index = agents.value.findIndex((item) => item.id === id);
     if (index !== -1) {
       agents.value[index].status = !status;
     }
-
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    }
   } catch (error) {
-    console.error(error);
+    form_errors.value = error.response?.data || "Error updating status";
   }
 };
 
-const getData = async (url) => {
-  try {
-    const response = await axios.get(url);
-    if (response) {
-      agents.value = response.data.results;
-      pagination_data.value = response.data;
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
+// --- The Watcher  ---
 
-      router.replace(urlArgs.value, { silent: true });
-    }
-
-    if (store.getters.getHttpError) {
-      msg.value = store.getters.getHttpError.message;
-    }
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-// --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
-
-// Watch for route changes and refetch data
 watch(
   () => route.query,
-  (query) => {
-    if (Object.keys(query).length === 0) {
-      getData(dataUrl);
-    }
-  }
+  () => {
+    getData();
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
 );
 </script>

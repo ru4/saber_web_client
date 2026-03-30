@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -733,16 +731,6 @@
                     </table>
                   </div>
                 </div>
-
-                <!-- Reports by office bar chart -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
-                  </div>
-                  <div class="card-body">
-                    <ReportsByOfficeChart :data="reports_by_office" />
-                  </div>
-                </div>
                 <!-- Blood test results bar chart -->
                 <div class="card card-sm flex-fill">
                   <div class="card-header">
@@ -752,6 +740,16 @@
                     <BloodTestChart :data="blood_test_stats" />
                   </div>
                 </div>
+                <!-- Reports by office bar chart -->
+                <div class="card card-sm flex-fill">
+                  <div class="card-header">
+                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
+                  </div>
+                  <div class="card-body">
+                    <ReportsByOfficeChart :data="reports_by_office" />
+                  </div>
+                </div>
+
                 <!-- Clients by Place of Issue Map -->
                 <div class="card card-sm flex-fill">
                   <div class="card-header">
@@ -778,8 +776,6 @@
           </div>
         </div>
       </div>
-
-      <FooterBar />
     </div>
   </div>
 </template>
@@ -787,21 +783,22 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import InfiniteScroll from "@/components/InfiniteScroll.vue";
-import { get_date } from "@/script.js";
-import ClientsChart from "@/components/ClientsChart.vue";
-import FitUnfitChart from "@/components/FitUnfitChart.vue";
-import ReportsByOfficeChart from "@/components/ReportsByOfficeChart.vue";
-import BloodTestChart from "@/components/BloodTestChart.vue";
-import ClientsByPlaceOfIssueMap from "@/components/ClientsByPlaceOfIssueMap.vue";
+import { useAuthStore } from "@/store/auth";
+import api from "@/services/api";
+import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
+import { get_date } from "@/utils/utils.js";
+
 import { ROLES } from "@/constants.js";
 
+// Charts
+import ClientsChart from "@/components/dashboard/ClientsChart.vue";
+import FitUnfitChart from "@/components/dashboard/FitUnfitChart.vue";
+import ReportsByOfficeChart from "@/components/dashboard/ReportsByOfficeChart.vue";
+import BloodTestChart from "@/components/dashboard/BloodTestChart.vue";
+import ClientsByPlaceOfIssueMap from "@/components/dashboard/ClientsByPlaceOfIssueMap.vue";
+
 // --- State ---
-const store = useStore();
+const auth = useAuthStore();
 const router = useRouter();
 
 const client_count = ref("");
@@ -825,7 +822,7 @@ const blood_test_stats = ref({});
 const top_occupations = ref([]);
 
 // --- Helpers ---
-const role = computed(() => store.getters.getUser.role);
+const role = computed(() => auth.user?.role);
 
 // --- Actions ---
 const toggleInputs = () => {
@@ -838,7 +835,7 @@ const formatNumber = (number) => {
 
 const searchForm = () => {
   if (searchTerm.value && !ismultiSearch.value) {
-    if (role.value === "5") {
+    if (role.value == ROLES.DOCTOR) {
       router.push(`/sample/?search=${searchTerm.value}`);
     } else {
       router.push(`/client/?search=${searchTerm.value}`);
@@ -855,14 +852,14 @@ const searchForm = () => {
 
 const getData = async () => {
   // Basic counts (all roles)
-  const all_counts_response = await axios.get("/api/all-counts/");
+  const all_counts_response = await api.get("/api/all-counts/");
   client_count.value = all_counts_response?.data.clients;
   test_count.value = all_counts_response?.data.tests;
   report_count.value = all_counts_response?.data.report_issues;
   sample_count.value = all_counts_response?.data.blood_samples;
 
   // Admin-only data
-  if (role.value == 1) {
+  if (role.value == ROLES.ADMIN) {
     const [
       extra_counts_res,
       moderations_res,
@@ -872,13 +869,13 @@ const getData = async () => {
       blood_test_res,
       top_occupations_res,
     ] = await Promise.all([
-      axios.get("/api/extra-counts/"),
-      axios.get("/api/moderations/?status=pending&limit=6"),
-      axios.get("/api/active-notes/"),
-      axios.get("/api/top-offices/"),
-      axios.get("/api/reports-by-office/"),
-      axios.get("/api/blood-test-stats/"),
-      axios.get("/api/top-occupations/"),
+      api.get("/api/extra-counts/"),
+      api.get("/api/moderations/?status=pending&limit=6"),
+      api.get("/api/active-notes/"),
+      api.get("/api/top-offices/"),
+      api.get("/api/reports-by-office/"),
+      api.get("/api/blood-test-stats/"),
+      api.get("/api/top-occupations/"),
     ]);
 
     pending_moderation_count.value = extra_counts_res?.data.pending_moderation;

@@ -1,7 +1,12 @@
 <template>
+  <ToastNotification />
   <UpdaterCheck v-if="isTauriApp" />
-  <router-view :key="route.fullPath" />
-  <notifications position="bottom right" />
+
+  <SideBar v-if="!$route.meta.hideSidebar" />
+  <ErrorFallback v-if="ui.hasCrashed" />
+  <router-view v-else :key="router.fullPath" />
+  <FooterBar />
+
   <LoadingIndicator />
 </template>
 <style>
@@ -10,20 +15,48 @@
 
 <script setup>
 import { onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRouter } from "vue-router";
+import { useUiStore } from "@/store/ui";
+import ErrorFallback from "@/components/common/ErrorFallback.vue";
+import { useAuthStore } from "@/store/auth";
 import { useI18n } from "vue-i18n";
-import LoadingIndicator from "@/components/LoadingIndicator.vue";
-import UpdaterCheck from "@/components/UpdaterCheck.vue";
+import LoadingIndicator from "@/components/layout/LoadingIndicator.vue";
+import UpdaterCheck from "@/components/common/UpdaterCheck.vue";
+import ToastNotification from "@/components/common/ToastNotification.vue";
+
+import SideBar from "@/components/layout/SideBar.vue";
+import FooterBar from "@/components/layout/FooterBar.vue";
 
 // --- State ---
-const route = useRoute();
+const router = useRouter();
+const ui = useUiStore();
+const auth = useAuthStore();
 const { locale } = useI18n();
 const isTauriApp = ref(false);
 
+locale.value = "ar";
+
 // --- Lifecycle ---
 onMounted(async () => {
-  locale.value = "ar";
+  // To log out user on other tabs when logged out
+  window.addEventListener("storage", (event) => {
+    // 1. Debugging: This should show up in the console of the OTHER tab
 
+    // 2. Check for your specific key
+    if (event.key === "saber-app-auth") {
+      // If newValue is null or empty, it means the other tab logged out
+      if (!event.newValue || event.newValue === "null") {
+        auth.$reset();
+
+        // Use window.location.href for a 'hard' reset if router.push fails
+        router.push("/login");
+
+        ui.notify({ message: "تم تسجيل الخروج من نافذة أخرى", type: "danger" });
+      }
+    }
+  });
+
+  // For Tauri app
   // 1. Detect Tauri 2
   isTauriApp.value = window.__TAURI_INTERNALS__ !== undefined;
 
@@ -82,8 +115,6 @@ onMounted(async () => {
         },
         { capture: true }
       );
-
-      console.log("Tauri v2 Window Logic Initialized");
     } catch (err) {
       console.error("Failed to initialize Tauri v2 modules:", err);
     }

@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -50,59 +48,60 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
 </template>
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
-import ModerationItem from "@/components/ModerationItem.vue";
-import axios from "axios";
+
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import ModerationItem from "@/components/ui/ModerationItem.vue";
+import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
-const store = useStore();
 const moderation_objects = ref([]);
-const pagination_data = ref({});
-const urlArgs = ref("");
-const msg = ref("");
-
-const content_type_id = ref("");
-const object_id = ref("");
+const pagination_data = ref(null);
 
 // --- Actions ---
-const getData = async (url) => {
-  const response = await axios.get(url);
-  if (response) {
-    moderation_objects.value = response.data.results;
-    pagination_data.value = response.data;
-    const urlParams = new URL(response.request.responseURL);
-    urlArgs.value = urlParams.search;
+const getData = async () => {
+  const contentType = route.params.content_type_id;
+  const objectId = route.params.object_id;
+
+  // Build the URL based on whether we are looking at a specific object or all logs
+  let endpoint = "/api/moderations/";
+  const queryParams = new URLSearchParams(route.query);
+
+  if (contentType && objectId) {
+    endpoint = "/api/moderations/for-content-object/";
+    queryParams.append("content_type_id", contentType);
+    queryParams.append("object_id", objectId);
   }
-  if (store.getters.getHttpError) {
-    msg.value = store.getters.getHttpError.message;
+
+  const finalUrl = `${endpoint}?${queryParams.toString()}`;
+
+  try {
+    const response = await api.get(finalUrl);
+    if (response && response.data) {
+      moderation_objects.value = response.data.results;
+      pagination_data.value = response.data;
+    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Moderation fetch error:", error);
   }
 };
 
-// --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  content_type_id.value = route.params.content_type_id;
-  object_id.value = route.params.object_id;
-
-  if (content_type_id.value && object_id.value) {
-    getData(
-      `/api/moderations/for-content-object/?content_type_id=${content_type_id.value}&object_id=${object_id.value}` +
-        urlArgs.value
-    );
-  } else {
-    getData("/api/moderations/" + urlArgs.value);
-  }
-});
+// --- The Watcher ---
+watch(
+  () => [route.params, route.query],
+  () => {
+    getData();
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
+);
 </script>

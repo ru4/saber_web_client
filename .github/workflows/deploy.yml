@@ -9,10 +9,33 @@ permissions:
   contents: write
 
 jobs:
-  deploy_vue:
+  # Verify code quality before touching the server
+  test_and_lint:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy Vue to server
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci # Faster, cleaner install for CI
+
+      - name: Run Lint
+        run: npm run lint
+
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+  # Only runs if test_and_lint passes
+  deploy_vue:
+    needs: test_and_lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Vue to server via SSH
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -23,10 +46,11 @@ jobs:
             cd ~/saber_web_client
             git fetch origin master          
             git reset --hard origin/master    
-            git clean -fd                     #removes untracked files for a truly clean slate 
+            git clean -fd
             
-            docker compose up --build
-            echo "✅ Vue build complete"
+            
+            docker compose up -d --build
+            echo "✅ Vite build and Docker restart complete"
 
       - name: Notify on success
         if: success()
@@ -35,7 +59,9 @@ jobs:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           message: |
-            ✅ Saberlab web client Vue deployment successful
+            🚀 Saberlab Deployment Successful
+            Environment: Production (Vite)
+            Tests: Passed ✅
             By: ${{ github.actor }}
 
       - name: Notify on failure
@@ -45,5 +71,6 @@ jobs:
           to: ${{ secrets.TELEGRAM_CHAT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           message: |
-            ❌ Saberlab web client Vue deployment failed
+            ❌ Saberlab Deployment FAILED
+            Reason: Test failure or SSH error
             Check: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -651,7 +650,6 @@
         </div>
       </div>
 
-      <FooterBar />
       <!-- footer -->
     </div>
   </div>
@@ -660,25 +658,25 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import * as utilis from "@/script.js";
-import axios from "axios";
+import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
+
+import * as utilis from "@/utils/utils.js";
+import api from "@/services/api";
 
 // --- State ---
+const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
+const auth = useAuthStore();
 const form = ref({});
-const msg = ref("");
 const form_errors = ref({});
-const post_method = ref(axios.post);
+const post_method = ref(api.post);
 const url = ref(`/api/report/`);
 const initialForm = ref(null);
 
 // --- Helpers ---
-const role = computed(() => store.getters.getUser.role);
+const role = computed(() => auth.user.role);
 
 const isFormChanged = computed(() => {
   if (form.value.id) {
@@ -688,9 +686,13 @@ const isFormChanged = computed(() => {
 });
 
 // --- Actions ---
-const editAttachment = () => {
-  // Note: template refs need to be accessed directly in script setup
-  console.log("editAttachment called");
+const editAttachment = (event) => {
+  const fileInput = event.target.files[0];
+  if (fileInput) {
+    form.value.attachment = fileInput; // Save the file object
+  } else {
+    form.value.attachment = "";
+  }
 };
 
 const submitForm = async () => {
@@ -701,51 +703,41 @@ const submitForm = async () => {
 
   try {
     await post_method.value(url.value, form.value, { headers });
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      router.replace("/report/");
-    }
+    ui.notify({
+      message: form.value.id ? "تحديث الفحص في انتظار الموافقة" : "تمت اضافة فحص جديد",
+      type: "success",
+    });
+
+    router.replace({ name: "report" });
   } catch (error) {
-    console.error(error);
+    form_errors.value = error.response.data.fields;
   }
 };
 
 const getData = async () => {
   if (form.value.id) {
-    try {
-      const response = await axios.get(`/api/report/${form.value.id}/`);
-      if (response) form.value = response.data;
-      post_method.value = axios.put;
-      url.value = `/api/report/${form.value.report_uid}/`;
-    } catch (error) {
-      console.error(error);
-    }
+    const response = await api.get(`/api/report/${form.value.id}/`);
+    if (response) form.value = response.data;
+    post_method.value = api.put;
+    url.value = `/api/report/${form.value.report_uid}/`;
   } else if (form.value.height_blood_sample_uid) {
-    try {
-      const defaultResponse = await axios.get("/api/report-default-values/");
-      const defaultValueObj = defaultResponse.data;
-      for (const [key, value] of Object.entries(defaultValueObj)) {
-        form.value[key] = value;
-      }
-
-      const sampleResponse = await axios.get(
-        `/api/sample/${form.value.height_blood_sample_uid}/`
-      );
-      if (sampleResponse) {
-        form.value.report_date = sampleResponse.data.created;
-        form.value.sample_data = sampleResponse.data;
-      }
-
-      post_method.value = axios.post;
-      url.value = `/api/report/`;
-    } catch (error) {
-      console.error(error);
+    const defaultResponse = await api.get("/api/report-default-values/");
+    const defaultValueObj = defaultResponse.data;
+    for (const [key, value] of Object.entries(defaultValueObj)) {
+      form.value[key] = value;
     }
+
+    const sampleResponse = await api.get(
+      `/api/sample/${form.value.height_blood_sample_uid}/`
+    );
+    if (sampleResponse) {
+      form.value.report_date = sampleResponse.data.created;
+      form.value.sample_data = sampleResponse.data;
+    }
+
+    post_method.value = api.post;
+    url.value = `/api/report/`;
   }
-  if (store.getters.getHttpError) msg.value = store.getters.getHttpError.message;
 };
 
 // --- Lifecycle ---

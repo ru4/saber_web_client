@@ -1,35 +1,34 @@
+import api from './api';
+import axios from 'axios';
+
 export default {
-  login(credentials, axios) {
-    return axios
-      .post('/api-token-auth/', credentials)
-      .then(response => response);
+  login(credentials) {
+    return api.post('/api/auth/login/', credentials);
+  },
 
+  verifyTotp(data) {
+    return api.post('/api/auth/totp/verify/', data);
   },
-  logout(axios) {
-    return axios
-      .post('/logout/')
-      .then(response => response);
 
+  setupTotp(pre_auth_token) {
+    // Using params object is cleaner than string interpolation for queries
+    return api.get('/api/auth/totp/setup/', {
+      params: { pre_auth_token }
+    });
   },
-  
-  device_confirm(credentials, axios) {
-    return axios
-      .post(`/api/totp/login/${credentials.otp}/`,{}, {
-        headers: {
-          Authorization: `token ${credentials.token}`
-        }
-      }
-      )
-      .then(response => response);
+
+  confirmTotpSetup(data) {
+    return api.post('/api/auth/totp/setup/', data);
   },
-  add_device(credentials, axios) {
-    return axios
-      .get('/api/totp/create/', {
-        headers: {
-          Authorization: `token ${credentials.token}`
-        }
-      }
-      )
-      .then(response => response?.data);
+
+  logout(refresh_token) {
+    return api.post('/api/auth/logout/', { refresh: refresh_token });
   },
+
+  refreshToken(refresh_token) {
+    return axios.post(
+      `${import.meta.env.VITE_API_URL}/api/auth/token/refresh/`,
+      { refresh: refresh_token }
+    );
+  }
 };

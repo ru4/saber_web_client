@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -74,8 +72,6 @@
           </div>
         </div>
       </div>
-
-      <FooterBar />
     </div>
   </div>
 </template>
@@ -83,61 +79,47 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-
+import { useUiStore } from "@/store/ui";
+import api from "@/services/api";
 
 // --- State ---
-const store = useStore();
 const route = useRoute();
 const router = useRouter();
+const ui = useUiStore();
 
 const form = ref({
   id: "",
   name: "",
   name_en: "",
 });
-const msg = ref("");
 const form_errors = ref([]);
 
 // --- Actions ---
 const submitForm = async () => {
-  let post_method = axios.post;
+  let post_method = api.post;
   let url = `/api/occupation/`;
 
   if (form.value.id) {
-    post_method = axios.put;
+    post_method = api.put;
     url = `/api/occupation/${form.value.id}/`;
   }
 
   try {
     await post_method(url, form.value);
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      router.replace("/occupation/");
-    }
+    ui.notify({
+      message: form.value.id ? "تم تحديث المهنة" : "تمت اضافة مهنة جديدة",
+      type: "success",
+    });
+    router.replace("/occupation/");
   } catch (error) {
-    console.error(error);
+    form_errors.value = error.response.data.fields;
   }
 };
 
 const getData = async () => {
   if (form.value.id) {
-    try {
-      const response = await axios.get(`/api/occupation/${form.value.id}/`);
-      if (response) form.value = response.data;
-    } catch (error) {
-      console.error(error);
-    }
-  }
-
-  if (store.getters.getHttpError) {
-    msg.value = store.getters.getHttpError.message;
+    const response = await api.get(`/api/occupation/${form.value.id}/`);
+    if (response) form.value = response.data;
   }
 };
 

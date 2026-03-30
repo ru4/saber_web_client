@@ -1,35 +1,35 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import store from '@/store';
+import { useAuthStore } from '@/store/auth';
 import { ROLES } from '@/constants.js';
 
 // --- View Imports ---
-import HomeView from '@/views/HomeView.vue';
-import ClientView from '@/views/client/ClientView.vue';
-import ClientAddView from '@/views/client/ClientAddView.vue';
-import ClientDetailView from '@/views/client/ClientDetailView.vue';
-import ChangePasswordView from '@/views/ChangePasswordView.vue';
-import AgentView from '@/views/agent/AgentView.vue';
-import AgentAddView from '@/views/agent/AgentAddView.vue';
-import ClientStatisticsView from '@/views/admin/ClientStatisticsView.vue';
-import OfficeView from '@/views/office/OfficeView.vue';
-import OfficeAddView from '@/views/office/OfficeAddView.vue';
-import OccupationView from '@/views/occupation/OccupationView.vue';
-import OccupationAddView from '@/views/occupation/OccupationAddView.vue';
-import ClientExaminationLabelView from '@/views/client/ClientExaminationLabelView.vue';
-import ClientHeightView from '@/views/sample/ClientHeightView.vue';
-import SampleView from '@/views/sample/SampleView.vue';
-import ReportView from '@/views/report/ReportView.vue';
-import ReportIssueView from '@/views/report/ReportIssueView.vue';
-import ReportIssueViewEn from '@/views/report/ReportIssueViewEn.vue';
-import ReportIssueAuthView from '@/views/report/ReportIssueAuthView.vue';
-import ReportAddView from '@/views/report/ReportAddView.vue';
-import LogsView from '@/views/admin/LogsView.vue';
-import ModerationsView from '@/views/admin/ModerationsView.vue';
-import UserAddView from '@/views/admin/UserAddView.vue';
-import UserView from '@/views/admin/UserView.vue';
-import LoginOTPView from '@/views/LoginOTPView.vue';
-import PageNotFound from '@/views/PageNotFound.vue';
-import ClientBlockView from '@/views/admin/ClientBlockView.vue';
+const ClientView = () => import('@/views/client/ClientView.vue');
+const HomeView = () => import('@/views/HomeView.vue');
+const ClientAddView = () => import('@/views/client/ClientAddView.vue');
+const ClientDetailView = () => import('@/views/client/ClientDetailView.vue');
+const ChangePasswordView = () => import('@/views/admin/ChangePasswordView.vue');
+const AgentView = () => import('@/views/agent/AgentView.vue');
+const AgentAddView = () => import('@/views/agent/AgentAddView.vue');
+const ClientStatisticsView = () => import('@/views/admin/ClientStatisticsView.vue');
+const OfficeView = () => import('@/views/office/OfficeView.vue');
+const OfficeAddView = () => import('@/views/office/OfficeAddView.vue');
+const OccupationView = () => import('@/views/occupation/OccupationView.vue');
+const OccupationAddView = () => import('@/views/occupation/OccupationAddView.vue');
+const ClientExaminationLabelView = () => import('@/views/client/ClientExaminationLabelView.vue');
+const ClientHeightView = () => import('@/views/sample/ClientHeightView.vue');
+const SampleView = () => import('@/views/sample/SampleView.vue');
+const ReportView = () => import('@/views/report/ReportView.vue');
+const ReportIssueView = () => import('@/views/report/ReportIssueView.vue');
+const ReportIssueViewEn = () => import('@/views/report/ReportIssueViewEn.vue');
+const ReportIssueAuthView = () => import('@/views/report/ReportIssueAuthView.vue');
+const ReportAddView = () => import('@/views/report/ReportAddView.vue');
+const LogsView = () => import('@/views/admin/LogsView.vue');
+const ModerationsView = () => import('@/views/admin/ModerationsView.vue');
+const UserAddView = () => import('@/views/admin/UserAddView.vue');
+const UserView = () => import('@/views/admin/UserView.vue');
+const LoginOTPView = () => import('@/views/LoginOTPView.vue');
+const PageNotFound = () => import('@/views/PageNotFound.vue');
+const ClientBlockView = () => import('@/views/admin/ClientBlockView.vue');
 
 const routes = [
   // --- Admin / User Management ---
@@ -87,7 +87,10 @@ const routes = [
     path: '/login/',
     name: 'login',
     component: LoginOTPView,
-    meta: { title: 'تسجيل الدخول' }
+    meta: {
+      title: 'تسجيل الدخول',
+      hideSidebar: true
+    }
   },
   {
     path: '/change-password/',
@@ -183,25 +186,33 @@ const routes = [
     path: '/report/issue/:issue_uid/:pin/',
     name: 'report_issue_with_pin',
     component: ReportIssueView,
-    meta: { requiresAuth: true, title: 'تقرير طبي', authorize: [ROLES.ADMIN, ROLES.DOCTOR] }
+    meta: {
+      requiresAuth: true,
+      title: 'تقرير طبي', authorize: [ROLES.ADMIN, ROLES.DOCTOR],
+      hideSidebar: true
+    }
   },
   {
-    path: "/report/:issue_uid/en/:pin/",
+    path: "/en/report/issue/:issue_uid/:pin/",
     name: "report_issue_with_pin_en",
     component: ReportIssueViewEn,
-    meta: { requiresAuth: true, title: 'Medical Report', authorize: [ROLES.ADMIN, ROLES.DOCTOR] }
+    meta: {
+      requiresAuth: true,
+      title: 'Medical Report', authorize: [ROLES.ADMIN, ROLES.DOCTOR],
+      hideSidebar: true
+    }
   },
   {
     path: '/reports/:uid/',
     name: 'report_issue_issue_uid',
     component: ReportIssueAuthView,
-    meta: { title: 'تقرير' }
+    meta: { title: 'تقرير', hideSidebar: true }
   },
   {
     path: '/reports/',
     name: 'report_issue_issue',
     component: ReportIssueAuthView,
-    meta: { title: 'التقارير', authorize: [ROLES.ADMIN, ROLES.DOCTOR] }
+    meta: { title: 'التقارير', authorize: [ROLES.ADMIN, ROLES.DOCTOR], hideSidebar: true }
   },
 
   // --- Office, Agent & Occupation ---
@@ -269,7 +280,7 @@ const routes = [
 ];
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior() { return { top: 0 } },
   routes
 });
@@ -277,28 +288,49 @@ const router = createRouter({
 /**
  * Unified Navigation Guard
  */
-router.beforeEach((to, from, next) => {
-  const isLoggedIn = store.getters.isLoggedIn;
-  const user = store.getters.getUser;
-  const userRole = user?.role;
-
-  // 1. Auth Check
-  if (to.meta.requiresAuth && !isLoggedIn) {
-    return next({ name: 'login' });
-  }
-
-  // 2. Role Authorization Check
-  if (to.meta.authorize) {
-    if (!userRole || !to.meta.authorize.includes(userRole)) {
-      return next({ name: 'home' });
-    }
-  }
-
-  // 3. Document Title Update
+/**
+ * Modern Navigation Guard (Return Pattern)
+ */
+router.beforeEach(async (to) => {
+  // 1. Set Page Title
   const title = to.meta.title ? `مستشفى صابر | ${to.meta.title}` : 'مستشفى صابر';
   document.title = title;
 
-  next();
+  const auth = useAuthStore();
+  const isLoggedIn = auth.isLoggedIn;
+  const mustChange = auth.mustChangePassword;
+  const userRole = auth.user?.role;
+
+  // 2. Logic: Not authenticated? Go to Login
+  if (to.meta.requiresAuth && !isLoggedIn) {
+    return { name: 'login' };
+  }
+
+  // 3. Logic: Force Password Change (Priority)
+  if (isLoggedIn && mustChange && to.name !== 'change_password') {
+    return { name: 'change_password' };
+  }
+
+  // 4. Logic: Logged in users shouldn't see Login page
+  if (isLoggedIn && to.name === 'login' && !mustChange) {
+    return { name: 'home' };
+  }
+
+  // 5. Logic: Role Authorization
+  if (to.meta.authorize) {
+    // Check for null/undefined role
+    if (userRole === null || userRole === undefined) {
+      return { name: 'login' };
+    }
+
+    const hasAccess = to.meta.authorize.includes(Number(userRole));
+    if (!hasAccess) {
+      return { name: 'home' };
+    }
+  }
+
+  // 6. Explicitly return true to allow the navigation
+  return true;
 });
 
 export default router;

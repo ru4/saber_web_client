@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -852,7 +851,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -863,12 +862,6 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">حظر العميل</h5>
-        <button
-          @click="showModal = false"
-          type="button"
-          class="btn-close"
-          aria-label="Close"
-        ></button>
       </div>
       <div class="modal-body">
         <div class="mb-3">
@@ -887,21 +880,20 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import DropDown from "@/components/DropDown.vue";
-import InternalNote from "@/components/InternalNote.vue";
-import ModalWindow from "@/components/ModalWindow.vue";
-import InfiniteScroll from "@/components/InfiniteScroll.vue";
-import { formate_datetime } from "@/script.js";
+import { useAuthStore } from "@/store/auth";
+
+import DropDown from "@/components/ui/DropDown.vue";
+import InternalNote from "@/components/ui/InternalNote.vue";
+import ModalWindow from "@/components/ui/ModalWindow.vue";
+import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
+import { formate_datetime } from "@/utils/utils.js";
 import { ROLES } from "@/constants.js";
-import axios from "axios";
+import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
+const auth = useAuthStore();
 const client = ref({});
 const reports = ref([]);
 const height_blood_samples = ref([]);
@@ -909,11 +901,10 @@ const height_blood_samples = ref([]);
 const showModal = ref(false);
 const selectedClientId = ref(null);
 const note = ref("");
-const msg = ref("");
 const form_errors = ref([]);
 
 // --- Helpers ---
-const role = computed(() => store.getters.getUser.role);
+const role = computed(() => auth.user.role);
 
 const clientID = computed(() => route.params.id);
 
@@ -940,18 +931,20 @@ const open_report_issue = (issue) => {
 
 const getData = async () => {
   try {
-    const response = await axios.get(`/api/client/${client.value.id}/`);
+    const response = await api.get(`/api/client/${client.value.id}/`);
     let height_blood_samples_response;
     let reports_response;
 
-    if (role.value == "1" || role.value == "5") {
-      reports_response = await axios.get(
-        `/api/report/?report_client=${client.value?.id}`
-      );
+    if (role.value == ROLES.ADMIN || role.value == ROLES.DOCTOR) {
+      reports_response = await api.get(`/api/report/?report_client=${client.value?.id}`);
     }
 
-    if (role.value == "1" || role.value == "5" || role.value == "4") {
-      height_blood_samples_response = await axios.get(
+    if (
+      role.value == ROLES.ADMIN ||
+      role.value == ROLES.DOCTOR ||
+      role.value == ROLES.LAB
+    ) {
+      height_blood_samples_response = await api.get(
         `/api/sample/?client=${client.value?.id}`
       );
     }
@@ -980,20 +973,13 @@ const confirmBlock = async () => {
 
   try {
     const url = `/api/client/${selectedClientId.value}/block/`;
-    await axios.post(url, {
+    await api.post(url, {
       status: 0,
       note: note.value,
     });
-
-    const httpError = store.getters.getHttpError;
-    if (httpError) {
-      msg.value = httpError.message;
-      if (httpError.response.data) form_errors.value = httpError.response.data;
-    } else {
-      client.value.status = 0;
-    }
+    client.value.status = 0;
   } catch (error) {
-    console.error("Error blocking client:", error);
+    form_errors.value = error.response.data.fields;
   }
 };
 
@@ -1006,7 +992,7 @@ const creat_new_issue = async (report, is_english = false) => {
     return false;
 
   try {
-    const issue_response = await axios.post("/api/report-issue/", {
+    const issue_response = await api.post("/api/report-issue/", {
       report: report.id,
       is_english: is_english,
     });

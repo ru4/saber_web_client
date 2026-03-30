@@ -52,6 +52,7 @@
                 :src="issue.client_photo"
               />
             </div>
+
             <div class="col-12 mt-4">
               <h4 class="card-title m-0 mb-3">
                 {{ issue.is_english ? "Name" : "الاسم" }}:
@@ -97,12 +98,12 @@ input::-webkit-inner-spin-button {
 <script setup>
 import { ref, computed, onMounted, watchEffect, nextTick } from "vue";
 import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
+import { useReportsStore } from "@/store/reports";
+import api from "@/services/api";
 
 // --- State ---
 const router = useRouter();
-const store = useStore();
+const reportsStore = useReportsStore();
 
 // for focus
 const issueUidInput = ref(null);
@@ -122,7 +123,7 @@ const issue = ref({});
 
 // --- Helpers ---
 const is_authenticated = computed(() => {
-  return store.getters.getReportPin !== "";
+  return reportsStore.reportPin !== "";
 });
 
 // --- Actions ---
@@ -144,25 +145,21 @@ const submitForm = async () => {
 
   const authReportPin = form.value.pin;
   try {
-    const response = await axios.post(
+    const response = await api.post(
       `/api/report-issue/${form.value.issue_uid || 0}/report_out/`,
       { pin: authReportPin }
     );
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      store.dispatch("authReportPin", authReportPin);
-      issue.value = response.data;
-    }
+
+    reportsStore.authReportPin(authReportPin);
+    issue.value = response.data;
   } catch (error) {
-    console.error(error);
+    form_errors.value = error.response.data.fields;
   }
 };
 
 // --- Lifecycle ---
 onMounted(() => {
   form.value.issue_uid = router.currentRoute.value.params.uid;
-  store.dispatch("authReportPin", "");
+  reportsStore.authReportPin("");
 });
 </script>

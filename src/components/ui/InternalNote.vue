@@ -64,13 +64,6 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="internalNoteModalLabel">أضف ملاحظة</h5>
-          <button
-            @click="showModal = false"
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"
-          ></button>
         </div>
         <div class="modal-body">
           <div class="mb-3">
@@ -111,9 +104,9 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
-import axios from "axios";
-import ModalWindow from "@/components/ModalWindow.vue";
-import InternalNoteItem from "@/components/InternalNoteItem.vue";
+import api from "@/services/api";
+import ModalWindow from "@/components/ui/ModalWindow.vue";
+import InternalNoteItem from "@/components/ui/InternalNoteItem.vue";
 
 const props = defineProps({
   clientID: {
@@ -146,13 +139,13 @@ const reloadInternalNote = () => {
 };
 
 const getData = async () => {
-  const response = await axios.get(`/api/internal-note/?client=${props.clientID}`);
+  const response = await api.get(`/api/internal-note/?client=${props.clientID}`);
   if (response) internalnotes.value = response.data;
 };
 
 const addInternalNote = async () => {
   const url = "/api/internal-note/";
-  await axios.post(url, form).then(() => {
+  await api.post(url, form).then(() => {
     showModal.value = false;
     getData();
   });

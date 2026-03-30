@@ -7,172 +7,197 @@
       <form class="card card-md" v-on:submit.prevent autocomplete="off">
         <div class="card-body">
           <h2 class="card-title text-center mb-4">الدخول إلى النظام</h2>
-          <div v-if="form_errors" class="invalid-feedback">
+
+          <div v-if="form_errors.non_field_errors" class="invalid-feedback d-block mb-2">
             {{ form_errors.non_field_errors }}
           </div>
-          <div v-if="!token" class="mb-3">
-            <label class="form-label">اسم المستخدم</label>
-            <input
-              autocomplete="off"
-              type="text"
-              class="form-control mb-2"
-              :class="form_errors.username ? 'is-invalid' : ''"
-              placeholder="أدخل اسم المستخدم"
-              v-model="username"
-            />
-            <div v-if="form_errors" class="invalid-feedback">
-              {{ form_errors.username?.[0] }}
-            </div>
-          </div>
-          <div v-if="!token" class="mb-2">
-            <label class="form-label">كلمة المرور</label>
-            <input
-              type="password"
-              class="form-control mb-2"
-              :class="form_errors.password ? 'is-invalid' : ''"
-              placeholder="أدخل كلمة المرور"
-              autocomplete="off"
-              v-model="password"
-            />
-            <div v-if="form_errors" class="invalid-feedback">
-              {{ form_errors.password?.[0] }}
-            </div>
-          </div>
 
-          <div v-if="token && !is_add_device" class="mb-3">
-            <label class="form-label">رمز OTP </label>
+          <!-- Step 1: Username & Password -->
+          <template v-if="!preAuthToken">
+            <div class="mb-3">
+              <label class="form-label">اسم المستخدم</label>
+              <input
+                ref="usernameInput"
+                autocomplete="off"
+                type="text"
+                class="form-control mb-2"
+                :class="{ 'is-invalid': form_errors.username }"
+                placeholder="أدخل اسم المستخدم"
+                v-model="username"
+              />
+              <div v-if="form_errors.username" class="invalid-feedback">
+                {{ form_errors.username?.[0] }}
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label">كلمة المرور</label>
+              <input
+                type="password"
+                class="form-control mb-2"
+                :class="{ 'is-invalid': form_errors.password }"
+                placeholder="أدخل كلمة المرور"
+                autocomplete="off"
+                v-model="password"
+              />
+              <div v-if="form_errors.password" class="invalid-feedback">
+                {{ form_errors.password?.[0] }}
+              </div>
+            </div>
+          </template>
+
+          <!-- Step 2: OTP Input -->
+          <div v-if="preAuthToken && !is_add_device" class="mb-3">
+            <label class="form-label">رمز OTP</label>
             <input
               ref="otpInput"
               autocomplete="off"
               type="text"
               class="form-control mb-2"
-              :class="form_errors.otp ? 'is-invalid' : ''"
+              :class="{ 'is-invalid': form_errors.otp }"
               v-model="otp"
             />
-            <div v-if="form_errors" class="invalid-feedback">
+            <div v-if="form_errors.otp" class="invalid-feedback">
               {{ form_errors.otp?.[0] }}
             </div>
           </div>
 
+          <!-- Step 3: QR Code for new device setup -->
           <div v-if="qr" class="mb-3">
-            <vue-qrcode :value="qr" :height="200"></vue-qrcode>
+            <vue-qrcode :value="qr" :height="200" />
           </div>
 
+          <!-- Actions -->
           <div class="form-footer">
             <button
-              v-if="!token"
+              v-if="!preAuthToken"
               type="submit"
               @click="login"
-              class="is-invalid btn btn-primary w-100"
-            >
-              دخول
-            </button>
-            <button
-              v-if="token && !is_add_device"
-              type="submit"
-              @click="device_confirm"
               class="btn btn-primary w-100"
             >
               دخول
             </button>
+
+            <button
+              v-if="preAuthToken && !is_add_device && !qr"
+              type="submit"
+              @click="verifyTotp"
+              class="btn btn-primary w-100"
+            >
+              تحقق
+            </button>
+
             <button
               v-if="is_add_device"
               type="submit"
-              @click="add_device"
+              @click="addDevice"
               class="btn btn-primary w-100"
             >
               اضف جهاز+
             </button>
-            <div v-if="form_errors" class="invalid-feedback">
-              {{ form_errors.non_field_errors }}
-            </div>
+
+            <button
+              v-if="qr"
+              type="submit"
+              @click="confirmSetup"
+              class="btn btn-success w-100"
+            >
+              تأكيد الجهاز والدخول
+            </button>
           </div>
         </div>
       </form>
     </div>
   </div>
 </template>
+
 <script setup>
-import { ref, watchEffect, nextTick } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
+import { ref, onMounted, nextTick } from "vue";
 import AuthService from "@/services/AuthService.js";
 import VueQrcode from "vue-qrcode";
+import { useAuthStore } from "@/store/auth";
 
+const auth = useAuthStore();
 
 // --- State ---
-const store = useStore();
-const router = useRouter();
-
 const username = ref("");
 const password = ref("");
 const otp = ref("");
-const form_errors = ref([]);
-const token = ref("");
-const user = ref({});
+const form_errors = ref({});
+const preAuthToken = ref("");
 const is_add_device = ref(false);
 const qr = ref("");
+
+// --- Element Refs ---
+const usernameInput = ref(null);
 const otpInput = ref(null);
 
+onMounted(() => usernameInput.value?.focus());
+
+// --- Helpers ---
+const handleError = (error) => {
+  form_errors.value = error.response?.data?.fields ?? {};
+};
+
 // --- Actions ---
-watchEffect(() => {
-  if (token.value && !is_add_device.value) {
-    // nextTick ensures the input is rendered before focusing
-    nextTick(() => {
-      otpInput.value?.focus();
-    });
-  }
-});
-
 const login = async () => {
-  store.dispatch("logout"); // Dispatch logout action
+  await auth.logoutAll();
+  form_errors.value = {};
 
-  const credentials = {
-    username: username.value,
-    password: password.value,
-  };
+  try {
+    const response = await AuthService.login({
+      username: username.value,
+      password: password.value,
+    });
 
-  const response = await AuthService.login(credentials, axios);
+    if (response.data.totp_required) {
+      preAuthToken.value = response.data.pre_auth_token;
+      is_add_device.value = response.data.setup_required;
 
-  if (store.getters.getHttpError) {
-    let error_obj = store.getters.getHttpError;
-    if (error_obj.response.data) form_errors.value = error_obj.response.data;
-  } else {
-    token.value = response.data.token;
-    is_add_device.value = response.data.is_add_device;
+      if (!is_add_device.value) {
+        await nextTick();
+        otpInput.value?.focus();
+      }
+    }
+  } catch (error) {
+    handleError(error);
   }
 };
 
-const device_confirm = async () => {
-  const credentials = {
-    token: token.value,
-    otp: otp.value,
-  };
-  const response = await AuthService.device_confirm(credentials, axios);
-
-  if (store.getters.getHttpError) {
-    let error_obj = store.getters.getHttpError;
-    if (error_obj.response.data) form_errors.value = error_obj.response.data;
-  } else {
-    user.value = response.data.user;
-    store.dispatch("login", { token: token.value, user: user.value });
-    router.push("/");
+const verifyTotp = async () => {
+  try {
+    const response = await AuthService.verifyTotp({
+      pre_auth_token: preAuthToken.value,
+      totp_code: otp.value,
+    });
+    await auth.finalizeLogin(response.data);
+  } catch (error) {
+    handleError(error);
   }
 };
 
-const add_device = async () => {
-  const credentials = {
-    token: token.value,
-  };
-  const response = await AuthService.add_device(credentials, axios);
-
-  if (store.getters.getHttpError) {
-    let error_obj = store.getters.getHttpError;
-    if (error_obj.response.data) form_errors.value = error_obj.response.data;
-  } else {
-    qr.value = response;
+const addDevice = async () => {
+  try {
+    const response = await AuthService.setupTotp(preAuthToken.value);
+    qr.value = response.data.config_url;
     is_add_device.value = false;
+
+    await nextTick();
+    otpInput.value?.focus();
+  } catch (error) {
+    handleError(error);
+  }
+};
+
+const confirmSetup = async () => {
+  try {
+    const response = await AuthService.confirmTotpSetup({
+      pre_auth_token: preAuthToken.value,
+      totp_code: otp.value,
+    });
+    await auth.finalizeLogin(response.data);
+  } catch (error) {
+    handleError(error);
   }
 };
 </script>

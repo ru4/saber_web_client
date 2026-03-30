@@ -55,7 +55,7 @@
                 </svg>
               </span>
               <span class="nav-link-title">
-                {{ username }}<br />
+                {{ auth.user?.username }}<br />
                 <small class="text-muted">{{ roleName }}</small>
               </span>
             </a>
@@ -458,21 +458,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import { useStore } from "vuex";
-import { useRouter } from "vue-router";
-import axios from "axios";
-import AuthService from "@/services/AuthService.js";
-import { ROLES } from "@/constants.js"; // Importing our constants
-
-const store = useStore();
-const router = useRouter();
+import { ref, computed, watch } from "vue";
+import { useAuthStore } from "@/store/auth";
+import { useRoute } from "vue-router";
+import { ROLES } from "@/constants.js";
 
 const isUserDropActive = ref(false);
 const isMenuShowen = ref(false);
 
-const username = computed(() => store.getters.getUser?.username || "Guest");
-const role = computed(() => store.getters.getUser?.role);
+const route = useRoute();
+const auth = useAuthStore();
+const role = computed(() => auth.user?.role);
 
 // Dynamic Role Name Display
 const roleName = computed(() => {
@@ -491,10 +487,21 @@ const roleName = computed(() => {
 });
 
 const logout = async () => {
-  await AuthService.logout(axios);
-  store.dispatch("logout");
-  router.push("/login/");
+  try {
+    // This triggers the logic we wrote above
+    await auth.logoutAll();
+  } catch (error) {
+    console.error("Logout navigation error:", error);
+  }
 };
+
+watch(
+  () => route.path,
+  () => {
+    isMenuShowen.value = false;
+    isUserDropActive.value = false; // Optional: Close user dropdown too
+  }
+);
 
 const dropdownToggle = () => (isUserDropActive.value = !isUserDropActive.value);
 const sideToggle = () => (isMenuShowen.value = !isMenuShowen.value);

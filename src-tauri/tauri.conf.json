@@ -1,13 +1,13 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Saberlabs",
-  "version": "1.9.6",
+  "version": "2.0.1",
   "identifier": "com.saber.labs",
   "build": {
-    "beforeDevCommand": "npm run serve",
-    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run test:unit && npm run build",
     "frontendDist": "../dist",
-    "devUrl": "http://localhost:8080"
+    "devUrl": "http://localhost:5173"
   },
   "app": {
     "windows": [

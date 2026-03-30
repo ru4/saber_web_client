@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -127,7 +125,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -138,20 +136,18 @@
 }
 </style>
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
-import { formate_datetime } from "@/script.js";
+import { ref, watch, nextTick } from "vue";
+import { useRouter, useRoute } from "vue-router";
+
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import { formate_datetime } from "@/utils/utils.js";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
-import axios from "axios";
+import api from "@/services/api";
 
 // --- State ---
+const route = useRoute();
 const router = useRouter();
-const store = useStore();
 const selected_office = ref("");
 const selected_agent = ref("");
 
@@ -160,66 +156,45 @@ const agents = ref([]);
 const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
 const date_to = ref(formate_datetime(new Date()));
 const dataUrl = "/api/client-by/";
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 const clients = ref([]);
 
 // --- Actions ---
-const addParamIfExists = (params, key, value) => {
-  if (value && value !== "") {
-    params.append(key, value);
-  }
+
+const onfilterClick = () => {
+  const query = {
+    office: selected_office.value?.id || undefined,
+    office_name: selected_office.value?.name || undefined,
+    agent: selected_agent.value?.id || undefined,
+    agent_name: selected_agent.value?.name || undefined,
+    fromDate: date_from.value || undefined,
+    toDate: date_to.value || undefined,
+  };
+
+  // router.push automatically handles the URL construction
+  router.push({ query });
 };
 
-const onfilterClick = async () => {
-  const params = new URLSearchParams();
-
-  addParamIfExists(params, "office", selected_office.value?.id);
-  addParamIfExists(params, "office_name", selected_office.value?.name);
-  addParamIfExists(params, "agent_name", selected_agent.value?.name);
-  addParamIfExists(params, "agent", selected_agent.value?.id);
-  addParamIfExists(params, "fromDate", date_from.value);
-  addParamIfExists(params, "toDate", date_to.value);
-
-  const urlArgsStr = `?${params.toString()}`;
-  const updatedUrl = fixTimeZone(urlArgsStr);
-  router.push(updatedUrl, { silent: true });
-};
-
-const fixTimeZone = (original_url) => {
-  const params = new URLSearchParams(original_url);
-
-  const fromDate = params.get("fromDate", "");
-  const toDate = params.get("toDate", "");
-
-  const isofromDate = fromDate ? new Date(fromDate).toISOString() : "";
-  const isotoDate = toDate ? new Date(toDate).toISOString() : "";
-
-  // Edit the fromDate parameter
-  if (isofromDate) params.set("fromDate", isofromDate);
-  if (isotoDate) params.set("toDate", isotoDate);
-
-  // Reconstruct the URL with the updated query string
-  const updatedUrl = `?${params.toString()}`;
-  return updatedUrl;
-};
-
-const getData = async (urlArgs) => {
-  const response = await axios.get(dataUrl + urlArgs);
-  if (response) {
-    clients.value = response.data.results;
-    pagination_data.value = response.data;
-  }
-  if (store.getters.getHttpError) {
-    // You may want to handle the error more robustly here
-    console.error(store.getters.getHttpError.message);
+const getData = async (queryString) => {
+  // Ensure we don't double up the "?"
+  const finalUrl = queryString.startsWith("?") ? queryString : `?${queryString}`;
+  try {
+    const response = await api.get(dataUrl + finalUrl);
+    if (response) {
+      clients.value = response.data.results;
+      pagination_data.value = response.data;
+    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Fetch error:", error);
   }
 };
 
 const searchOffices = async (officeSearchQuery) => {
   if (officeSearchQuery.length > 2) {
     try {
-      const response = await axios.get("/api/office/active/", {
+      const response = await api.get("/api/office/active/", {
         params: { search: officeSearchQuery },
       });
       offices.value = response.data.results;
@@ -233,40 +208,46 @@ const searchOffices = async (officeSearchQuery) => {
 
 const searchAgents = async (agentSearchQuery) => {
   if (agentSearchQuery.length > 2) {
-    try {
-      const response = await axios.get("/api/agent/active/", {
-        params: { search: agentSearchQuery },
-      });
-      agents.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching agents:", error);
-    }
+    const response = await api.get("/api/agent/active/", {
+      params: { search: agentSearchQuery },
+    });
+    agents.value = response.data.results;
   } else {
     agents.value = [];
   }
 };
 
 // --- Lifecycle ---
-onMounted(async () => {
-  urlArgs.value = window.location.search;
-  await getData(urlArgs.value);
+watch(
+  () => route.query,
+  async (newQuery) => {
+    // 1. Fetch data
+    const params = new URLSearchParams(newQuery).toString();
+    await getData(params ? `?${params}` : "");
 
-  if (router.currentRoute.value.query.office) {
-    selected_office.value = {};
-    selected_office.value.name = router.currentRoute.value.query.office_name;
-    selected_office.value.id = router.currentRoute.value.query.office;
-  }
+    // 2. Sync UI state from query
+    if (newQuery.office) {
+      selected_office.value = {
+        name: newQuery.office_name,
+        id: newQuery.office,
+      };
+    }
 
-  if (router.currentRoute.value.query.agent) {
-    selected_agent.value = {};
-    selected_agent.value.name = router.currentRoute.value.query.agent_name;
-    selected_agent.value.id = router.currentRoute.value.query.agent;
-  }
-  if (router.currentRoute.value.query.fromDate) {
-    date_from.value = formate_datetime(router.currentRoute.value.query.fromDate);
-  }
-  if (router.currentRoute.value.query.toDate) {
-    date_to.value = formate_datetime(router.currentRoute.value.query.toDate);
-  }
-});
+    if (newQuery.agent) {
+      selected_agent.value = {
+        name: newQuery.agent_name,
+        id: newQuery.agent,
+      };
+    }
+
+    if (newQuery.fromDate) {
+      date_from.value = formate_datetime(newQuery.fromDate);
+    }
+
+    if (newQuery.toDate) {
+      date_to.value = formate_datetime(newQuery.toDate);
+    }
+  },
+  { deep: true, immediate: true } // fires on mount with current query
+);
 </script>

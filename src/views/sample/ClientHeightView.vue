@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -91,7 +89,6 @@
         </div>
       </div>
 
-      <FooterBar />
       <!-- footer -->
     </div>
   </div>
@@ -100,16 +97,13 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-
+import { useUiStore } from "@/store/ui";
+import api from "@/services/api";
 
 // --- State ---
-const store = useStore();
 const route = useRoute();
 const router = useRouter();
+const ui = useUiStore();
 
 const form = ref({
   blood_test_uid: "",
@@ -118,7 +112,6 @@ const form = ref({
   has_report: false,
 });
 
-const msg = ref("");
 const form_errors = ref([]);
 const initialForm = ref(null);
 
@@ -129,47 +122,38 @@ const isFormChanged = computed(() => {
 
 // --- Actions ---
 const submitForm = async () => {
-  let post_method = axios.post;
+  let post_method = api.post;
   let url = `/api/sample/`;
 
   if (form.value.blood_test_uid) {
-    post_method = axios.put;
+    post_method = api.put;
     url = `/api/sample/${form.value.blood_test_uid}/`;
   }
 
   try {
     const response = await post_method(url, form.value);
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      router.replace({
-        name: "examination_label",
-        params: { height_blood_sample_uid: response.data.blood_test_uid },
-      });
-    }
+    ui.notify({
+      message: form.value.id ? "تم تحديث البيانات" : "تمت اخذ عينة جديدة",
+      type: "success",
+    });
+
+    router.replace({
+      name: "examination_label",
+      params: { height_blood_sample_uid: response.data.blood_test_uid },
+    });
   } catch (error) {
-    console.error(error);
+    form_errors.value = error.response.data.fields;
   }
 };
 
 const getData = async () => {
   if (form.value.blood_test_uid) {
-    try {
-      const response = await axios.get(`/api/sample/${form.value.blood_test_uid}/`);
-      if (response) {
-        form.value.height = response.data.height;
-        form.value.moderation_status = response.data.moderation_status;
-        form.value.has_report = response.data.has_report;
-      }
-    } catch (error) {
-      console.error(error);
+    const response = await api.get(`/api/sample/${form.value.blood_test_uid}/`);
+    if (response) {
+      form.value.height = response.data.height;
+      form.value.moderation_status = response.data.moderation_status;
+      form.value.has_report = response.data.has_report;
     }
-  }
-
-  if (store.getters.getHttpError) {
-    msg.value = store.getters.getHttpError.message;
   }
 };
 

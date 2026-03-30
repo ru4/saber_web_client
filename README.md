@@ -21,7 +21,7 @@ It supports:
 - Vue Router
 - Vuetify-style components (custom UI)
 - axios for REST API calls
-- apexcharts for charts
+- Chart.js for charts
 - Tauri for desktop app packaging
 - i18n via `vue-i18n`
 

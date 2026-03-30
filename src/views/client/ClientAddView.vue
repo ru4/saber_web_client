@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -452,7 +450,6 @@
         </div>
       </div>
 
-      <FooterBar />
       <!-- footer -->
     </div>
   </div>
@@ -460,18 +457,17 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
+import { useUiStore } from "@/store/ui";
+
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
-import * as utilis from "@/script.js";
-import axios from "axios";
+import * as utilis from "@/utils/utils.js";
+import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
+const ui = useUiStore();
 const router = useRouter();
-const store = useStore();
 const customPlace = ref("");
 const placeOfIssueOptions = ref([]);
 const form = ref({
@@ -534,7 +530,7 @@ const searchOffices = async (officeSearchQuery) => {
 
   if (officeSearchQuery.length > 2) {
     try {
-      const response = await axios.get("/api/office/active/", {
+      const response = await api.get("/api/office/active/", {
         params: { search: officeSearchQuery },
       });
       offices.value = response.data.results;
@@ -553,7 +549,7 @@ const searchAgents = async (agentSearchQuery) => {
 
   if (agentSearchQuery.length > 2) {
     try {
-      const response = await axios.get("/api/agent/active/", {
+      const response = await api.get("/api/agent/active/", {
         params: { search: agentSearchQuery },
       });
       agents.value = response.data.results;
@@ -571,7 +567,7 @@ const searchOccupations = async (query) => {
   loading.value = true;
   if (query.length > 1) {
     try {
-      const response = await axios.get("/api/occupation/active/", {
+      const response = await api.get("/api/occupation/active/", {
         params: { search: query },
       });
       occupations.value = response.data.results;
@@ -641,39 +637,43 @@ const submitForm = async () => {
     form.value.place_of_issue = customPlace.value;
   }
 
-  let post_method = axios.post;
+  let post_method = api.post;
   let url = `/api/client/`;
   if (form.value.id) {
-    post_method = axios.put;
+    post_method = api.put;
     url = `/api/client/${form.value.id}/`;
   }
   if (!form.value.photo?.name) delete form.value.photo;
   if (!form.value.passport?.name) delete form.value.passport;
 
-  await post_method(url, form.value, { headers }).then(() => {
-    if (store.getters.getHttpError) {
-      set_custom_place_of_issue_value();
-      let error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      router.replace({ name: "client" });
+  try {
+    await post_method(url, form.value, { headers });
+    ui.notify({
+      message: form.value.id ? "تحديث العميل في انتظار الموافقة" : "تمت اضافة عميل جديد",
+      type: "success",
+    });
+    router.replace({ name: "client" });
+  } catch (error) {
+    if (error.response?.data) {
+      form_errors.value = error.response.data.fields;
+      // If the backend sent a 'detail' message, show it locally too
+      msg.value = error.response.data.detail || "يرجى تصحيح الأخطاء أدناه";
     }
-  });
+  }
 };
 
 const getData = async () => {
-  const options_response = await axios.get(`/api/place-of-issue-choices/`);
+  const options_response = await api.get(`/api/place-of-issue-choices/`);
   placeOfIssueOptions.value = options_response.data;
 
-  const response = await axios.options("/api/client/");
+  const response = await api.options("/api/client/");
   if (response) {
     nationality_choices.value = response.data.actions.POST.nationality.choices;
     marital_status_choices.value = response.data.actions.POST.marital_status.choices;
   }
 
   if (form.value.id) {
-    const response = await axios.get(`/api/client/${form.value.id}/`);
+    const response = await api.get(`/api/client/${form.value.id}/`);
     if (response) {
       form.value = response.data;
       selected_office.value = response.data.office_name;
@@ -683,9 +683,6 @@ const getData = async () => {
       set_custom_place_of_issue_value();
     }
   }
-
-  if (store.getters.getHttpError)
-    msg.value = store.getters.getHttpError.message;
 };
 
 // --- Lifecycle ---

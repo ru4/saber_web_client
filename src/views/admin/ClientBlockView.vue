@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -143,7 +142,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -156,58 +155,77 @@
 </style>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useStore } from "vuex";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-import axios from "axios";
+import { ref, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
+import { useUiStore } from "@/store/ui";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
+
+import api from "@/services/api";
 
 // --- State ---
-const store = useStore();
+const route = useRoute();
+const uiStore = useUiStore();
 const clients = ref([]);
 const dataUrl = "/api/client/blocked_clients/";
 const searchUrl = "/admin/block-list/";
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 const msg = ref(""); // Define msg as a reactive variable
 const form_errors = ref({}); // Define form_errors as a reactive variable
 
 // --- Actions ---
+
+/**
+ * Fetches the list of blocked clients
+ */
 const getData = async (url) => {
-  const response = await axios.get(url);
-  if (response) {
+  try {
+    const response = await api.get(url);
     clients.value = response.data.results;
     pagination_data.value = response.data;
-    const urlParams = new URL(response.request.responseURL);
-    urlArgs.value = urlParams.search;
-  }
-  if (store.getters.getHttpError) {
-    // Handle error
-    msg.value = store.getters.getHttpError.message;
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (error) {
+    console.error("Fetch Data Error:", error);
   }
 };
 
+/**
+ * Unblocks a client and removes them from the current view
+ */
 const unblock_client = async (id) => {
-  if ((await confirm("الغاء حظر العميل؟")) !== true) return false;
+  const isConfirmed = await confirm("هل أنت متأكد من إلغاء حظر العميل؟");
+  if (!isConfirmed) return false;
 
   const url = `/api/client/${id}/unblock/`;
-  await axios.post(url, { status: 1 }).then(() => {
-    // Success Action
-    if (store.getters.getHttpError) {
-      const error_obj = store.getters.getHttpError;
-      msg.value = error_obj.message;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    }
-    // Remove the client from the list
+
+  try {
+    // Use await directly instead of .then()
+    await api.post(url, { status: 1 });
+
+    // SUCCESS: Remove the client from the local array immediately
+    // This provides a fast, "snappy" UI experience
     clients.value = clients.value.filter((client) => client.id !== id);
-  });
+
+    // Optional: notify success
+    uiStore.notify("تم إلغاء حظر العميل بنجاح");
+  } catch (error) {
+    // If the request fails, the code jumps here
+    if (error.response?.data) {
+      form_errors.value = error.response.data.fields;
+      msg.value = error.response.data.detail || "فشل إلغاء الحظر";
+    }
+    console.error("Unblock Error:", error);
+  }
 };
 
-// --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
+watch(
+  () => route.query,
+  (newQuery) => {
+    // Convert the query object { page: 2 } into a string "?page=2"
+    const searchParams = new URLSearchParams(newQuery).toString();
+    getData(dataUrl + (searchParams ? `?${searchParams}` : ""));
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
+);
 </script>

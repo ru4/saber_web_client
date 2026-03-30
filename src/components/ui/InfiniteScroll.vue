@@ -6,7 +6,7 @@
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
-import axios from "axios";
+import api from "@/services/api";
 
 const props = defineProps({
   id: { default: null },
@@ -42,7 +42,7 @@ const loadItems = async () => {
   if (allLoaded.value || loading.value) return;
   loading.value = true;
   try {
-    const response = await axios.get(props.apiEndpoint, {
+    const response = await api.get(props.apiEndpoint, {
       params: {
         offset: offset.value,
         id: props.id,
@@ -58,8 +58,8 @@ const loadItems = async () => {
     } else {
       offset.value += limit.value;
     }
-  } catch (error) {
-    console.error(error);
+  } catch {
+    //
   } finally {
     loading.value = false;
   }

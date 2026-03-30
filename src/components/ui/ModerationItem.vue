@@ -95,6 +95,72 @@
                   </td>
                 </template>
 
+                <template v-else-if="isFileField(fieldName)">
+                  <td>
+                    <a
+                      v-if="field.original"
+                      :href="field.original"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="d-flex align-items-center text-reset text-decoration-none"
+                    >
+                      <span class="nav-link-icon d-inline-block me-2">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="icon icon-tabler-download"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          stroke-width="2"
+                          stroke="currentColor"
+                          fill="none"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                          <polyline points="7.5 14.5 12 19 16.5 14.5" />
+                        </svg>
+                      </span>
+                      <small class="text-truncate" style="max-width: 150px">
+                        {{ getFileName(field.original) }}
+                      </small>
+                    </a>
+                  </td>
+
+                  <td class="fw-bold">
+                    <a
+                      v-if="field.proposed"
+                      :href="field.proposed"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="d-flex align-items-center text-primary text-decoration-none"
+                    >
+                      <span class="nav-link-icon d-inline-block me-2">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="icon icon-tabler-download"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          stroke-width="2"
+                          stroke="currentColor"
+                          fill="none"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                          <polyline points="7.5 14.5 12 19 16.5 14.5" />
+                        </svg>
+                      </span>
+                      <small class="text-truncate" style="max-width: 150px">
+                        {{ getFileName(field.proposed) }}
+                      </small>
+                    </a>
+                  </td>
+                </template>
+
                 <template v-else-if="shouldShowField(fieldName, field)">
                   <td>{{ field.original }}</td>
                   <td class="fw-bold">{{ field.proposed }}</td>
@@ -110,8 +176,9 @@
 
 <script setup>
 import { ref } from "vue";
-import axios from "axios"; // Better to import directly or from your api config
-import { formate_datetime } from "@/script.js";
+import api from "@/services/api"; // Better to import directly or from your api config
+import { formate_datetime } from "@/utils/utils.js";
+import { getFileName } from "@/utils/utils.js";
 
 const props = defineProps({
   moderation_object: {
@@ -127,6 +194,8 @@ const itemClass = ref(null);
 
 // --- Helpers ---
 const isImageField = (name) => ["photo", "passport"].includes(name);
+const isFileField = (name) => ["attachment"].includes(name);
+
 const isMetaField = (name) => ["notes", "modified_by"].includes(name);
 
 const shouldShowField = (name, field) => {
@@ -145,13 +214,13 @@ const handleAction = async (actionType) => {
   const isApprove = actionType === "approve";
   const message = isApprove ? "الموافقة على التعديلات؟" : "إلغاء التعديلات؟";
 
-  if (!confirm(message)) return;
+  if ((await confirm(message)) !== true) return;
 
   itemClass.value = isApprove ? "bg-blue" : "bg-red";
 
   try {
     const url = `/api/moderations/${props.moderation_object.id}/${actionType}/`;
-    await axios.post(url);
+    await api.post(url);
 
     // Hide the row on success
     isVisible.value = false;

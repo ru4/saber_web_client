@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -166,37 +165,34 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import axios from "axios";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
+import { ref, computed, watch, nextTick } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { useAuthStore } from "@/store/auth";
+import api from "@/services/api";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
+
 import { ROLES } from "@/constants.js";
 
 // --- State ---
-const store = useStore();
+const auth = useAuthStore();
+const route = useRoute();
 const router = useRouter();
 
 const samples = ref([]);
-const msg = ref("");
 const dataUrl = "/api/sample/";
-const pagination_data = ref("");
+const pagination_data = ref(null);
 const urlArgs = ref("");
 
 // --- Helpers ---
-const role = computed(() => {
-  return store.getters.getUser.role;
-});
+const role = computed(() => auth.user?.role);
 
 // --- Actions ---
 const open_sample_code = (sample) => {
@@ -209,24 +205,31 @@ const open_sample_code = (sample) => {
 
 const getData = async (url) => {
   try {
-    const response = await axios.get(url);
-    if (response) {
+    const response = await api.get(url);
+    if (response && response.data) {
       samples.value = response.data.results;
       pagination_data.value = response.data;
+
       const urlParams = new URL(response.request.responseURL);
       urlArgs.value = urlParams.search;
     }
-    if (store.getters.getHttpError) {
-      msg.value = store.getters.getHttpError.message;
-    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
-    console.error(error);
+    console.error("Error fetching samples:", error);
   }
 };
 
 // --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
+
+watch(
+  () => route.query,
+  (newQuery) => {
+    // When search/pagination changes the URL, we fetch new data
+    const params = new URLSearchParams(newQuery).toString();
+    const finalUrl = dataUrl + (params ? `?${params}` : "");
+    getData(finalUrl);
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
+);
 </script>

@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -293,7 +292,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -306,84 +305,98 @@
 </style>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useStore } from "vuex";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-import DropDown from "@/components/DropDown.vue";
-import { formate_datetime } from "@/script.js";
-import axios from "axios";
+import { ref, watch, nextTick } from "vue";
+import { useUiStore } from "@/store/ui";
+import { useRoute } from "vue-router";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
+
+import DropDown from "@/components/ui/DropDown.vue";
+import { formate_datetime } from "@/utils/utils.js";
+import api from "@/services/api";
 
 // --- State ---
-const store = useStore();
+const uiStore = useUiStore();
+const route = useRoute();
 const users = ref([]);
 const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
-const pagination_data = ref({});
-const urlArgs = ref("");
+const pagination_data = ref(null);
 
-const msg = ref("");
 const form_errors = ref([]);
 
 // --- Actions ---
 const force_change_password = async (user) => {
-  if (
-    (await confirm(
-      "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
-    )) !== true
-  )
-    return false;
+  // 1. Native or custom confirmation
+  const isConfirmed = await confirm(
+    "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
+  );
 
-  try {
-    await axios.patch(dataUrl + user.id + "/", { must_change_password: true });
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      // disable the button immediately without refetching
-      user.must_change_password = true;
-    }
-  } catch (error) {
-    console.error(error);
-  }
+  if (isConfirmed !== true) return false;
+
+  // 2. Use the 'api' instance we configured
+  // Assuming dataUrl is something like '/api/users/'
+  await api.patch(`${dataUrl}${user.id}/`, {
+    force_change_password: true,
+  });
+
+  // 3. Success: Update the local user object immediately
+  // This provides instant UI feedback (disabling the button)
+  user.must_change_password = true;
+
+  uiStore.notify("تم تحديث حالة المستخدم بنجاح");
 };
+
+/**
+ * Resets 2FA for a specific user
+ */
 const reset2fa = async (user) => {
-  if ((await confirm("سيتم اعادة ضبط جهاز التحقق بخطونين!")) !== true) return false;
+  const isConfirmed = await confirm("سيتم اعادة ضبط جهاز التحقق بخطوتين!");
+  if (!isConfirmed) return false;
 
   try {
-    await axios.patch(dataUrl + user.id + "/", { reset2fa: user.id });
-    if (store.getters.getHttpError) {
-      let error_obj = store.getters.getHttpError;
-      if (error_obj.response.data) form_errors.value = error_obj.response.data;
-    } else {
-      user.two_step_ver = false;
-    }
+    // Logic: We send a patch to the user endpoint with reset2fa instruction
+    await api.patch(`${dataUrl}${user.id}/`, { reset2fa: user.id });
+
+    // Success: Update the local UI state immediately
+    user.two_step_ver = false;
+
+    // If you have a notification system:
+    uiStore.notify("تم إعادة ضبط التحقق بخطوتين بنجاح");
   } catch (error) {
-    console.error(error);
+    // Handle error directly from the response
+    if (error.response?.data) {
+      form_errors.value = error.response.data.fields;
+    }
+    console.error("2FA Reset Error:", error);
   }
 };
+
+/**
+ * Fetches user list with pagination/search support
+ */
 
 const getData = async (url) => {
   try {
-    const response = await axios.get(url);
-    if (response) {
+    const response = await api.get(url);
+    if (response && response.data) {
       users.value = response.data.results;
       pagination_data.value = response.data;
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
-    }
-    if (store.getters.getHttpError) {
-      msg.value = store.getters.getHttpError.message;
+
+      await nextTick();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   } catch (error) {
-    console.error(error);
+    console.error("Failed to fetch users:", error);
   }
 };
-
 // --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
+watch(
+  () => route.query,
+  (newQuery) => {
+    const searchParams = new URLSearchParams(newQuery).toString();
+    const finalUrl = dataUrl + (searchParams ? `?${searchParams}` : "");
+    getData(finalUrl);
+  },
+  { deep: true, immediate: true } // handles initial load too
+);
 </script>

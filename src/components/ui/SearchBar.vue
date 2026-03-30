@@ -16,7 +16,7 @@
               autocomplete="off"
               class="form-control form-control-sm"
               v-model="searchTerm"
-              :placeholder="$t('Search') + '...'"
+              :placeholder="t('Search') + '...'"
               aria-label="Search"
             />
           </div>
@@ -46,12 +46,22 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 
-const props = defineProps({
-  dataUrl: String,
-  legends: Boolean,
+// --- Props Definition ---
+// This tells Vue to expect 'legends' from the parent component
+defineProps({
+  legends: {
+    type: Boolean,
+    default: false,
+  },
+  dataUrl: {
+    type: String,
+    required: true,
+  },
 });
 
+const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 
@@ -60,10 +70,15 @@ const searchTerm = ref("");
 
 // --- Methods ---
 const searchForm = () => {
-  if (searchTerm.value) {
-    let dataUrl = props.dataUrl.replace("/api", "");
-    router.push(`${dataUrl}?search=${searchTerm.value}`);
-  }
+  // Use the route query object instead of manual string replacement
+  router.push({
+    path: route.path, // Stay on the current page (e.g., /client/ or /report/)
+    query: {
+      ...route.query,
+      search: searchTerm.value || undefined,
+      offset: 0, // Always reset to page 1 on new search
+    },
+  });
 };
 
 // --- Lifecycle ---

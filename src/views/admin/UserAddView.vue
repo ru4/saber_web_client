@@ -1,6 +1,4 @@
 <template>
-  <SideBar />
-
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -173,7 +171,7 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
@@ -182,15 +180,15 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useStore } from "vuex";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import axios from "axios";
+import { useUiStore } from "@/store/ui";
+
+import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
 const router = useRouter();
-const store = useStore();
+const ui = useUiStore();
+
 const form = ref({
   id: "",
   username: "",
@@ -205,7 +203,6 @@ const form = ref({
   moderation_status: "",
 });
 
-const msg = ref("");
 const form_errors = ref([]);
 const initialForm = ref(null);
 
@@ -216,37 +213,35 @@ const isFormChanged = computed(() => {
 
 // --- Actions ---
 const submitForm = async () => {
-  let post_method = axios.post;
+  let post_method = api.post;
   let url = `/api/user/`;
 
   if (form.value.id) {
-    post_method = axios.patch;
+    post_method = api.patch;
     url = `/api/user/${form.value.id}/`;
   }
 
   try {
     await post_method(url, form.value);
-    const error_obj = store.getters.getHttpError;
 
-    if (error_obj) {
-      msg.value = error_obj.message;
-      if (error_obj.response?.data) form_errors.value = error_obj.response.data;
-    } else {
-      router.replace("/admin/users/");
-    }
+    ui.notify({
+      message: form.value.id ? "تم تحديث المستخدم" : "تمت اضافة مستخدم جديد",
+      type: "success",
+    });
+
+    router.replace("/admin/users/");
   } catch (error) {
-    console.error(error);
+    if (error.response?.data) {
+      form_errors.value = error.response.data.fields;
+    }
   }
 };
 
 const getData = async () => {
   if (form.value.id) {
-    const response = await axios.get(`/api/user/${form.value.id}/`);
+    const response = await api.get(`/api/user/${form.value.id}/`);
     if (response) form.value = response.data;
   }
-
-  const httpError = store.getters.getHttpError;
-  if (httpError) msg.value = httpError.message;
 };
 
 // --- Lifecycle ---

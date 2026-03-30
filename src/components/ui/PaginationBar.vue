@@ -106,9 +106,6 @@ const indexData = computed(() => {
 const navigate = (fullUrl) => {
   if (!fullUrl) return;
 
-  // UI: Smooth scroll to top on page change
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
   try {
     // Parse the full URL string from the API
     const url = new URL(fullUrl);

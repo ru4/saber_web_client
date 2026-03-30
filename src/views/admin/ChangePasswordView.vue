@@ -47,18 +47,9 @@
             {{ form_errors.non_field_errors }}
           </div>
 
-          <div v-if="success" class="alert alert-success">
-            {{ success }}
-          </div>
-
           <div class="form-footer">
-            <button
-              type="submit"
-              @click="changePassword"
-              class="btn btn-primary w-100"
-              :disabled="loading || !!success"
-            >
-              <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
+            <button type="submit" @click="changePassword" class="btn btn-primary w-100">
+              <span class="me-2"></span>
               تغيير كلمة المرور
             </button>
           </div>
@@ -71,40 +62,42 @@
 <script setup>
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import axios from "axios";
-
+import api from "@/services/api";
+import { useUiStore } from "@/store/ui";
+import { useAuthStore } from "@/store/auth";
 // --- State ---
 const router = useRouter();
+const uiStore = useUiStore();
+const auth = useAuthStore();
 
 const password = ref("");
 const password2 = ref("");
 const form_errors = ref({});
-const loading = ref(false);
-const success = ref("");
 
 // --- Actions ---
 const changePassword = async () => {
+  if (password.value !== password2.value) {
+    form_errors.value = { password2: ["كلمتا المرور غير متطابقتين"] };
+    return;
+  }
   form_errors.value = {};
-  success.value = "";
-  loading.value = true;
 
   try {
-    const response = await axios.post("/api/users/change-password/", {
+    const response = await api.post("/api/users/change-password/", {
       password: password.value,
       password2: password2.value,
     });
 
-    success.value = response.data.detail;
+    uiStore.notify(response.data.detail);
+
     // Give user a moment to see the success message, then redirect
-    setTimeout(() => {
-      router.push("/");
-    }, 1500);
+    auth.clearPasswordFlag();
+
+    router.push("/");
   } catch (error) {
     if (error.response?.data) {
-      form_errors.value = error.response.data;
+      form_errors.value = error.response.data.fields;
     }
-  } finally {
-    loading.value = false;
   }
 };
 </script>

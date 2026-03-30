@@ -121,8 +121,8 @@ td {
 import { ref, onMounted, computed } from "vue";
 import { useRoute } from "vue-router";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import axios from "axios"; // Assuming axios is configured globally or imported
-import { get_issue_uid } from "@/script.js";
+import api from "@/services/api";
+import { get_issue_uid } from "@/utils/utils.js";
 
 // --- State ---
 const route = useRoute();
@@ -137,7 +137,7 @@ const appWindow = isTauri ? getCurrentWindow() : null;
 // --- Actions ---
 const getData = async () => {
   try {
-    const { data } = await axios.get(`/api/sample/${id.value}/`);
+    const { data } = await api.get(`/api/sample/${id.value}/`);
     blood_test_uid.value = data.blood_test_uid.toString();
     qr_code.value = data.qr_code;
   } catch (error) {

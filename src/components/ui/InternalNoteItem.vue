@@ -63,8 +63,8 @@
 </template>
 <script setup>
 import { ref } from "vue";
-import axios from "axios";
-import { formate_datetime } from "@/script.js";
+import api from "@/services/api";
+import { formate_datetime } from "@/utils/utils.js";
 
 const props = defineProps({
   internalnote: Object,
@@ -80,7 +80,7 @@ const change_status = async () => {
   const url = `/api/internal-note/${props.internalnote.id}/toggle_note_status/`;
 
   try {
-    await axios.post(url, { status: note_status });
+    await api.post(url, { status: note_status });
     emit("status-updated");
   } catch (error) {
     console.error("Error changing status:", error);

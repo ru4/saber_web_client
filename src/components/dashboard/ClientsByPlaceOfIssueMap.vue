@@ -36,7 +36,7 @@
 
 <script setup>
 import { ref, shallowRef, onMounted, onUnmounted } from "vue";
-import axios from "axios";
+import api from "@/services/api";
 
 // --- Constants: Hardcoded Coordinates for Speed ---
 const YEMEN_COORDINATES = {
@@ -223,7 +223,7 @@ const initMap = () => {
   }, 250);
 
   // Fetch client distribution data
-  axios.get("/api/clients-by-place/").then((res) => {
+  api.get("/api/clients-by-place/").then((res) => {
     renderMap(res.data);
   });
 };

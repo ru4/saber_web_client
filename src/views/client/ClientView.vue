@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -298,77 +297,64 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useStore } from "vuex";
-import SideBar from "@/components/SideBar.vue";
-import PaginationBar from "@/components/PaginationBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import { get_date } from "@/script.js";
+import { ref, computed, watch, nextTick } from "vue";
+import { useRoute } from "vue-router";
+import { useAuthStore } from "@/store/auth";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+
+import SearchBar from "@/components/ui/SearchBar.vue";
+import { get_date } from "@/utils/utils.js";
 import { ROLES } from "@/constants.js";
-import axios from "axios";
+import api from "@/services/api";
 
 // --- State ---
-const store = useStore();
+const auth = useAuthStore();
+const route = useRoute();
 const clients = ref([]);
-const msg = ref("");
 const dataUrl = "/api/client/";
-const pagination_data = ref("");
+const pagination_data = ref(null);
 const urlArgs = ref("");
 
 // --- Helpers ---
-const role = computed(() => store.getters.getUser.role);
+const role = computed(() => auth.user.role);
 
 // --- Actions ---
-// const deleteClient = async (clientId) => {
-//   if ((await confirm("حذف العميل؟")) !== true) return false;
-//   const url = dataUrl + urlArgs.value;
-
-//   try {
-//     await axios.delete(url);
-//     if (store.getters.getHttpError) {
-//       const error_obj = store.getters.getHttpError;
-//       msg.value = error_obj.message;
-//       if (error_obj.response.data) {
-//         msg.value = error_obj.response.data;
-//       }
-//     }
-
-//     clients.value = clients.value.filter((client) => client.id !== clientId);
-//   } catch (error) {
-//     console.error("Error deleting client:", error);
-//   }
-// };
 
 const getData = async (url) => {
   try {
-    const response = await axios.get(url);
-    if (response) {
+    const response = await api.get(url);
+    if (response && response.data) {
       pagination_data.value = response.data;
       clients.value = response.data.results;
 
+      // Update urlArgs to keep it in sync with the actual API request
       const urlParams = new URL(response.request.responseURL);
       urlArgs.value = urlParams.search;
     }
-
-    if (store.getters.getHttpError) {
-      msg.value = store.getters.getHttpError.message;
-    }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
-    console.error("Error fetching data:", error);
+    console.error("Error fetching clients:", error);
   }
 };
 
 // --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
+
+watch(
+  () => route.query,
+  (newQuery) => {
+    // When pagination or search changes the URL, re-run getData
+    const params = new URLSearchParams(newQuery).toString();
+    const finalUrl = dataUrl + (params ? `?${params}` : "");
+    getData(finalUrl);
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
+);
 </script>

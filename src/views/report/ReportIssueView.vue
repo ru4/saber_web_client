@@ -590,8 +590,8 @@ td {
 import { ref, reactive, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import VueQrcode from "vue-qrcode";
-import { get_issue_uid } from "@/script.js";
-import axios from "axios";
+import { get_issue_uid } from "@/utils/utils.js";
+import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
@@ -624,10 +624,10 @@ const allow_photo = ref(true);
 // --- Actions ---
 const getData = async () => {
   try {
-    const response = await axios.get(
+    const response = await api.get(
       `/api/report-issue/${issue_uid.value}/?pin=${pin.value}`
     );
-    const options_response = await axios.get("/api/choices/");
+    const options_response = await api.get("/api/choices/");
 
     if (options_response) {
       Object.assign(choices, options_response.data);
@@ -636,8 +636,8 @@ const getData = async () => {
     if (response) {
       Object.assign(issue, response.data);
     }
-  } catch (error) {
-    console.error(error);
+  } catch {
+    //
   }
 };
 

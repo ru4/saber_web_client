@@ -1,5 +1,4 @@
 <template>
-  <SideBar />
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
@@ -287,30 +286,27 @@
           </div>
         </div>
       </div>
-      <FooterBar />
+
       <!-- footer -->
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import PaginationBar from "@/components/PaginationBar.vue";
-import SearchBar from "@/components/SearchBar.vue";
-import FooterBar from "@/components/FooterBar.vue";
-import SideBar from "@/components/SideBar.vue";
-import DropDown from "@/components/DropDown.vue";
-import axios from "axios";
+import { ref, watch, nextTick } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import PaginationBar from "@/components/ui/PaginationBar.vue";
+import SearchBar from "@/components/ui/SearchBar.vue";
+
+import DropDown from "@/components/ui/DropDown.vue";
+import api from "@/services/api";
 
 // --- State ---
 const router = useRouter();
-const store = useStore();
+const route = useRoute();
 const reports = ref([]);
-const msg = ref("");
 const dataUrl = "/api/report/";
-const pagination_data = ref("");
+const pagination_data = ref(null);
 const urlArgs = ref("");
 
 // --- Actions ---
@@ -334,7 +330,7 @@ const creat_new_issue = async (report, is_english = false) => {
   )
     return false;
   try {
-    const issue_response = await axios.post("/api/report-issue/", {
+    const issue_response = await api.post("/api/report-issue/", {
       report: report.id,
       is_english: is_english,
     });
@@ -342,31 +338,37 @@ const creat_new_issue = async (report, is_english = false) => {
       issue.status = 0;
     });
     report.reports_issues.unshift(issue_response.data);
-  } catch (error) {
-    console.error(error);
+  } catch {
+    //
   }
 };
 
 const getData = async (url) => {
   try {
-    const response = await axios.get(url);
-    if (response) {
+    const response = await api.get(url);
+    if (response && response.data) {
       reports.value = response.data.results;
       pagination_data.value = response.data;
+
       const urlParams = new URL(response.request.responseURL);
       urlArgs.value = urlParams.search;
     }
+    await nextTick();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
-    console.error(error);
-  }
-  if (store.getters.getHttpError) {
-    msg.value = store.getters.getHttpError.message;
+    console.error("Error fetching reports:", error);
   }
 };
 
 // --- Lifecycle ---
-onMounted(() => {
-  urlArgs.value = window.location.search;
-  getData(dataUrl + urlArgs.value);
-});
+
+watch(
+  () => route.query,
+  (newQuery) => {
+    const params = new URLSearchParams(newQuery).toString();
+    const finalUrl = dataUrl + (params ? `?${params}` : "");
+    getData(finalUrl);
+  },
+  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
+);
 </script>

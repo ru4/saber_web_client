@@ -3,8 +3,12 @@
     <Transition name="fade">
       <div v-if="visible" class="modal-overlay" @click.self="closeModal">
         <div class="modal-content" role="dialog" aria-modal="true">
-          <button class="close-btn" @click="closeModal">&times;</button>
-
+          <button
+            @click="closeModal"
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+          ></button>
           <slot></slot>
         </div>
       </div>
