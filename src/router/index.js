@@ -122,7 +122,7 @@ const routes = [
     path: '/client/:id/',
     name: 'edit_client',
     component: ClientAddView,
-    meta: { requiresAuth: true, title: 'تعديل عميل', authorize: [ROLES.ADMIN, ROLES.RECEPTIONIST] }
+    meta: { requiresAuth: true, title: 'تعديل عميل', authorize: [ROLES.ADMIN, ROLES.RECEPTIONIST, ROLES.DOCTOR] }
   },
   {
     path: '/client/detail/:id/',
@@ -134,7 +134,7 @@ const routes = [
     path: '/client/detail/:height_blood_sample_uid/examination-label/',
     name: 'examination_label',
     component: ClientExaminationLabelView,
-    meta: { requiresAuth: true, title: 'ملصق الفحص' }
+    meta: { requiresAuth: true, title: 'ملصق الفحص', hideSidebar: true }
   },
 
   // --- Samples & Height (Lab/Admin/Doctor) ---

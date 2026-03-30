@@ -70,7 +70,7 @@
                           <label class="form-label">تاريخ الفحص</label>
                           <input
                             autocomplete="off"
-                            :disabled="role !== 1"
+                            :disabled="role !== ROLES.ADMIN && role !== ROLES.DOCTOR"
                             type="date"
                             class="form-control"
                             :class="form_errors.report_date ? 'is-invalid' : ''"
@@ -677,6 +677,7 @@ const initialForm = ref(null);
 
 // --- Helpers ---
 const role = computed(() => auth.user.role);
+import { ROLES } from "@/constants.js";
 
 const isFormChanged = computed(() => {
   if (form.value.id) {

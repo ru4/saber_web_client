@@ -5,7 +5,7 @@
   <SideBar v-if="!$route.meta.hideSidebar" />
   <ErrorFallback v-if="ui.hasCrashed" />
   <router-view v-else :key="router.fullPath" />
-  <FooterBar />
+  <FooterBar v-if="!$route.meta.hideSidebar" />
 
   <LoadingIndicator />
 </template>

@@ -244,6 +244,37 @@
                       </td>
                       <td class="text-end">
                         <button
+                          v-if="role == ROLES.ADMIN"
+                          @click="
+                            $router.push({
+                              name: 'moderations_object',
+                              params: {
+                                content_type_id: 7,
+                                object_id: report.id,
+                              },
+                            })
+                          "
+                          class="btn btn-icon"
+                        >
+                          <!-- Download SVG icon from http://tabler-icons.io/i/history -->
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="icon"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            stroke-width="2"
+                            stroke="currentColor"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                            <polyline points="12 8 12 12 14 14" />
+                            <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
+                          </svg>
+                        </button>
+                        <button
                           @click="
                             $router.push({
                               name: 'edit_report',
@@ -293,8 +324,11 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
+import { ref, watch, nextTick, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { useAuthStore } from "@/store/auth";
+import { ROLES } from "@/constants.js";
+
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
 
@@ -308,6 +342,10 @@ const reports = ref([]);
 const dataUrl = "/api/report/";
 const pagination_data = ref(null);
 const urlArgs = ref("");
+const auth = useAuthStore();
+
+// --- Helpers ---
+const role = computed(() => auth.user.role);
 
 // --- Actions ---
 const open_report_issue = (issue) => {
