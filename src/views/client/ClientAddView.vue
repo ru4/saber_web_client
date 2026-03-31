@@ -549,7 +549,7 @@ const submitForm = async () => {
   try {
     await method(url, payload, { headers: { "Content-Type": "multipart/form-data" } });
     ui.notify({
-      message: isUpdate ? "تحديث العميل في انتظار الموافقة" : "تمت اضافة عميل جديد",
+      message: isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
       type: "success",
     });
     router.replace({ name: "client" });

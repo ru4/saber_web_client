@@ -705,7 +705,7 @@ const submitForm = async () => {
   try {
     await post_method.value(url.value, form.value, { headers });
     ui.notify({
-      message: form.value.id ? "تحديث الفحص في انتظار الموافقة" : "تمت اضافة فحص جديد",
+      message: form.value.id ? "تم تحديث الفحص" : "تمت اضافة فحص جديد",
       type: "success",
     });
 
