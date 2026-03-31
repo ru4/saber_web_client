@@ -124,22 +124,28 @@
                 تاريخ إصدار الجواز: {{ issue.client_data?.date_of_issue }}
               </td>
             </tr>
-            <tr>
-              <td class="text-bold font-14 nowrap">
-                رقم الطلب: {{ issue.client_data?.application_no }}
-              </td>
-              <td colspan="2" class="text-bold font-14 nowrap">
-                اسم المكتب: {{ issue.client_data?.office_name }}
-              </td>
-            </tr>
-            <tr>
-              <td class="text-bold font-14 nowrap">
-                رقم الخطاب: {{ issue.client_data?.letter_no }}
-              </td>
-              <td colspan="2" class="text-bold font-14 nowrap">
-                تاريخ الخطاب: {{ issue.client_data?.letter_date }}
-              </td>
-            </tr>
+            <template v-if="issue.client_data?.application_no">
+              <tr>
+                <td colspan="3" class="subtitle center-text font-14">بيانات المكتب</td>
+              </tr>
+
+              <tr>
+                <td class="text-bold font-14 nowrap">
+                  رقم الطلب: {{ issue.client_data?.application_no }}
+                </td>
+                <td colspan="2" class="text-bold font-14 nowrap">
+                  اسم المكتب: {{ issue.client_data?.office_name }}
+                </td>
+              </tr>
+              <tr>
+                <td class="text-bold font-14 nowrap">
+                  رقم الخطاب: {{ issue.client_data?.letter_no }}
+                </td>
+                <td colspan="2" class="text-bold font-14 nowrap">
+                  تاريخ الخطاب: {{ issue.client_data?.letter_date }}
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
 

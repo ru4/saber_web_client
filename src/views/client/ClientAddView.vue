@@ -102,16 +102,14 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المكتب</label>
                                 <v-select
-                                  class="form-control"
-                                  :class="form_errors.office ? 'is-invalid' : ''"
-                                  v-model="selected_office"
+                                  v-model="form.office"
                                   :options="offices"
-                                  :searchable="true"
+                                  :reduce="(opt) => opt.id"
                                   label="name"
-                                  placeholder="ابحث عن المكتب"
                                   @search="searchOffices"
+                                  @option:selected="(obj) => (currentOfficeObj = obj)"
+                                  @update:modelValue="handleClearSelect($event, 'office')"
                                   :loading="loading"
-                                  @update:modelValue="onOfficeSelect"
                                 />
                                 <div class="invalid-feedback">
                                   {{ form_errors.office?.[0] }}
@@ -122,16 +120,14 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المندوب</label>
                                 <v-select
-                                  class="form-control"
-                                  :class="form_errors.agent ? 'is-invalid' : ''"
-                                  v-model="selected_agent"
+                                  v-model="form.agent"
                                   :options="agents"
-                                  :searchable="true"
+                                  :reduce="(agent) => agent.id"
                                   label="name"
-                                  placeholder="ابحث عن  مندوب"
                                   @search="searchAgents"
+                                  @option:selected="(obj) => (currentAgentObj = obj)"
+                                  @update:modelValue="handleClearSelect($event, 'agent')"
                                   :loading="loading"
-                                  @update:modelValue="onAgentSelect"
                                 />
                                 <div class="invalid-feedback">
                                   {{ form_errors.agent?.[0] }}
@@ -251,16 +247,16 @@
                           <div class="col-6 mb-3">
                             <label class="form-label">المهنة</label>
                             <v-select
-                              class="form-control"
-                              :class="form_errors.occupation_ref ? 'is-invalid' : ''"
-                              v-model="selected_occupation"
+                              v-model="form.occupation_ref"
                               :options="occupations"
-                              :searchable="true"
+                              :reduce="(opt) => opt.id"
                               label="name"
-                              placeholder="ابحث عن المهنة"
                               @search="searchOccupations"
+                              @option:selected="(obj) => (currentOccupationObj = obj)"
+                              @update:modelValue="
+                                handleClearSelect($event, 'occupation_ref')
+                              "
                               :loading="loading"
-                              @update:modelValue="onOccupationSelect"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.occupation_ref?.[0] }}
@@ -280,44 +276,16 @@
                             </div>
                           </div>
                           <div class="col-12">
-                            <div class="form-label">الصورة الشخصية للعميل</div>
-
-                            <div>
-                              <input
-                                autocomplete="off"
-                                ref="file"
-                                type="file"
-                                class="form-control"
-                                :class="form_errors.photo ? 'is-invalid' : ''"
-                                @change="editImage"
-                                accept="image/*"
-                              />
-                              <div class="invalid-feedback">
-                                {{ form_errors.photo?.[0] }}
-                              </div>
-                              <a
-                                class="input-group-text"
-                                v-if="form.photo && !form.photo?.name"
-                                :href="form.photo"
-                                target="_blank"
-                              >
-                                <span
-                                  class="avatar avatar-md ms-2"
-                                  :style="{ backgroundImage: `url(${form.photo})` }"
-                                ></span>
-                              </a>
-
-                              <a
-                                class="input-group-text"
-                                v-else-if="imageTempUrl"
-                                :href="imageTempUrl"
-                                target="_blank"
-                              >
-                                <span
-                                  class="avatar avatar-md ms-2"
-                                  :style="{ backgroundImage: `url(${imageTempUrl})` }"
-                                ></span>
-                              </a>
+                            <label class="form-label">الصورة الشخصية للعميل</label>
+                            <ImageUpload
+                              v-model="form.photo"
+                              :has-error="!!form_errors.photo"
+                            />
+                            <div
+                              v-if="form_errors.photo"
+                              class="invalid-feedback d-block"
+                            >
+                              {{ form_errors.photo[0] }}
                             </div>
                           </div>
                         </div>
@@ -387,43 +355,16 @@
                         </div>
                         <div class="row">
                           <div class="col-12">
-                            <div class="form-label">صورة الجواز</div>
-
-                            <div>
-                              <input
-                                autocomplete="off"
-                                ref="passportFile"
-                                type="file"
-                                class="form-control"
-                                :class="form_errors.passport ? 'is-invalid' : ''"
-                                @change="editPassport"
-                                accept="image/*"
-                              />
-                              <div class="invalid-feedback">
-                                {{ form_errors.passport?.[0] }}
-                              </div>
-                              <a
-                                class="input-group-text"
-                                v-if="form.passport && !form.passport?.name"
-                                :href="form.passport"
-                                target="_blank"
-                              >
-                                <span
-                                  class="avatar avatar-md ms-2"
-                                  :style="{ backgroundImage: `url(${form.passport})` }"
-                                ></span>
-                              </a>
-                              <a
-                                class="input-group-text"
-                                v-else-if="passportTempUrl"
-                                :href="passportTempUrl"
-                                target="_blank"
-                              >
-                                <span
-                                  class="avatar avatar-md ms-2"
-                                  :style="{ backgroundImage: `url(${passportTempUrl})` }"
-                                ></span>
-                              </a>
+                            <label class="form-label">صورة الجواز</label>
+                            <ImageUpload
+                              v-model="form.passport"
+                              :has-error="!!form_errors.passport"
+                            />
+                            <div
+                              v-if="form_errors.passport"
+                              class="invalid-feedback d-block"
+                            >
+                              {{ form_errors.passport[0] }}
                             </div>
                           </div>
                         </div>
@@ -463,13 +404,32 @@ import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import * as utilis from "@/utils/utils.js";
 import api from "@/services/api";
+import ImageUpload from "@/components/common/ImageUpload.vue";
 
 // --- State ---
 const route = useRoute();
 const ui = useUiStore();
 const router = useRouter();
+
+const loading = ref(false);
+const form_errors = ref({});
+const initialForm = ref(null);
+
 const customPlace = ref("");
 const placeOfIssueOptions = ref([]);
+const nationality_choices = ref([]);
+const marital_status_choices = ref([]);
+
+// Select Box Data
+const offices = ref([]);
+const agents = ref([]);
+const occupations = ref([]);
+
+// Selection Tracking Objects (to keep labels visible during search)
+const currentOfficeObj = ref(null);
+const currentAgentObj = ref(null);
+const currentOccupationObj = ref(null);
+
 const form = ref({
   name: "",
   name_en: "",
@@ -479,7 +439,7 @@ const form = ref({
   place_of_issue: "عدن",
   nationality: "YE",
   marital_status: 0,
-  occupation_ref: null,
+  occupation_ref: "",
   occupation: "",
   mobile: "",
   photo: "",
@@ -488,207 +448,169 @@ const form = ref({
   application_no: "",
   letter_no: "",
   office: "",
-  agent: 1, // Default to the main office
+  agent: 1,
   notes: "",
 });
-const nationality_choices = ref([]);
-const marital_status_choices = ref([]);
-const msg = ref("");
-const selected_office = ref("");
-const selected_agent = ref({
-  id: 1,
-  name: "المركز الرئيسي", // Default to the main office
-});
-const offices = ref([]);
-const agents = ref([]);
-const selected_occupation = ref(null);
-const occupations = ref([]);
-const form_errors = ref([]);
-const initialForm = ref(null);
-const loading = ref(false);
-
-// Reactive reference to store the image URL
-const imageTempUrl = ref(null);
-const passportTempUrl = ref(null);
 
 // --- Helpers ---
 const isFormChanged = computed(() => {
   return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
 });
 
-// --- Actions ---
-const onOfficeSelect = (selectedValue) => {
-  form.value.office = selectedValue?.id || null;
-};
+/**
+ * Generic search helper for v-select
+ */
+const genericSearch = async (query, endpoint, targetRef, currentObj) => {
+  if (query.length < 3) {
+    targetRef.value = currentObj.value ? [currentObj.value] : [];
+    return;
+  }
 
-const onAgentSelect = (selectedValue) => {
-  form.value.agent = selectedValue?.id || null;
-};
-
-const searchOffices = async (officeSearchQuery) => {
   loading.value = true;
+  try {
+    const { data } = await api.get(endpoint, { params: { search: query } });
+    let results = data.results;
 
-  if (officeSearchQuery.length > 2) {
-    try {
-      const response = await api.get("/api/office/active/", {
-        params: { search: officeSearchQuery },
-      });
-      offices.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching offices:", error);
+    // Ensure currently selected item remains in the list so label stays visible
+    if (currentObj.value && !results.find((i) => i.id === currentObj.value.id)) {
+      results.push(currentObj.value);
     }
+    targetRef.value = results;
+  } catch (e) {
+    console.error(`Search error for ${endpoint}:`, e);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const searchOffices = (q) =>
+  genericSearch(q, "/api/office/active/", offices, currentOfficeObj);
+const searchAgents = (q) =>
+  genericSearch(q, "/api/agent/active/", agents, currentAgentObj);
+const searchOccupations = (q) =>
+  genericSearch(q, "/api/occupation/active/", occupations, currentOccupationObj);
+
+/**
+ * Handles clearing select boxes to ensure "" is sent instead of null
+ */
+const handleClearSelect = (val, fieldName, currentObjRef) => {
+  if (val === null || val === undefined) {
+    form.value[fieldName] = "";
+    if (currentObjRef) currentObjRef.value = null;
   } else {
-    offices.value = [];
-  }
-
-  loading.value = false;
-};
-
-const searchAgents = async (agentSearchQuery) => {
-  loading.value = true;
-
-  if (agentSearchQuery.length > 2) {
-    try {
-      const response = await api.get("/api/agent/active/", {
-        params: { search: agentSearchQuery },
-      });
-      agents.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching agents:", error);
-    }
-  } else {
-    agents.value = [];
-  }
-
-  loading.value = false;
-};
-
-const searchOccupations = async (query) => {
-  loading.value = true;
-  if (query.length > 1) {
-    try {
-      const response = await api.get("/api/occupation/active/", {
-        params: { search: query },
-      });
-      occupations.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching occupations:", error);
-    }
-  } else {
-    occupations.value = [];
-  }
-  loading.value = false;
-};
-
-const onOccupationSelect = (selectedValue) => {
-  form.value.occupation_ref = selectedValue?.id || null;
-};
-
-const set_custom_place_of_issue_value = () => {
-  const valueExists = placeOfIssueOptions.value.some(
-    (option) => option.value === form.value.place_of_issue
-  );
-  if (!valueExists) {
-    placeOfIssueOptions.value.push({
-      value: form.value.place_of_issue,
-      label: form.value.place_of_issue,
-    });
-  }
-
-  customPlace.value = "";
-};
-
-const office_details_is_valid = () => {
-  return true; // Implement your validation logic here if needed
-};
-
-const editImage = (event) => {
-  const fileInput = event.target.files[0];
-  if (fileInput) {
-    form.value.photo = fileInput; // Save the file object
-    imageTempUrl.value = URL.createObjectURL(fileInput); // Save the image URL
-  } else {
-    form.value.photo = "";
+    // Optional: Update currentObjRef if you want to track selection for label persistence
+    // currentObjRef.value = ... (logic to find object in options)
   }
 };
-const editPassport = (event) => {
-  const fileInput = event.target.files[0];
-  if (fileInput) {
-    form.value.passport = fileInput;
-    passportTempUrl.value = URL.createObjectURL(fileInput);
-  } else {
-    form.value.passport = "";
-    passportTempUrl.value = null;
-  }
-};
+
+// --- Form Actions ---
 const submitForm = async () => {
-  if (!office_details_is_valid()) return;
+  form_errors.value = {};
 
-  const headers = { "Content-Type": "multipart/form-data" };
-  form.value.date_of_issue = utilis.removeTime(form.value.date_of_issue);
-  form.value.dob = utilis.removeTime(form.value.dob);
-  form.value.letter_date = utilis.removeTime(form.value.letter_date);
+  // Create payload copy to avoid mutating UI state
+  const payload = { ...form.value };
 
-  if (form.value.place_of_issue === "other") {
+  // Sanitize dates
+  payload.date_of_issue = utilis.removeTime(payload.date_of_issue);
+  payload.dob = utilis.removeTime(payload.dob);
+  payload.letter_date = utilis.removeTime(payload.letter_date);
+
+  // Handle "Other" place of issue
+  if (payload.place_of_issue === "other") {
     if (!customPlace.value.trim()) {
       form_errors.value.place_of_issue = ["يرجى إدخال المكان"];
       return;
     }
-    form.value.place_of_issue = customPlace.value;
+    payload.place_of_issue = customPlace.value;
   }
 
-  let post_method = api.post;
-  let url = `/api/client/`;
-  if (form.value.id) {
-    post_method = api.put;
-    url = `/api/client/${form.value.id}/`;
-  }
-  if (!form.value.photo?.name) delete form.value.photo;
-  if (!form.value.passport?.name) delete form.value.passport;
+  // Final Cleanup: Force select fields to "" if null, and remove old file strings
+  ["office", "agent", "occupation_ref"].forEach((key) => {
+    if (!payload[key]) payload[key] = "";
+  });
+
+  // Handle file fields: if it's a string, it means no change, so remove it from payload to avoid re-uploading
+  const handleFileField = (key) => {
+    if (typeof payload[key] === "string") {
+      delete payload[key]; // No change, don't send anything
+    } else if (payload[key] === null) {
+      payload[key] = ""; // This usually tells the backend to clear the file
+    }
+    // If it's a File object, it stays as is to be uploaded
+  };
+
+  handleFileField("photo");
+  handleFileField("passport");
+
+  const isUpdate = !!payload.id;
+  const method = isUpdate ? api.put : api.post;
+  const url = isUpdate ? `/api/client/${payload.id}/` : `/api/client/`;
 
   try {
-    await post_method(url, form.value, { headers });
+    await method(url, payload, { headers: { "Content-Type": "multipart/form-data" } });
     ui.notify({
-      message: form.value.id ? "تحديث العميل في انتظار الموافقة" : "تمت اضافة عميل جديد",
+      message: isUpdate ? "تحديث العميل في انتظار الموافقة" : "تمت اضافة عميل جديد",
       type: "success",
     });
     router.replace({ name: "client" });
   } catch (error) {
-    if (error.response?.data) {
+    if (error.response?.data?.fields) {
       form_errors.value = error.response.data.fields;
-      // If the backend sent a 'detail' message, show it locally too
-      msg.value = error.response.data.detail || "يرجى تصحيح الأخطاء أدناه";
     }
   }
 };
 
 const getData = async () => {
-  const options_response = await api.get(`/api/place-of-issue-choices/`);
-  placeOfIssueOptions.value = options_response.data;
+  // Parallel fetch for initial data
+  const [choices, options] = await Promise.all([
+    api.get(`/api/place-of-issue-choices/`),
+    api.options("/api/client/"),
+  ]);
 
-  const response = await api.options("/api/client/");
-  if (response) {
-    nationality_choices.value = response.data.actions.POST.nationality.choices;
-    marital_status_choices.value = response.data.actions.POST.marital_status.choices;
+  placeOfIssueOptions.value = choices.data;
+  if (options?.data?.actions?.POST) {
+    nationality_choices.value = options.data.actions.POST.nationality.choices;
+    marital_status_choices.value = options.data.actions.POST.marital_status.choices;
   }
 
   if (form.value.id) {
-    const response = await api.get(`/api/client/${form.value.id}/`);
-    if (response) {
-      form.value = response.data;
-      selected_office.value = response.data.office_name;
-      selected_agent.value = response.data.agent_name;
-      selected_occupation.value = response.data.occupation_name;
+    const { data } = await api.get(`/api/client/${form.value.id}/`);
+    form.value = data;
 
-      set_custom_place_of_issue_value();
+    // Map related objects for v-select labels
+    const relationships = [
+      { id: data.office, name: data.office_name, ref: currentOfficeObj, list: offices },
+      { id: data.agent, name: data.agent_name, ref: currentAgentObj, list: agents },
+      {
+        id: data.occupation_ref,
+        name: data.occupation_name,
+        ref: currentOccupationObj,
+        list: occupations,
+      },
+    ];
+
+    relationships.forEach((rel) => {
+      if (rel.id) {
+        const obj = { id: rel.id, name: rel.name };
+        rel.ref.value = obj;
+        rel.list.value = [obj];
+      }
+    });
+
+    // Handle place of issue logic
+    const exists = placeOfIssueOptions.value.some((o) => o.value === data.place_of_issue);
+    if (!exists && data.place_of_issue) {
+      placeOfIssueOptions.value.push({
+        value: data.place_of_issue,
+        label: data.place_of_issue,
+      });
     }
   }
 };
 
-// --- Lifecycle ---
 onMounted(async () => {
   form.value.id = route.params.id;
   await getData();
-  initialForm.value = { ...form.value };
+  initialForm.value = JSON.parse(JSON.stringify(form.value));
 });
 </script>
