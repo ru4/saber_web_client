@@ -335,9 +335,7 @@ const force_change_password = async (user) => {
 
   // 2. Use the 'api' instance we configured
   // Assuming dataUrl is something like '/api/users/'
-  await api.patch(`${dataUrl}${user.id}/`, {
-    force_change_password: true,
-  });
+  await api.post(`${dataUrl}${user.id}/force_password_change/`);
 
   // 3. Success: Update the local user object immediately
   // This provides instant UI feedback (disabling the button)
@@ -355,7 +353,7 @@ const reset2fa = async (user) => {
 
   try {
     // Logic: We send a patch to the user endpoint with reset2fa instruction
-    await api.patch(`${dataUrl}${user.id}/`, { reset2fa: user.id });
+    await api.post(`${dataUrl}${user.id}/reset_2fa/`);
 
     // Success: Update the local UI state immediately
     user.two_step_ver = false;
