@@ -79,7 +79,6 @@
   </div>
 </template>
 <script setup>
-import { ref } from "vue";
 import api from "@/services/api";
 import { formate_datetime } from "@/utils/utils.js";
 
@@ -89,7 +88,6 @@ const props = defineProps({
 const emit = defineEmits(["status-updated"]);
 
 // --- State ---
-const activeDropDown = ref(false);
 
 // --- Methods ---
 const change_status = async () => {
@@ -101,16 +99,6 @@ const change_status = async () => {
     emit("status-updated");
   } catch (error) {
     console.error("Error changing status:", error);
-  }
-};
-
-const toggle = () => {
-  activeDropDown.value = !activeDropDown.value;
-};
-
-const onClickAway = () => {
-  if (activeDropDown.value) {
-    activeDropDown.value = false;
   }
 };
 </script>

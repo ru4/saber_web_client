@@ -116,7 +116,7 @@ const fetchData = async () => {
   isLoading.value = true;
 
   try {
-    const response = await api.get("/api/moderations/?status=pending&limit=6");
+    const response = await api.get("/api/moderations/pending_moderations/?limit=10");
     pending_moderations.value = response?.data.results || [];
   } catch (error) {
     console.error("Error fetching pending moderations:", error);
