@@ -105,16 +105,18 @@
                         </div>
                       </td>
                       <td>
-                        <div>{{ log.verb }}</div>
+                        <div class="">{{ log.verb }}</div>
                         <div class="text-muted small">{{ log.action_object || "" }}</div>
                       </td>
                       <td>
                         <a
+                          v-if="log.target_url"
                           href="#"
                           @click.prevent="$router.push(log.target_url)"
                           class="text-reset"
-                        >
-                          {{ log.target }}
+                          ><span class="badge badge-outline text-muted badge-sm">
+                            {{ log.target }}</span
+                          >
                         </a>
                       </td>
                       <td>
