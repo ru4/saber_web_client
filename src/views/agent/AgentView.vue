@@ -44,45 +44,57 @@
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="agents.length" class="table-responsive">
-                <table class="table card-table table-vcenter text-nowrap table-hover">
+                <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
                       <th class="w-1">#</th>
-                      <th>
-                        اسم المندوب
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-sm text-dark icon-thick"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <polyline points="6 15 12 9 18 15" />
-                        </svg>
-                      </th>
-                      <th></th>
+                      <th>المندوب</th>
+                      <th>الحالة</th>
+                      <th class="w-1">الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr
                       v-for="agent in agents"
                       :key="agent.id"
-                      :class="{ 'bg-red-lt': agent.status == 0 }"
+                      :class="{ 'opacity-75': agent.status == 0 }"
                     >
                       <td>
-                        <span class="text-muted">{{ agent.id }}</span>
-                      </td>
-                      <td>
-                        {{ agent.name }}
+                        <span class="text-muted small">#{{ agent.id }}</span>
                       </td>
 
-                      <td class="text-end">
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span
+                            :class="[
+                              'avatar avatar-sm me-2',
+                              agent.status == 1 ? 'bg-blue-lt' : 'bg-gray-lt',
+                            ]"
+                          >
+                            {{ agent.name.charAt(0) }}
+                          </span>
+                          <div class="font-weight-medium">{{ agent.name }}</div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span
+                            :class="[
+                              'status-dot',
+                              agent.status == 1 ? 'bg-success' : 'bg-danger',
+                              'me-2',
+                            ]"
+                          ></span>
+                          <span
+                            :class="agent.status == 1 ? 'text-success' : 'text-danger'"
+                          >
+                            {{ agent.status == 1 ? "نشط" : "معطل" }}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td>
                         <div class="btn-list flex-nowrap">
                           <button
                             @click="
@@ -91,79 +103,70 @@
                                 params: { id: agent.id },
                               })
                             "
-                            class="btn d-sm-inline-block"
+                            class="btn btn-white btn-icon"
+                            title="تعديل"
                           >
-                            <span class="mx-1">تعديل</span>
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-edit"
+                              class="icon icon-tabler-edit"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                               <path
-                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                              ></path>
-                              <path
-                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                              ></path>
-                              <path d="M16 5l3 3"></path>
+                                d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3"
+                              />
+                              <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                              <line x1="16" y1="5" x2="19" y2="8" />
                             </svg>
                           </button>
+
                           <button
                             v-if="agent.status == 1"
                             @click="change_status(agent.id, agent.status)"
-                            class="btn btn-warning d-sm-inline-block"
+                            class="btn btn-icon btn-outline-warning"
+                            title="تعطيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon"
+                              class="icon icon-tabler-player-pause"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                              <circle cx="12" cy="12" r="9" />
-                              <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                              <path
+                                d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"
+                              />
+                              <path
+                                d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"
+                              />
                             </svg>
-                            <span class="mx-1">تعطيل</span>
                           </button>
+
                           <button
-                            v-if="agent.status == 0"
+                            v-else
                             @click="change_status(agent.id, agent.status)"
-                            class="btn btn-info d-sm-inline-block"
+                            class="btn btn-icon btn-outline-info"
+                            title="تفعيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon"
+                              class="icon icon-tabler-player-play"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                              <line x1="4" y1="7" x2="20" y2="7" />
-                              <line x1="10" y1="11" x2="10" y2="17" />
-                              <line x1="14" y1="11" x2="14" y2="17" />
-                              <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                              <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                              <path d="M7 4v16l13 -8z" />
                             </svg>
-                            <span class="mx-1">تفعيل</span>
                           </button>
                         </div>
                       </td>
@@ -177,8 +180,6 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>

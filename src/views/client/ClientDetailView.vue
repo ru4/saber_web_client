@@ -863,7 +863,6 @@
         </div>
       </div>
 
-      <!-- footer -->
     </div>
   </div>
 
@@ -915,7 +914,7 @@ const note = ref("");
 const form_errors = ref([]);
 
 // --- Helpers ---
-const role = computed(() => auth.user.role);
+const role = computed(() => auth.user?.role);
 
 const clientID = computed(() => route.params.id);
 

@@ -43,44 +43,82 @@
             <div class="card">
               <SearchBar :dataUrl="dataUrl" />
               <div v-if="occupations.length" class="table-responsive">
-                <table class="table card-table table-vcenter text-nowrap table-hover">
+                <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
                       <th class="w-1">#</th>
-                      <th>
-                        اسم المهنة
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-sm text-dark icon-thick"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <polyline points="6 15 12 9 18 15" />
-                        </svg>
-                      </th>
-                      <th>الاسم (بالانجليزية)</th>
-                      <th></th>
+                      <th>المهنة</th>
+                      <th>الحالة</th>
+                      <th class="w-1">الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr
                       v-for="occupation in occupations"
                       :key="occupation.id"
-                      :class="{ 'bg-red-lt': occupation.status == 0 }"
+                      :class="{ 'opacity-75': occupation.status == 0 }"
                     >
                       <td>
-                        <span class="text-muted">{{ occupation.id }}</span>
+                        <span class="text-muted small">#{{ occupation.id }}</span>
                       </td>
-                      <td>{{ occupation.name }}</td>
-                      <td>{{ occupation.name_en }}</td>
-                      <td class="text-end">
+
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span
+                            :class="[
+                              'avatar avatar-sm me-2',
+                              occupation.status == 1 ? 'bg-purple-lt' : 'bg-gray-lt',
+                            ]"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon icon-tabler-briefcase"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                            >
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                              <path
+                                d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"
+                              />
+                              <path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" />
+                              <path d="M12 12l0 .01" />
+                              <path d="M3 13a20 20 0 0 0 18 0" />
+                            </svg>
+                          </span>
+                          <div>
+                            <div class="font-weight-medium text-dark">
+                              {{ occupation.name }}
+                            </div>
+                            <div class="text-muted small">{{ occupation.name_en }}</div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span
+                            :class="[
+                              'status-dot',
+                              occupation.status == 1 ? 'bg-success' : 'bg-danger',
+                              'me-2',
+                            ]"
+                          ></span>
+                          <span
+                            :class="[
+                              'small',
+                              occupation.status == 1 ? 'text-success' : 'text-danger',
+                            ]"
+                          >
+                            {{ occupation.status == 1 ? "نشط" : "موقف" }}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td>
                         <div class="btn-list flex-nowrap">
                           <button
                             @click="
@@ -89,75 +127,66 @@
                                 params: { id: occupation.id },
                               })
                             "
-                            class="btn d-sm-inline-block"
+                            class="btn btn-white btn-icon"
+                            title="تعديل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-edit"
+                              class="icon icon-tabler-edit"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                               <path
-                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                              ></path>
-                              <path
-                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                              ></path>
-                              <path d="M16 5l3 3"></path>
+                                d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3"
+                              />
+                              <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                              <line x1="16" y1="5" x2="19" y2="8" />
                             </svg>
-                            <span class="mx-1">تعديل</span>
                           </button>
+
                           <button
                             v-if="occupation.status == 1"
                             @click="change_status(occupation.id, occupation.status)"
-                            class="btn btn-warning d-sm-inline-block"
+                            class="btn btn-icon btn-outline-warning"
+                            title="تعطيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon"
+                              class="icon icon-tabler-ban"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                               <circle cx="12" cy="12" r="9" />
                               <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
                             </svg>
-                            <span class="mx-1">تعطيل</span>
                           </button>
+
                           <button
-                            v-if="occupation.status == 0"
+                            v-else
                             @click="change_status(occupation.id, occupation.status)"
-                            class="btn btn-info d-sm-inline-block"
+                            class="btn btn-icon btn-outline-success"
+                            title="تفعيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon"
+                              class="icon icon-tabler-check"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                               <path d="M5 12l5 5l10 -10" />
                             </svg>
-                            <span class="mx-1">تفعيل</span>
                           </button>
                         </div>
                       </td>

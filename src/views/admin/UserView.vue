@@ -50,153 +50,105 @@
               <SearchBar :dataUrl="dataUrl" />
 
               <div class="table-responsive">
-                <table
-                  class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
-                >
+                <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
-                      <th class="text-right">
-                        اسم المستخدم
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-sm text-dark icon-thick"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <polyline points="6 15 12 9 18 15" />
-                        </svg>
-                      </th>
-                      <th class="text-right">الاسم الكامل</th>
-                      <th class="text-right">حالة المستخدم</th>
-                      <th class="text-right">الدور</th>
-
-                      <th class="text-right">التحقق بخطوتين</th>
-                      <th class="text-right">آخر دخول</th>
-                      <th class="text-right">وقت الإنشاء</th>
-                      <th class="text-right">الهاتف</th>
-                      <th></th>
+                      <th>المستخدم</th>
+                      <th>حالة الحساب</th>
+                      <th>الدور</th>
+                      <th>التحقق (2FA)</th>
+                      <th>النشاط</th>
+                      <th>الهاتف</th>
+                      <th class="w-1"></th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="user in users" :key="user.id">
-                      <td class="text-right">
-                        {{ user.username }}
-                      </td>
-                      <td class="text-right">
-                        {{ user.first_name }} {{ user.last_name }}
-                      </td>
-                      <td class="text-right">
-                        <template v-if="user.is_active">
-                          <span class="badge bg-success me-1 align-middle"></span>
-                          نشط
-                        </template>
-                        <template v-else>
-                          <span class="badge bg-danger me-1 align-middle"></span>
-                          غير نشط
-                        </template>
-                      </td>
-                      <td class="text-right">
-                        {{ user.role_display }}
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span class="avatar avatar-sm me-2">{{
+                            user.username.charAt(0).toUpperCase()
+                          }}</span>
+                          <div class="flex-fill">
+                            <div class="font-weight-medium">{{ user.username }}</div>
+                            <div class="text-muted small">
+                              {{ user.first_name }} {{ user.last_name }}
+                            </div>
+                          </div>
+                        </div>
                       </td>
 
-                      <td class="text-right">
-                        <template v-if="user.two_step_ver">
-                          <span class="badge bg-success me-1 align-middle"></span>
-                          نشط
-                        </template>
-                        <template v-else>
-                          <span class="badge bg-danger me-1 align-middle"></span>
-                          غير نشط
-                        </template>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <span
+                            :class="[
+                              'status-dot',
+                              user.is_active ? 'bg-success' : 'bg-danger',
+                              'me-2',
+                            ]"
+                          ></span>
+                          {{ user.is_active ? "نشط" : "موقف" }}
+                        </div>
                       </td>
-                      <td class="text-right">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
+
+                      <td>
+                        <span class="badge badge-outline text-muted">{{
+                          user.role_display
+                        }}</span>
+                      </td>
+
+                      <td>
+                        <span
+                          :class="[
+                            'badge',
+                            user.two_step_ver ? 'bg-green-lt' : 'bg-red-lt',
+                          ]"
                         >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                          <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                          <line x1="16" y1="3" x2="16" y2="7"></line>
-                          <line x1="8" y1="3" x2="8" y2="7"></line>
-                          <line x1="4" y1="11" x2="20" y2="11"></line>
-                          <rect x="8" y="15" width="2" height="2"></rect>
-                        </svg>
-                        {{ formate_datetime(user.last_login) }}
+                          {{ user.two_step_ver ? "مفعل" : "معطل" }}
+                        </span>
                       </td>
-                      <td class="text-right">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-tabler icon-tabler-calendar-event text-muted"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                          <rect x="4" y="5" width="16" height="16" rx="2"></rect>
-                          <line x1="16" y1="3" x2="16" y2="7"></line>
-                          <line x1="8" y1="3" x2="8" y2="7"></line>
-                          <line x1="4" y1="11" x2="20" y2="11"></line>
-                          <rect x="8" y="15" width="2" height="2"></rect>
-                        </svg>
-                        {{ formate_datetime(user.date_joined) }}
+
+                      <td class="text-nowrap">
+                        <div class="text-muted small" title="آخر دخول">
+                          <strong>دخول:</strong> {{ formate_datetime(user.last_login) }}
+                        </div>
+                        <div class="text-muted small" title="تاريخ الإنشاء">
+                          <strong>إنشاء:</strong> {{ formate_datetime(user.date_joined) }}
+                        </div>
                       </td>
-                      <td class="text-right" style="direction: ltr; text-align: right">
+
+                      <td class="font-monospace text-muted" style="direction: ltr">
                         {{ user.mobile }}
                       </td>
-                      <td class="text-start">
+
+                      <td>
                         <div class="btn-list flex-nowrap">
                           <button
+                            class="btn btn-white btn-icon"
+                            title="تعديل"
                             @click="
                               $router.push({ name: 'edit_user', params: { id: user.id } })
                             "
-                            class="btn d-sm-inline-block"
                           >
-                            <span class="mx-1">تعديل</span>
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-edit"
+                              class="icon icon-tabler-edit"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                               <path
-                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                              ></path>
-                              <path
-                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                              ></path>
-                              <path d="M16 5l3 3"></path>
+                                d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3"
+                              />
+                              <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                              <line x1="16" y1="5" x2="19" y2="8" />
                             </svg>
                           </button>
 
-                          <!-- dropdown -->
-                          <DropDown class="users" count="إجراءات أخرى">
+                          <DropDown>
                             <button
                               class="dropdown-item"
                               @click="$router.push(`/admin/logs/?actor=${user.id}`)"
@@ -214,17 +166,18 @@
                                 stroke-linejoin="round"
                               >
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+
                                 <polyline points="12 8 12 12 14 14"></polyline>
+
                                 <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path>
                               </svg>
-                              <span class="mx-1">سجل الحركة</span>
+                              سجل الحركة
                             </button>
+
                             <button
                               v-if="user.two_step_ver"
                               @click="reset2fa(user)"
-                              class="dropdown-item"
-                              data-bs-toggle="modal"
-                              data-bs-target="#modal-reset2fa"
+                              class="dropdown-item text-danger"
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -239,16 +192,22 @@
                                 stroke-linejoin="round"
                               >
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+
                                 <path
                                   d="M7 16h-4l3.47 -4.66a2 2 0 1 0 -3.47 -1.54"
                                 ></path>
+
                                 <path d="M10 16v-8h4"></path>
+
                                 <line x1="10" y1="12" x2="13" y2="12"></line>
+
                                 <path d="M17 16v-6a2 2 0 0 1 4 0v6"></path>
+
                                 <line x1="17" y1="13" x2="21" y2="13"></line>
                               </svg>
-                              <span class="mx-1">إعادة تعيين التحقق بخطوتين</span>
+                              إعادة تعيين 2FA
                             </button>
+
                             <button
                               @click="force_change_password(user)"
                               class="dropdown-item"
@@ -267,16 +226,21 @@
                                 stroke-linejoin="round"
                               >
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+
                                 <path d="M4 8v-2a2 2 0 0 1 2 -2h2"></path>
+
                                 <path d="M4 16v2a2 2 0 0 0 2 2h2"></path>
+
                                 <path d="M16 4h2a2 2 0 0 1 2 2v2"></path>
+
                                 <path d="M16 20h2a2 2 0 0 0 2 -2v-2"></path>
+
                                 <rect x="8" y="8" width="8" height="8" rx="1"></rect>
                               </svg>
                               {{
                                 user.must_change_password
-                                  ? "تغيير كلمة المرور مفعل"
-                                  : "إجبار تغيير كلمة المرور"
+                                  ? "تغيير المرور مفعل"
+                                  : "إجبار تغيير المرور"
                               }}
                             </button>
                           </DropDown>
@@ -292,8 +256,6 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>

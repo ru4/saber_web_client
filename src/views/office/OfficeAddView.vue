@@ -80,7 +80,6 @@
         </div>
       </div>
 
-      <!-- footer -->
     </div>
   </div>
 </template>

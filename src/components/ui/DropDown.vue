@@ -2,31 +2,58 @@
   <span class="dropdown" ref="reference">
     <button
       @click="toggle"
-      class="btn dropdown-toggle align-text-top"
+      :class="['btn dropdown-toggle align-text-top', !count ? 'btn-icon btn-white' : '']"
       type="button"
       :aria-expanded="active"
     >
-      {{ count }}
+      <template v-if="count">
+        {{ count }}
+      </template>
+      <template v-else>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="icon icon-tabler-dots-vertical"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          stroke-width="2"
+          stroke="currentColor"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+          <circle cx="12" cy="12" r="1"></circle>
+          <circle cx="12" cy="19" r="1"></circle>
+          <circle cx="12" cy="5" r="1"></circle>
+        </svg>
+      </template>
     </button>
 
     <Teleport to="body" v-if="active">
       <div
         ref="floating"
         :style="floatingStyles"
-        class="dropdown-menu dropdown-menu-end show"
+        class="dropdown-menu dropdown-menu-end show shadow-lg border-0"
         v-click-away="onClickAway"
+        @click="active = false"
       >
         <slot></slot>
       </div>
     </Teleport>
   </span>
 </template>
+
+<script>
+// Ensure you have your props defined:
+// props: ['count']
+</script>
 <script setup>
 import { ref } from "vue";
 import { useFloating, offset, flip, shift, autoUpdate } from "@floating-ui/vue";
 
 defineProps({
-  count: { required: true },
+  count: { required: false, type: Number },
 });
 
 const active = ref(false);
@@ -52,11 +79,15 @@ const onClickAway = () => {
   active.value = false;
 };
 </script>
-
 <style scoped>
-.dropdown-menu {
-  /* Ensure it has a high z-index and starts with basic styling */
-  z-index: 9999;
-  margin: 0; /* Reset margins as Floating UI handles spacing */
+/* This removes the Bootstrap default arrow/caret */
+.dropdown-toggle::after {
+  display: none !important;
+}
+
+/* If you removed 'dropdown-toggle' class for the icon version, 
+   this ensures the button stays clean */
+.btn-icon::after {
+  display: none !important;
 }
 </style>

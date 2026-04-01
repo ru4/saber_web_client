@@ -98,7 +98,7 @@
                                   label="name"
                                   :filterable="false"
                                   :internal-search="false"
-                                  :loading="loading"
+                                  :loading="searchLoading.offices"
                                   @search="
                                     (q) =>
                                       handleSearch(q, '/api/office/active/', 'offices')
@@ -128,7 +128,7 @@
                                   label="name"
                                   :filterable="false"
                                   :internal-search="false"
-                                  :loading="loading"
+                                  :loading="searchLoading.agents"
                                   @search="
                                     (q) => handleSearch(q, '/api/agent/active/', 'agents')
                                   "
@@ -209,7 +209,7 @@
                             <label class="form-label">الحالة الاجتماعية</label>
                             <select
                               v-model="form.marital_status"
-                              class="form-control"
+                              class="form-select"
                               :class="{ 'is-invalid': form_errors.marital_status }"
                             >
                               <option value="" disabled hidden>
@@ -231,7 +231,7 @@
                             <label class="form-label">الجنسية</label>
                             <select
                               v-model="form.nationality"
-                              class="form-control"
+                              class="form-select"
                               :class="{ 'is-invalid': form_errors.nationality }"
                             >
                               <option value="" disabled hidden>الجنسية ..</option>
@@ -258,7 +258,7 @@
                               label="name"
                               :filterable="false"
                               :internal-search="false"
-                              :loading="loading"
+                              :loading="searchLoading.occupations"
                               @search="
                                 (q) =>
                                   handleSearch(
@@ -325,7 +325,7 @@
                             <label class="form-label">مكان الإصدار</label>
                             <select
                               v-model="form.place_of_issue"
-                              class="form-control"
+                              class="form-select"
                               :class="{ 'is-invalid': form_errors.place_of_issue }"
                             >
                               <option
@@ -410,7 +410,7 @@ import { useRoute, useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useUiStore } from "@/store/ui";
 import { useClientFormStore } from "@/store/clientForm";
-
+import { debounce } from "@/utils/utils";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import ImageUpload from "@/components/common/ImageUpload.vue";
@@ -431,7 +431,7 @@ const {
   marital_status_choices,
   placeOfIssueOptions,
   isDirty,
-  loading,
+  searchLoading,
   offices,
   agents,
   occupations,
@@ -508,7 +508,7 @@ const handleSubmit = async () => {
 };
 
 const handleSearch = (query, endpoint, stateKey) => {
-  clientStore.searchData(query, endpoint, stateKey);
+  debounce(clientStore.searchData(query, endpoint, stateKey), 300);
 };
 
 watch(

@@ -47,177 +47,102 @@
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="clients && clients.length" class="table-responsive">
-                <table
-                  class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
-                >
+                <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
-                      <th class="w-1">#</th>
-                      <th>
-                        اسم العميل
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-sm text-dark icon-thick"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <polyline points="6 15 12 9 18 15" />
-                        </svg>
-                      </th>
-                      <th>رقم الجواز</th>
-                      <th>المهنة</th>
-                      <th>المكتب</th>
-                      <th>تاريخ الفحص</th>
-                      <th>تاريخ الانشاء</th>
-                      <th>ملاحظة</th>
+                      <th class="w-1">الحالة</th>
+                      <th>العميل</th>
+                      <th>الجواز</th>
+                      <th>المهنة / المكتب</th>
+                      <th>الفحص / الإنشاء</th>
+                      <th>ملاحظات</th>
                       <th class="w-1"></th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="client in clients" :key="client.id">
-                      <td
-                        class="cursor-pointer"
-                        @click="
-                          $router.push({
-                            name: 'detail_client',
-                            params: { id: client.id },
-                          })
-                        "
-                      >
-                        <span v-if="client.name || client.name_en" class="text-muted">
-                          <small>
-                            <span
-                              v-if="client.status == 0"
-                              class="badge rounded-pill bg-danger"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M10 10l4 4m0 -4l-4 4" />
-                              </svg>
-                            </span>
-                            <span
-                              v-else-if="client.moderation_status == 0"
-                              class="badge rounded-pill bg-warning"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <line x1="9" y1="12" x2="15" y2="12" />
-                              </svg>
-                            </span>
-                            <span
-                              v-else-if="client.has_active_internal_note == 1"
-                              class="badge rounded-pill bg-info"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <line x1="12" y1="8" x2="12" y2="12" />
-                                <line x1="12" y1="16" x2="12.01" y2="16" />
-                              </svg>
-                            </span>
-
-                            <span v-else class="badge rounded-pill bg-green">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M9 12l2 2l4 -4" />
-                              </svg>
-                            </span>
-                          </small>
-                        </span>
-                      </td>
-                      <td
-                        class="cursor-pointer"
-                        @click="
-                          $router.push({
-                            name: 'detail_client',
-                            params: { id: client.id },
-                          })
-                        "
-                      >
+                      <td class="text-center">
                         <span
-                          v-if="client.name || client.name_en"
-                          class="avatar avatar-sm mx-2"
-                        >
-                          <img :src="client.photo" />
-                        </span>
-                        {{ client.name || client.name_en || "غير موجود" }}
+                          v-if="client.status == 0"
+                          class="status-dot status-dot-animated bg-danger"
+                          title="محظور"
+                        ></span>
+                        <span
+                          v-else-if="client.moderation_status == 0"
+                          class="status-dot status-dot-animated bg-warning"
+                          title="قيد المراجعة"
+                        ></span>
+                        <span
+                          v-else-if="client.has_active_internal_note == 1"
+                          class="status-dot status-dot-animated bg-info"
+                          title="يوجد ملاحظة داخلية"
+                        ></span>
+                        <span v-else class="status-dot bg-success" title="جاهز"></span>
                       </td>
-                      <td>
+
+                      <td
+                        class="cursor-pointer"
+                        @click="
+                          $router.push({
+                            name: 'detail_client',
+                            params: { id: client.id },
+                          })
+                        "
+                      >
+                        <div class="d-flex align-items-center">
+                          <span
+                            class="avatar avatar-sm me-2"
+                            :style="{ backgroundImage: `url(${client.photo})` }"
+                          >
+                            <span v-if="!client.photo">{{ client.name?.charAt(0) }}</span>
+                          </span>
+                          <div>
+                            <div class="font-weight-medium">
+                              {{ client.name || client.name_en || "غير موجود" }}
+                            </div>
+                            <div class="text-muted small">ID: #{{ client.id }}</div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td class="font-monospace fw-bold text-nowrap">
                         {{ client.passport_no }}
                       </td>
-                      <td v-if="client.name || client.name_en">
-                        {{ client.occupation_name }}
+
+                      <td>
+                        <div class="text-truncate" style="max-width: 150px">
+                          {{ client.occupation_name }}
+                        </div>
+                        <div
+                          class="text-muted small text-truncate"
+                          style="max-width: 150px"
+                        >
+                          {{ client.office_name }}
+                        </div>
                       </td>
-                      <td v-if="client.name || client.name_en">
-                        {{ client.office_name }}
+
+                      <td class="text-nowrap">
+                        <div class="small">
+                          <strong>فحص:</strong> {{ client.last_report_date || "-" }}
+                        </div>
+                        <div class="text-muted small">
+                          <strong>إنشاء:</strong> {{ get_date(client.created) }}
+                        </div>
                       </td>
-                      <td v-if="client.name || client.name_en">
-                        {{ client.last_report_date || "-" }}
-                      </td>
-                      <td v-if="client.name || client.name_en">
-                        {{ get_date(client.created) }}
-                      </td>
-                      <td v-if="client.name || client.name_en">
+
+                      <td
+                        class="small text-muted text-truncate"
+                        style="max-width: 120px"
+                        :title="client.notes"
+                      >
                         {{ client.notes }}
                       </td>
-                      <td v-if="client.name || client.name_en">
+
+                      <td>
                         <div class="btn-list flex-nowrap">
                           <button
-                            class="btn d-sm-inline-block"
+                            class="btn btn-white btn-icon"
+                            title="عرض التفاصيل"
                             @click="
                               $router.push({
                                 name: 'detail_client',
@@ -227,64 +152,49 @@
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-arrow-left"
+                              class="icon icon-tabler-eye"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                              <line x1="5" y1="12" x2="19" y2="12"></line>
-                              <line x1="5" y1="12" x2="11" y2="18"></line>
-                              <line x1="5" y1="12" x2="11" y2="6"></line>
+                              <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                              <path
+                                d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"
+                              />
                             </svg>
-                            <span class="mx-1">عرض</span>
                           </button>
+
                           <button
                             v-if="role == ROLES.ADMIN || role == ROLES.RECEPTIONIST"
+                            class="btn btn-white btn-icon"
+                            title="تعديل"
                             @click="
                               $router.push({
                                 name: 'edit_client',
                                 params: { id: client.id },
                               })
                             "
-                            class="btn d-sm-inline-block"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-edit"
+                              class="icon icon-tabler-edit"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                               <path
-                                d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                              ></path>
-                              <path
-                                d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                              ></path>
-                              <path d="M16 5l3 3"></path>
+                                d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3"
+                              />
+                              <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                              <line x1="16" y1="5" x2="19" y2="8" />
                             </svg>
-                            <span class="mx-1">تعديل</span>
                           </button>
-
-                          <!-- <button  v-if="role == ROLES.ADMIN"
-                                                    @click="deleteClient(client.id)"
-
-                                                    class="btn btn-danger d-sm-inline-block">
-                                                    <span class="mx-1">حذف</span>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><line x1="4" y1="7" x2="20" y2="7" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>
-                                                </button> -->
                         </div>
                       </td>
                     </tr>
@@ -297,8 +207,6 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>
@@ -323,7 +231,7 @@ const pagination_data = ref(null);
 const urlArgs = ref("");
 
 // --- Helpers ---
-const role = computed(() => auth.user.role);
+const role = computed(() => auth.user?.role);
 
 // --- Actions ---
 

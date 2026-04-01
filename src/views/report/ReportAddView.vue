@@ -649,8 +649,6 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>
@@ -676,7 +674,7 @@ const url = ref(`/api/report/`);
 const initialForm = ref(null);
 
 // --- Helpers ---
-const role = computed(() => auth.user.role);
+const role = computed(() => auth.user?.role);
 import { ROLES } from "@/constants.js";
 
 const isFormChanged = computed(() => {
@@ -732,7 +730,7 @@ const getData = async () => {
       `/api/sample/${form.value.height_blood_sample_uid}/`
     );
     if (sampleResponse) {
-      form.value.report_date = sampleResponse.data.created;
+      form.value.report_date = utilis.get_date(sampleResponse.data.created);
       form.value.sample_data = sampleResponse.data;
     }
 

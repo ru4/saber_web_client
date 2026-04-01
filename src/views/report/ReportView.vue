@@ -35,153 +35,93 @@
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="reports.length" class="table-responsive">
-                <table
-                  class="table card-table table-vcenter text-nowrap datatable table-striped table-hover"
-                >
+                <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
-                      <th class="w-1">#</th>
-                      <th>
-                        كود الفحص
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="icon icon-sm text-dark icon-thick"
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          stroke-width="2"
-                          stroke="currentColor"
-                          fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <polyline points="6 15 12 9 18 15" />
-                        </svg>
-                      </th>
+                      <th class="w-1">الحالة</th>
+                      <th>كود الفحص</th>
                       <th class="text-center">كود العينة</th>
-
                       <th class="text-center">تاريخ الفحص</th>
                       <th class="text-center">التقارير الصادرة</th>
-                      <th></th>
+                      <th class="w-1">الإجراءات</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="report in reports" :key="report.id">
                       <td>
-                        <span class="text-muted">
-                          <small>
-                            <span
-                              v-if="report.moderation_status == 0"
-                              class="badge rounded-pill bg-warning"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <line x1="9" y1="12" x2="15" y2="12" />
-                              </svg>
-                            </span>
-                            <span v-else class="badge rounded-pill bg-green">
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                              >
-                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="M9 12l2 2l4 -4" />
-                              </svg>
-                            </span>
-                          </small>
+                        <div class="d-flex align-items-center justify-content-center">
+                          <span
+                            :class="[
+                              'status-dot',
+                              report.moderation_status == 0 ? 'bg-warning' : 'bg-success',
+                            ]"
+                            :title="
+                              report.moderation_status == 0
+                                ? 'قيد المراجعة'
+                                : 'تم الاعتماد'
+                            "
+                          ></span>
+                        </div>
+                      </td>
+
+                      <td>
+                        <code class="text-azure fw-bold font-monospace">
+                          {{ report.report_uid }}
+                        </code>
+                      </td>
+
+                      <td class="text-center">
+                        <span class="badge badge-outline text-muted font-monospace">
+                          {{ report.sample_data.blood_test_uid }}
                         </span>
                       </td>
-                      <td>
-                        {{ report.report_uid }}
+
+                      <td class="text-center text-muted small">
+                        {{ report.report_date }}
                       </td>
 
-                      <td class="text-center">{{ report.sample_data.blood_test_uid }}</td>
-
-                      <td class="text-center">{{ report.report_date }}</td>
                       <td class="text-center">
-                        <!-- dropdown -->
                         <DropDown :count="report.reports_issues?.length">
-                          <h6 class="dropdown-header">قائمة التقارير</h6>
+                          <div class="dropdown-header">قائمة التقارير المصدرة</div>
+
                           <a
                             v-for="issue in report.reports_issues"
-                            @click="open_report_issue(issue)"
                             :key="issue.id"
-                            class="dropdown-item"
+                            @click.prevent="open_report_issue(issue)"
+                            class="dropdown-item d-flex align-items-center"
                             href="#"
                           >
                             <svg
-                              v-if="issue.status == 1"
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler text-green icon-tabler-printer"
+                              :class="[
+                                'icon me-2',
+                                issue.status == 1 ? 'text-green' : 'text-red',
+                              ]"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                               <path
                                 d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"
-                              ></path>
-                              <path
-                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"
-                              ></path>
-                              <rect x="7" y="13" width="10" height="8" rx="2"></rect>
+                              />
+                              <path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" />
+                              <rect x="7" y="13" width="10" height="8" rx="2" />
                             </svg>
-                            <svg
-                              v-else
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler text-red icon-tabler-printer"
-                              width="24"
-                              height="24"
-                              viewBox="0 0 24 24"
-                              stroke-width="2"
-                              stroke="currentColor"
-                              fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                              <path
-                                d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"
-                              ></path>
-                              <path
-                                d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"
-                              ></path>
-                              <rect x="7" y="13" width="10" height="8" rx="2"></rect>
-                            </svg>
+
                             <span
-                              class="badge mx-1"
-                              :class="issue.is_english ? 'bg-blue' : 'bg-green'"
+                              :class="[
+                                'badge badge-sm me-2',
+                                issue.is_english ? 'bg-info-lt' : 'bg-success-lt',
+                              ]"
                             >
                               {{ issue.is_english ? "EN" : "AR" }}
                             </span>
-                            <span class="mx-1">تقرير {{ issue.created }}</span>
+
+                            <span class="flex-fill">تقرير {{ issue.created }}</span>
                           </a>
 
                           <div class="dropdown-divider"></div>
@@ -189,27 +129,24 @@
                           <button @click="creat_new_issue(report)" class="dropdown-item">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-certificate"
+                              class="icon me-2 text-muted"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                              <circle cx="15" cy="15" r="3"></circle>
-                              <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5"></path>
+                              <path d="M15 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                              <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5" />
                               <path
                                 d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73"
-                              ></path>
-                              <line x1="6" y1="9" x2="18" y2="9"></line>
-                              <line x1="6" y1="12" x2="9" y2="12"></line>
-                              <line x1="6" y1="15" x2="8" y2="15"></line>
+                              />
+                              <line x1="6" y1="9" x2="18" y2="9" />
+                              <line x1="6" y1="12" x2="9" y2="12" />
+                              <line x1="6" y1="15" x2="8" y2="15" />
                             </svg>
-                            <span class="mx-2">إصدار تقرير جديد</span>
+                            إصدار تقرير جديد (AR)
                           </button>
 
                           <button
@@ -218,94 +155,84 @@
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler icon-tabler-certificate"
+                              class="icon me-2 text-info"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
                               stroke-width="2"
                               stroke="currentColor"
                               fill="none"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
                             >
-                              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                              <circle cx="15" cy="15" r="3"></circle>
-                              <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5"></path>
+                              <path d="M15 15m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />
+                              <path d="M13 17.5v4.5l2 -1.5l2 1.5v-4.5" />
                               <path
                                 d="M10 19h-5a2 2 0 0 1 -2 -2v-10c0 -1.1 .9 -2 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -1 1.73"
-                              ></path>
-                              <line x1="6" y1="9" x2="18" y2="9"></line>
-                              <line x1="6" y1="12" x2="9" y2="12"></line>
-                              <line x1="6" y1="15" x2="8" y2="15"></line>
+                              />
+                              <line x1="6" y1="9" x2="18" y2="9" />
+                              <line x1="6" y1="12" x2="9" y2="12" />
+                              <line x1="6" y1="15" x2="8" y2="15" />
                             </svg>
-                            <span class="mx-2">إصدار تقرير انجليزي</span>
+                            إصدار تقرير إنجليزي (EN)
                           </button>
                         </DropDown>
                       </td>
-                      <td class="text-end">
-                        <button
-                          v-if="role == ROLES.ADMIN"
-                          @click="
-                            $router.push({
-                              name: 'moderations_object',
-                              params: {
-                                content_type_id: 7,
-                                object_id: report.id,
-                              },
-                            })
-                          "
-                          class="btn btn-icon"
-                        >
-                          <!-- Download SVG icon from http://tabler-icons.io/i/history -->
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="icon"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            stroke-width="2"
-                            stroke="currentColor"
-                            fill="none"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+
+                      <td>
+                        <div class="btn-list flex-nowrap justify-content-end">
+                          <button
+                            v-if="role == ROLES.ADMIN"
+                            @click="
+                              $router.push({
+                                name: 'moderations_object',
+                                params: { content_type_id: 7, object_id: report.id },
+                              })
+                            "
+                            class="btn btn-white btn-icon"
+                            title="سجل المراجعة"
                           >
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <polyline points="12 8 12 12 14 14" />
-                            <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
-                          </svg>
-                        </button>
-                        <button
-                          @click="
-                            $router.push({
-                              name: 'edit_report',
-                              params: { id: report.report_uid },
-                            })
-                          "
-                          class="btn d-sm-inline-block"
-                        >
-                          <span class="mx-1">تعديل</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="icon icon-tabler icon-tabler-edit"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            stroke-width="2"
-                            stroke="currentColor"
-                            fill="none"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon icon-tabler-history"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                            >
+                              <path d="M12 8l0 4l2 2" />
+                              <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
+                            </svg>
+                          </button>
+
+                          <button
+                            @click="
+                              $router.push({
+                                name: 'edit_report',
+                                params: { id: report.report_uid },
+                              })
+                            "
+                            class="btn btn-white btn-icon"
+                            title="تعديل"
                           >
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                            <path
-                              d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                            ></path>
-                            <path
-                              d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                            ></path>
-                            <path d="M16 5l3 3"></path>
-                          </svg>
-                        </button>
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="icon icon-tabler-edit"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              stroke-width="2"
+                              stroke="currentColor"
+                              fill="none"
+                            >
+                              <path
+                                d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3"
+                              />
+                              <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                              <line x1="16" y1="5" x2="19" y2="8" />
+                            </svg>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   </tbody>
@@ -317,8 +244,6 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>
@@ -345,7 +270,7 @@ const urlArgs = ref("");
 const auth = useAuthStore();
 
 // --- Helpers ---
-const role = computed(() => auth.user.role);
+const role = computed(() => auth.user?.role);
 
 // --- Actions ---
 const open_report_issue = (issue) => {

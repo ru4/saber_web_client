@@ -29,7 +29,11 @@ export const useClientFormStore = defineStore('clientForm', {
         form: getInitialForm(),
         initialForm: getInitialForm(), // For dirty checking
         form_errors: {},
-        loading: false,
+        searchLoading: {
+            offices: false,
+            agents: false,
+            occupations: false
+        },
         // Options data
         placeOfIssueOptions: [],
         nationality_choices: [],
@@ -56,7 +60,7 @@ export const useClientFormStore = defineStore('clientForm', {
         async searchData(query, endpoint, stateKey) {
             if (!query || query.length < 3) return;
 
-            this.loading = true;
+            this.searchLoading[stateKey] = true;
             try {
                 const { data } = await api.get(endpoint, { params: { search: query } });
                 // Update the store state directly using the key (e.g., 'offices')
@@ -64,7 +68,7 @@ export const useClientFormStore = defineStore('clientForm', {
             } catch (e) {
                 console.error("Search failed", e);
             } finally {
-                this.loading = false;
+                this.searchLoading[stateKey] = false;
             }
         },
 
@@ -81,7 +85,7 @@ export const useClientFormStore = defineStore('clientForm', {
         },
 
         async fetchClient(id) {
-            this.loading = true;
+
             try {
                 const { data } = await api.get(`/api/client/${id}/`);
                 this.form = data;
@@ -101,8 +105,6 @@ export const useClientFormStore = defineStore('clientForm', {
                 }
             } catch (error) {
                 this.form_errors = error.response?.data || {};
-            } finally {
-                this.loading = false;
             }
         },
 

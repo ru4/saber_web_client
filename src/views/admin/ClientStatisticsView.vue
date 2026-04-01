@@ -18,62 +18,81 @@
           <div class="col-12">
             <div class="card">
               <div class="card-body border-bottom py-3">
-                <div>
-                  <div class="text-muted">
-                    المكتب
-                    <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                      <v-select
-                        v-model="selected_office"
-                        :options="offices"
-                        :searchable="true"
-                        label="name"
-                        placeholder="ابحث عن المكتب"
-                        @search="searchOffices"
-                      />
-                    </div>
-                    المندوب
-                    <div class="col-12 col-lg-2 mx-2 mb-2 d-inline-block">
-                      <v-select
-                        v-model="selected_agent"
-                        :options="agents"
-                        :searchable="true"
-                        label="name"
-                        placeholder="ابحث عن  مندوب"
-                        @search="searchAgents"
-                      />
-                    </div>
-                    من
-                    <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                      <input
-                        autocomplete="off"
-                        v-model="date_from"
-                        type="datetime-local"
-                        class="form-control"
-                        placeholder="من"
-                        max="9999-12-31"
-                      />
-                    </div>
-                    إلى
-                    <div class="col-12 col-lg-2 mx-2 d-inline-block">
-                      <input
-                        autocomplete="off"
-                        v-model="date_to"
-                        type="datetime-local"
-                        class="form-control"
-                        placeholder="إلى"
-                        max="9999-12-31"
-                      />
-                    </div>
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-3">
+                    <label class="form-label text-muted small font-weight-bold"
+                      >المكتب</label
+                    >
+
+                    <v-select
+                      dir="rtl"
+                      class="v-select-bootstrap"
+                      v-model="selected_office"
+                      :options="offices"
+                      :filterable="false"
+                      :searchable="true"
+                      label="name"
+                      placeholder="ابحث عن المكتب..."
+                      @search="searchOffices"
+                      ><template #no-options="{ search, searching }">
+                        <div v-if="searching" class="p-2">
+                          جاري البحث عن "{{ search }}"...
+                        </div>
+                        <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
+                      </template>
+                    </v-select>
+                  </div>
+
+                  <div class="col-md-3">
+                    <label class="form-label text-muted small font-weight-bold"
+                      >المندوب</label
+                    >
+                    <v-select
+                      dir="rtl"
+                      class="v-select-bootstrap"
+                      v-model="selected_agent"
+                      :filterable="false"
+                      :options="agents"
+                      :searchable="true"
+                      label="name"
+                      placeholder="ابحث عن مندوب..."
+                      @search="searchAgents"
+                      ><template #no-options="{ search, searching }">
+                        <div v-if="searching" class="p-2">
+                          جاري البحث عن "{{ search }}"...
+                        </div>
+                        <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
+                      </template>
+                    </v-select>
+                  </div>
+
+                  <div class="col-md-2">
+                    <label class="form-label text-muted small font-weight-bold"
+                      >من تاريخ</label
+                    >
+                    <input
+                      v-model="date_from"
+                      type="datetime-local"
+                      class="form-control"
+                    />
+                  </div>
+
+                  <div class="col-md-2">
+                    <label class="form-label text-muted small font-weight-bold"
+                      >إلى تاريخ</label
+                    >
+                    <input v-model="date_to" type="datetime-local" class="form-control" />
+                  </div>
+
+                  <div class="col-md-2">
                     <button
                       type="button"
                       @click="onfilterClick()"
-                      class="btn btn-primary"
+                      class="btn btn-primary w-100"
                     >
-                      ترشيح
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        style="margin: 0 0.5rem 0 -0.25rem"
-                        class="icon icon-tabler icon-tabler-filter"
+                        class="icon icon-tabler-filter me-2"
                         width="24"
                         height="24"
                         viewBox="0 0 24 24"
@@ -88,31 +107,35 @@
                           d="M5.5 5h13a1 1 0 0 1 .5 1.5l-5 5.5l0 7l-4 -3l0 -4l-5 -5.5a1 1 0 0 1 .5 -1.5"
                         ></path>
                       </svg>
+                      ترشيح
                     </button>
                   </div>
                 </div>
               </div>
               <div class="table-responsive">
-                <table class="table table-vcenter text-nowrap table-striped table-hover">
+                <table class="table table-vcenter card-table table-striped table-hover">
                   <thead>
                     <tr>
-                      <th class="text-right">#</th>
-
-                      <th class="text-right">العميل</th>
-                      <th class="text-right">رقم الجواز</th>
-                      <th class="text-right">تاريخ الانشاء</th>
+                      <th class="w-1">#</th>
+                      <th>اسم العميل</th>
+                      <th>رقم الجواز</th>
+                      <th>تاريخ الانشاء</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="client in clients" :key="client.id">
-                      <td class="text-right">
-                        {{ client.index }}
+                    <tr v-for="(client, index) in clients" :key="client.id">
+                      <td class="text-muted">
+                        {{ client.index || index + 1 }}
                       </td>
-                      <td class="text-right">
-                        {{ client.name }}
+                      <td>
+                        <div class="font-weight-medium text-dark">{{ client.name }}</div>
                       </td>
-                      <td class="text-right log-verb">{{ client.passport_no }} <br /></td>
-                      <td class="text-right">
+                      <td>
+                        <code class="text-muted">
+                          {{ client.passport_no }}
+                        </code>
+                      </td>
+                      <td class="text-muted small">
                         {{ formate_datetime(client.created) }}
                       </td>
                     </tr>
@@ -125,14 +148,79 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>
-<style>
+<style scoped>
 .log-verb {
   white-space: normal;
+}
+/* Custom styling to make v-select look like a Bootstrap form-control */
+:deep(.vs__dropdown-toggle) {
+  padding: 0 0 4px 0; /* Adjust padding to match bootstrap height */
+  border: 1px solid #dadcde; /* Standard Bootstrap/Tabler border color */
+  border-radius: 4px;
+  background: #ffffff;
+  min-height: 36px; /* Matches standard Bootstrap input height */
+}
+
+/* Fix the search input alignment */
+:deep(.vs__search) {
+  margin: 6px 0 0 0;
+  color: inherit;
+}
+
+/* Align the text to the right for Arabic (RTL) */
+:deep(.vs__selected) {
+  margin: 6px 4px 0;
+  padding: 0;
+  color: #1d273b; /* Tabler text color */
+}
+
+/* Match the focus state blue glow */
+:deep(.vs--open .vs__dropdown-toggle) {
+  border-color: #90b1e1;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(32, 107, 196, 0.25);
+}
+
+/* Remove the default v-select border when open to prevent "double borders" */
+:deep(.vs__dropdown-menu) {
+  border: 1px solid #dadcde;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+:deep(.vs__actions) {
+  padding: 0 8px 0 3px;
+}
+
+:deep(.vs__deselect) {
+  margin-left: 5px;
+}
+
+/* 1. Add padding to the selected item (the text that stays in the box) */
+:deep(.vs__selected) {
+  margin: 4px 8px 0 0 !important; /* 8px padding on the right */
+  padding: 0;
+  text-align: right;
+  width: 100%;
+}
+
+/* 2. Add padding to the search input / placeholder text */
+:deep(.vs__search) {
+  margin: 4px 8px 0 0 !important; /* Matches the selected text padding */
+  text-align: right;
+}
+
+/* 3. Ensure the dropdown toggle (the main box) doesn't have conflicting padding */
+:deep(.vs__dropdown-toggle) {
+  padding: 0 4px 4px 4px; /* Internal spacing for the box */
+  direction: rtl; /* Forces the browser to handle RTL layout for the icons */
+}
+
+/* 4. Fix the clear (X) and arrow buttons for RTL */
+:deep(.vs__actions) {
+  padding: 0 4px 0 8px; /* Moves the icons slightly away from the left edge */
 }
 </style>
 <script setup>
@@ -140,7 +228,7 @@ import { ref, watch, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
-import { formate_datetime } from "@/utils/utils.js";
+import { formate_datetime, debounce } from "@/utils/utils.js";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import api from "@/services/api";
@@ -191,7 +279,7 @@ const getData = async (queryString) => {
   }
 };
 
-const searchOffices = async (officeSearchQuery) => {
+const searchOffices = debounce(async (officeSearchQuery) => {
   if (officeSearchQuery.length > 2) {
     try {
       const response = await api.get("/api/office/active/", {
@@ -204,18 +292,22 @@ const searchOffices = async (officeSearchQuery) => {
   } else {
     offices.value = [];
   }
-};
+}, 300);
 
-const searchAgents = async (agentSearchQuery) => {
+const searchAgents = debounce(async (agentSearchQuery) => {
   if (agentSearchQuery.length > 2) {
-    const response = await api.get("/api/agent/active/", {
-      params: { search: agentSearchQuery },
-    });
-    agents.value = response.data.results;
+    try {
+      const response = await api.get("/api/agent/active/", {
+        params: { search: agentSearchQuery },
+      });
+      agents.value = response.data.results;
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+    }
   } else {
     agents.value = [];
   }
-};
+}, 300);
 
 // --- Lifecycle ---
 watch(
