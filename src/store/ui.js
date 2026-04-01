@@ -3,11 +3,16 @@ import { defineStore } from 'pinia';
 export const useUiStore = defineStore('ui', {
     state: () => ({
         isLoading: false,
+        isSubmitting: false,
         httpError: '',
         notification: null,
         hasCrashed: false,
     }),
     actions: {
+        setSubmitting(status) {
+            this.isSubmitting = status;
+        },
+
         setLoading(status) {
             this.isLoading = status;
         },

@@ -2,11 +2,14 @@
   <tbody>
     <slot v-for="item in items" :key="item.id" :item="item"></slot>
   </tbody>
+  <LoadingIndicator :active="isLoading" :fullScreen="false" />
 </template>
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from "vue";
 import api from "@/services/api";
+
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const props = defineProps({
   id: { default: null },
@@ -18,9 +21,9 @@ const props = defineProps({
 // --- State ---
 const items = ref([]);
 const offset = ref(props.initialOffset);
-const loading = ref(false);
 const allLoaded = ref(false);
 const limit = ref(0);
+const isLoading = ref(false);
 
 // --- Methods ---
 const attachScrollListener = (container) => {
@@ -32,15 +35,15 @@ const handleScroll = () => {
   if (
     scrollContainer.scrollTop + scrollContainer.clientHeight >=
       scrollContainer.scrollHeight - 10 &&
-    !loading.value
+    !isLoading.value
   ) {
     loadItems();
   }
 };
 
 const loadItems = async () => {
-  if (allLoaded.value || loading.value) return;
-  loading.value = true;
+  if (allLoaded.value || isLoading.value) return;
+  isLoading.value = true;
   try {
     const response = await api.get(props.apiEndpoint, {
       params: {
@@ -61,7 +64,7 @@ const loadItems = async () => {
   } catch {
     //
   } finally {
-    loading.value = false;
+    isLoading.value = false;
   }
 };
 
@@ -93,10 +96,5 @@ onBeforeUnmount(() => {
 .infinite-scroll-container {
   overflow-y: scroll;
   border: 1px solid #ccc;
-}
-
-.loading {
-  text-align: center;
-  padding: 20px;
 }
 </style>

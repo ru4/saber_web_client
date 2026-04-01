@@ -41,6 +41,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
+              <LoadingIndicator :active="ui.isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="agents.length" class="table-responsive">
@@ -187,12 +188,15 @@
 <script setup>
 import { ref, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
+import { useUiStore } from "@/store/ui";
 import api from "@/services/api";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
 
 // --- State ---
 const route = useRoute();
+const ui = useUiStore();
 
 const agents = ref([]);
 const dataUrl = "/api/agent/";
@@ -202,6 +206,7 @@ const form_errors = ref([]);
 // --- Actions ---
 
 const getData = async () => {
+  ui.setLoading(true);
   const queryString = new URLSearchParams(route.query).toString();
   const finalUrl = dataUrl + (queryString ? `?${queryString}` : "");
 
@@ -215,6 +220,8 @@ const getData = async () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Failed to fetch agents:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

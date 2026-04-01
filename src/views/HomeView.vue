@@ -462,132 +462,14 @@
             <!-- ── Waiting Lists ── -->
             <div class="col-12">
               <div class="row row-cards">
-                <div
+                <WaitingForTestReportTable
                   v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
-                  :class="['col-sm-12', { 'col-lg-6': role === ROLES.ADMIN }]"
-                >
-                  <div class="card">
-                    <div class="card-body">
-                      <h3 class="card-title">العملاء في انتظار نتيجة الفحص</h3>
-                      <div class="table-responsive" ref="scrollContainerTestReport">
-                        <table
-                          class="table card-table table-vcenter table-striped table-hover"
-                        >
-                          <thead>
-                            <tr>
-                              <th>العميل</th>
-                              <th class="text-center">رقم الجواز</th>
-                              <th class="text-center">تاريخ التسجيل</th>
-                            </tr>
-                          </thead>
-                          <infinite-scroll
-                            api-endpoint="/api/client-without-testreport/"
-                            :container="$refs.scrollContainerTestReport"
-                          >
-                            <template v-slot="{ item }">
-                              <tr
-                                class="cursor-pointer"
-                                @click="
-                                  $router.push({
-                                    name: 'detail_client',
-                                    params: { id: item.id },
-                                  })
-                                "
-                              >
-                                <td>
-                                  <div class="d-flex align-items-center">
-                                    <span
-                                      class="avatar avatar-sm me-2"
-                                      :style="{ backgroundImage: `url(${item.photo})` }"
-                                    >
-                                      <span v-if="!item.photo">{{
-                                        item.name?.charAt(0)
-                                      }}</span>
-                                    </span>
-                                    <div class="font-weight-medium">{{ item.name }}</div>
-                                  </div>
-                                </td>
-                                <td class="text-center">
-                                  <code class="text-muted fw-bold font-monospace">{{
-                                    item.passport_no
-                                  }}</code>
-                                </td>
-                                <td class="text-center">
-                                  <div class="text-muted small">
-                                    {{ get_date(item.created) }}
-                                  </div>
-                                </td>
-                              </tr>
-                            </template>
-                          </infinite-scroll>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div
-                  v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
-                  :class="['col-sm-12', { 'col-lg-6': role === ROLES.ADMIN }]"
-                >
-                  <div class="card">
-                    <div class="card-body">
-                      <h3 class="card-title">العملاء في انتظار سحب عينة الدم</h3>
-                      <div class="table-responsive" ref="scrollContainer">
-                        <table
-                          class="table card-table table-vcenter table-striped table-hover"
-                        >
-                          <thead>
-                            <tr>
-                              <th>العميل</th>
-                              <th class="text-center">رقم الجواز</th>
-                              <th class="text-center">تاريخ التسجيل</th>
-                            </tr>
-                          </thead>
-                          <infinite-scroll
-                            api-endpoint="/api/client-without-bloodtest/"
-                            :container="$refs.scrollContainer"
-                          >
-                            <template v-slot="{ item }">
-                              <tr
-                                class="cursor-pointer"
-                                @click="
-                                  $router.push({
-                                    name: 'detail_client',
-                                    params: { id: item.id },
-                                  })
-                                "
-                              >
-                                <td>
-                                  <div class="d-flex align-items-center">
-                                    <span
-                                      class="avatar avatar-sm me-2"
-                                      :style="{ backgroundImage: `url(${item.photo})` }"
-                                    >
-                                      <span v-if="!item.photo">{{
-                                        item.name?.charAt(0)
-                                      }}</span>
-                                    </span>
-                                    <div class="font-weight-medium">{{ item.name }}</div>
-                                  </div>
-                                </td>
-                                <td class="text-center">
-                                  <code class="text-muted fw-bold font-monospace">{{
-                                    item.passport_no
-                                  }}</code>
-                                </td>
-                                <td class="text-center">
-                                  <div class="text-muted small">
-                                    {{ get_date(item.created) }}
-                                  </div>
-                                </td>
-                              </tr>
-                            </template>
-                          </infinite-scroll>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  :role="role"
+                />
+                <WaitingForBloodTestTable
+                  v-if="role == ROLES.ADMIN || role == ROLES.LAB"
+                  :role="role"
+                />
               </div>
             </div>
 
@@ -595,326 +477,24 @@
             <template v-if="role == ROLES.ADMIN">
               <!-- Pending Moderation -->
               <div class="d-flex flex-wrap gap-3">
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">طلبات الموافقة المعلقة</h3>
-                    <div class="card-actions">
-                      <router-link to="/admin/moderations/" class="btn btn-sm btn-primary"
-                        >عرض الكل</router-link
-                      >
-                    </div>
-                  </div>
-                  <div class="table-responsive">
-                    <table
-                      class="table card-table table-vcenter table-striped table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th>العميل</th>
-                          <th class="text-center">الحقول المعدلة</th>
-                          <th class="text-center">بواسطة</th>
-                          <th class="text-center">التاريخ</th>
-                          <th class="w-1"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="mod in pending_moderations" :key="mod.id">
-                          <td class="font-weight-medium text-dark">{{ mod.name }}</td>
-                          <td class="text-center">
-                            <div class="d-flex flex-wrap gap-1 justify-content-center">
-                              <span
-                                v-for="(field, key) in mod.proposed_data"
-                                :key="key"
-                                class="badge bg-yellow-lt border-0"
-                              >
-                                {{ field.verbose_name || key }}
-                              </span>
-                            </div>
-                          </td>
-                          <td class="text-center text-muted small">
-                            {{ mod.created_by }}
-                          </td>
-                          <td class="text-center text-muted small">
-                            {{ get_date(mod.created_at) }}
-                          </td>
-                          <td class="text-end">
-                            <router-link
-                              :to="`/admin/moderations/${mod.content_type_id}/${mod.object_id}/`"
-                              class="btn btn-icon btn-white"
-                              title="مراجعة التعديلات"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon icon-tabler-file-search"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                              >
-                                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                <path
-                                  d="M12 21h-5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v4.5"
-                                />
-                                <circle cx="16.5" cy="17.5" r="2.5" />
-                                <line x1="18.5" y1="19.5" x2="21" y2="22" />
-                              </svg>
-                            </router-link>
-                          </td>
-                        </tr>
-                        <tr v-if="!pending_moderations.length">
-                          <td colspan="5" class="py-5">
-                            <div
-                              class="empty d-flex flex-column align-items-center justify-content-center text-center"
-                            >
-                              <div class="empty-icon mb-3">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  class="icon icon-lg text-muted-light"
-                                  width="48"
-                                  height="48"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="1.5"
-                                  stroke="currentColor"
-                                  fill="none"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                >
-                                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                  <circle cx="12" cy="12" r="9" />
-                                  <path d="M9 12l2 2l4 -4" />
-                                </svg>
-                              </div>
-                              <p class="empty-title h4 fw-bold mb-1 text-dark">
-                                لا توجد طلبات معلقة
-                              </p>
-                              <p class="empty-subtitle text-muted small">
-                                لقد قمت بإنجاز جميع المهام المطلوبة حالياً.
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                <PendingModerationsTable />
 
-                <!-- Clients with active internal notes -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">عملاء بملاحظات نشطة</h3>
-                  </div>
-                  <div class="table-responsive">
-                    <table
-                      class="table card-table table-vcenter table-striped table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th>العميل</th>
-                          <th>الملاحظة</th>
-                          <th class="w-1"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="note in active_notes" :key="note.id">
-                          <td class="font-weight-medium">
-                            <div class="d-flex align-items-center">
-                              <span class="status-dot bg-info me-2"></span>
-                              {{ note.client_name }}
-                            </div>
-                          </td>
-                          <td class="text-muted small">
-                            <div
-                              class="text-truncate"
-                              style="max-width: 300px"
-                              :title="note.note"
-                            >
-                              {{ note.note }}
-                            </div>
-                          </td>
-                          <td class="text-end">
-                            <router-link
-                              :to="`/client/detail/${note.client}/`"
-                              class="btn btn-icon btn-white"
-                              title="عرض العميل"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="icon icon-tabler-eye"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                stroke-width="2"
-                                stroke="currentColor"
-                                fill="none"
-                              >
-                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                <path
-                                  d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"
-                                />
-                              </svg>
-                            </router-link>
-                          </td>
-                        </tr>
-                        <tr v-if="!active_notes.length">
-                          <td colspan="3" class="py-4 text-center text-muted">
-                            لا توجد ملاحظات نشطة
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                <ActiveNotesTable />
 
-                <!-- Top 10 Offices -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">أكثر المكاتب نشاطاً هذا الشهر</h3>
-                  </div>
-                  <div class="table-responsive">
-                    <table
-                      class="table card-table table-vcenter table-striped table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th class="w-1">#</th>
-                          <th>اسم المكتب</th>
-                          <th class="text-center">عدد العملاء</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="(office, index) in top_offices" :key="office.id">
-                          <td>
-                            <span class="text-muted small">{{ index + 1 }}</span>
-                          </td>
-                          <td>
-                            <div class="d-flex align-items-center">
-                              <span class="avatar avatar-xs me-2 bg-primary-lt">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  class="icon icon-tabler-building-skyscraper"
-                                  width="24"
-                                  height="24"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="2"
-                                  stroke="currentColor"
-                                  fill="none"
-                                >
-                                  <path d="M3 21l18 0" />
-                                  <path d="M5 21v-14l8 -4v18" />
-                                  <path d="M19 21v-10l-6 -4" />
-                                </svg>
-                              </span>
-                              <div class="font-weight-medium">{{ office.name }}</div>
-                            </div>
-                          </td>
-                          <td class="text-center">
-                            <span class="badge badge-outline text-primary fw-bold">
-                              {{ office.client_count }}
-                            </span>
-                          </td>
-                        </tr>
-                        <tr v-if="!top_offices.length">
-                          <td colspan="3" class="py-4 text-center text-muted">
-                            لا توجد بيانات متاحة
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                <TopOfficesTable />
 
                 <!-- Fit vs Unfit donut -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">نسبة اللياقة</h3>
-                  </div>
-                  <div class="card-body">
-                    <FitUnfitChart :fit="fit_count" :unfit="unfit_count" />
-                  </div>
-                </div>
-                <!-- Top Occupations -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">أكثر المهن شيوعاً</h3>
-                  </div>
-                  <div class="table-responsive">
-                    <table
-                      class="table card-table table-vcenter table-striped table-hover"
-                    >
-                      <thead>
-                        <tr>
-                          <th class="w-1">#</th>
-                          <th>المهنة</th>
-                          <th class="text-center">عدد العملاء</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr
-                          v-for="(occupation, index) in top_occupations"
-                          :key="occupation.id"
-                        >
-                          <td>
-                            <span class="text-muted small">{{ index + 1 }}</span>
-                          </td>
-                          <td>
-                            <div class="d-flex align-items-center">
-                              <span class="avatar avatar-xs me-2 bg-purple-lt">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  class="icon icon-tabler-briefcase"
-                                  width="24"
-                                  height="24"
-                                  viewBox="0 0 24 24"
-                                  stroke-width="2"
-                                  stroke="currentColor"
-                                  fill="none"
-                                >
-                                  <path
-                                    d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"
-                                  />
-                                  <path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" />
-                                </svg>
-                              </span>
-                              <div class="font-weight-medium">{{ occupation.name }}</div>
-                            </div>
-                          </td>
-                          <td class="text-center">
-                            <div class="d-flex align-items-center justify-content-center">
-                              <span class="badge bg-purple text-purple-fg rounded-pill">
-                                {{ occupation.client_count }}
-                              </span>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr v-if="!top_occupations.length">
-                          <td colspan="3" class="py-4 text-center text-muted">
-                            لا توجد بيانات متاحة
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+
+                <FitUnfitChart />
+
+                <TopOccupationsTable />
                 <!-- Blood test results bar chart -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">نتائج فحوصات الدم</h3>
-                  </div>
-                  <div class="card-body">
-                    <BloodTestChart :data="blood_test_stats" />
-                  </div>
-                </div>
+
+                <BloodTestChart />
+
                 <!-- Reports by office bar chart -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">الفحوصات حسب المكتب</h3>
-                  </div>
-                  <div class="card-body">
-                    <ReportsByOfficeChart :data="reports_by_office" />
-                  </div>
-                </div>
+
+                <ReportsByOfficeChart />
 
                 <!-- Clients by Place of Issue Map -->
                 <div class="card card-sm flex-fill">
@@ -930,14 +510,7 @@
 
             <!-- Main chart (all roles) -->
             <div class="col-lg-12">
-              <div class="card">
-                <div class="card-body">
-                  <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
-                  <div>
-                    <ClientsChart />
-                  </div>
-                </div>
-              </div>
+              <ClientsChart />
             </div>
           </div>
         </div>
@@ -951,9 +524,6 @@ import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
-import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
-import { get_date } from "@/utils/utils.js";
-
 import { ROLES } from "@/constants.js";
 
 // Charts
@@ -963,7 +533,13 @@ import ReportsByOfficeChart from "@/components/dashboard/ReportsByOfficeChart.vu
 import BloodTestChart from "@/components/dashboard/BloodTestChart.vue";
 import ClientsByPlaceOfIssueMap from "@/components/dashboard/ClientsByPlaceOfIssueMap.vue";
 
-// --- State ---
+// Tables
+import PendingModerationsTable from "@/components/dashboard/PendingModerationsTable.vue";
+import ActiveNotesTable from "@/components/dashboard/ActiveNotesTable.vue";
+import TopOfficesTable from "@/components/dashboard/TopOfficesTable.vue";
+import TopOccupationsTable from "@/components/dashboard/TopOccupationsTable.vue";
+import WaitingForTestReportTable from "@/components/dashboard/WaitingForTestReportTable.vue";
+import WaitingForBloodTestTable from "@/components/dashboard/WaitingForBloodTestTable.vue";
 const auth = useAuthStore();
 const router = useRouter();
 
@@ -980,12 +556,6 @@ const active_notes_count = ref(0);
 const blocked_count = ref(0);
 const unfit_count = ref(0);
 const fit_count = ref(0);
-const pending_moderations = ref([]);
-const active_notes = ref([]);
-const top_offices = ref([]);
-const reports_by_office = ref([]);
-const blood_test_stats = ref({});
-const top_occupations = ref([]);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -1025,36 +595,13 @@ const getData = async () => {
 
   // Admin-only data
   if (role.value == ROLES.ADMIN) {
-    const [
-      extra_counts_res,
-      moderations_res,
-      notes_res,
-      top_offices_res,
-      reports_by_office_res,
-      blood_test_res,
-      top_occupations_res,
-    ] = await Promise.all([
-      api.get("/api/extra-counts/"),
-      api.get("/api/moderations/?status=pending&limit=6"),
-      api.get("/api/active-notes/"),
-      api.get("/api/top-offices/"),
-      api.get("/api/reports-by-office/"),
-      api.get("/api/blood-test-stats/"),
-      api.get("/api/top-occupations/"),
-    ]);
+    const [extra_counts_res] = await Promise.all([api.get("/api/extra-counts/")]);
 
     pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
     active_notes_count.value = extra_counts_res?.data.active_notes;
     blocked_count.value = extra_counts_res?.data.blocked_clients;
     unfit_count.value = extra_counts_res?.data.unfit;
     fit_count.value = extra_counts_res?.data.fit;
-
-    pending_moderations.value = moderations_res?.data.results || [];
-    active_notes.value = notes_res?.data || [];
-    top_offices.value = top_offices_res?.data || [];
-    reports_by_office.value = reports_by_office_res?.data || [];
-    blood_test_stats.value = blood_test_res?.data || {};
-    top_occupations.value = top_occupations_res?.data || [];
   }
 };
 
@@ -1063,14 +610,3 @@ onMounted(() => {
   getData();
 });
 </script>
-
-<style scoped>
-.table-responsive {
-  overflow: auto;
-  max-height: 300px;
-}
-.table-responsive td {
-  max-width: 205px;
-  overflow-x: auto;
-}
-</style>

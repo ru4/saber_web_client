@@ -44,6 +44,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
+              <LoadingIndicator :active="ui.isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="clients && clients.length" class="table-responsive">
@@ -215,7 +216,9 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 import SearchBar from "@/components/ui/SearchBar.vue";
 import { get_date } from "@/utils/utils.js";
@@ -224,6 +227,7 @@ import api from "@/services/api";
 
 // --- State ---
 const auth = useAuthStore();
+const ui = useUiStore();
 const route = useRoute();
 const clients = ref([]);
 const dataUrl = "/api/client/";
@@ -236,6 +240,7 @@ const role = computed(() => auth.user?.role);
 // --- Actions ---
 
 const getData = async (url) => {
+  ui.setLoading(true);
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -250,6 +255,8 @@ const getData = async (url) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Error fetching clients:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

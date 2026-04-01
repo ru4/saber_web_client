@@ -1,20 +1,40 @@
 <template>
-  <div v-if="isLoading" class="loading-indicator">
+  <div v-if="active" :class="[fullScreen ? 'loader-fixed' : 'loader-inline']">
     <span class="loader"></span>
   </div>
 </template>
 
 <script setup>
-import { computed } from "vue";
-import { useUiStore } from "@/store/ui";
-
-const uiStore = useUiStore();
-
-// --- Computed ---
-const isLoading = computed(() => uiStore.isLoading);
+defineProps({
+  active: { type: Boolean, default: false },
+  fullScreen: { type: Boolean, default: false },
+});
 </script>
 
-<style>
+<style scoped>
+/* Full screen overlay */
+.loader-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+/* Localized loader (inside a card or div) */
+.loader-inline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  width: 100%;
+}
+
 .loading-indicator {
   /* Center the loading indicator */
   display: flex;

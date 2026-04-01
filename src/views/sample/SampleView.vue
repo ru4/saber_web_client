@@ -17,6 +17,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
+              <LoadingIndicator :active="ui.isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="samples.length" class="table-responsive">
@@ -158,8 +159,10 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
 import api from "@/services/api";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
 import { formate_datetime } from "@/utils/utils.js";
 
@@ -169,6 +172,7 @@ import { ROLES } from "@/constants.js";
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const ui = useUiStore();
 
 const samples = ref([]);
 const dataUrl = "/api/sample/";
@@ -188,6 +192,7 @@ const open_sample_code = (sample) => {
 };
 
 const getData = async (url) => {
+  ui.setLoading(true);
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -201,6 +206,8 @@ const getData = async (url) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Error fetching samples:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

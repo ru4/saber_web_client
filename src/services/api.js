@@ -14,7 +14,6 @@ api.interceptors.request.use((config) => {
     const auth = useAuthStore();
     const ui = useUiStore();
 
-    if (config.showLoading !== false) ui.setLoading(true);
     ui.setError("");
     if (auth.token) config.headers.Authorization = `Bearer ${auth.token}`;
     config.headers["Accept-Language"] = "ar";
@@ -23,16 +22,12 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-    (response) => {
-        useUiStore().setLoading(false);
-        return response;
-    },
+    response => response,
     async (error) => {
         const auth = useAuthStore();
         const ui = useUiStore();
         const originalRequest = error.config;
 
-        ui.setLoading(false);
 
         if (!error.response) {
             ui.notify({ message: "انقطع الاتصال بالخادم", type: "danger" });

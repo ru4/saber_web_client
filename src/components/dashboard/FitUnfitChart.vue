@@ -1,42 +1,66 @@
 <template>
-  <div v-if="hasData" style="height: 250px; position: relative; max-width: 300px">
-    <Doughnut
-      :data="formattedData"
-      :options="chartOptions"
-      :plugins="[centerTextPlugin]"
-    />
-  </div>
+  <div class="card card-sm flex-fill">
+    <div class="card-header">
+      <h3 class="card-title">نسبة اللياقة</h3>
+    </div>
+    <div class="card-body">
+      <LoadingIndicator :active="isLoading" :fullScreen="false" />
+      <div v-if="hasData" style="height: 250px; position: relative; max-width: 300px">
+        <Doughnut
+          :data="formattedData"
+          :options="chartOptions"
+          :plugins="[centerTextPlugin]"
+        />
+      </div>
 
-  <div
-    v-else
-    style="height: 250px"
-    class="d-flex align-items-center justify-content-center"
-  >
-    <small class="text-muted">لا توجد بيانات كافية</small>
+      <div
+        v-else
+        style="height: 250px"
+        class="d-flex align-items-center justify-content-center"
+      >
+        <small class="text-muted">لا توجد بيانات كافية</small>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { ref, computed, onMounted } from "vue";
+import api from "@/services/api";
 import { Doughnut } from "vue-chartjs";
 import { Chart as ChartJS, Tooltip, Legend, ArcElement } from "chart.js";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 // Register the specific elements needed for Pie/Doughnut
 ChartJS.register(Tooltip, Legend, ArcElement);
 
-const props = defineProps({
-  fit: { type: Number, default: 0 },
-  unfit: { type: Number, default: 0 },
-});
+const fit = ref(0);
+const unfit = ref(0);
+const isLoading = ref(false);
+
+const fetchData = async () => {
+  isLoading.value = true;
+  try {
+    const response = await api.get("/api/extra-counts/");
+    fit.value = response?.data.fit || 0;
+    unfit.value = response?.data.unfit || 0;
+  } catch (error) {
+    console.error("Error fetching fit/unfit counts:", error);
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+onMounted(fetchData);
 
 // --- Computed ---
-const hasData = computed(() => props.fit > 0 || props.unfit > 0);
+const hasData = computed(() => fit.value > 0 || unfit.value > 0);
 
 const formattedData = computed(() => ({
   labels: ["لائق", "غير لائق"],
   datasets: [
     {
-      data: [props.fit, props.unfit],
+      data: [fit.value, unfit.value],
       backgroundColor: ["#2fb344", "#d63939"],
       hoverOffset: 4,
       cutout: "65%", // This controls the "Donut" hole size

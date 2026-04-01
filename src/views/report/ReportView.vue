@@ -32,6 +32,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
+              <LoadingIndicator :active="ui.isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="reports.length" class="table-responsive">
@@ -252,9 +253,11 @@
 import { ref, watch, nextTick, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
 import { ROLES } from "@/constants.js";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
 
 import DropDown from "@/components/ui/DropDown.vue";
@@ -263,6 +266,7 @@ import api from "@/services/api";
 // --- State ---
 const router = useRouter();
 const route = useRoute();
+const ui = useUiStore();
 const reports = ref([]);
 const dataUrl = "/api/report/";
 const pagination_data = ref(null);
@@ -307,6 +311,7 @@ const creat_new_issue = async (report, is_english = false) => {
 };
 
 const getData = async (url) => {
+  ui.setLoading(true);
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -320,6 +325,8 @@ const getData = async (url) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Error fetching reports:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

@@ -12,6 +12,7 @@
           </div>
         </div>
       </div>
+      <LoadingIndicator :active="ui.isSubmitting" :fullScreen="true" />
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
@@ -414,6 +415,7 @@ import { debounce } from "@/utils/utils";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import ImageUpload from "@/components/common/ImageUpload.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -497,13 +499,20 @@ const syncLabels = () => {
 };
 
 const handleSubmit = async () => {
-  const result = await clientStore.submit(customPlace.value);
-  if (result.success) {
-    ui.notify({
-      message: result.isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
-      type: "success",
-    });
-    router.replace({ name: "client" });
+  ui.setSubmitting(true);
+  try {
+    const result = await clientStore.submit(customPlace.value);
+    if (result.success) {
+      ui.notify({
+        message: result.isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
+        type: "success",
+      });
+      router.replace({ name: "client" });
+    }
+  } catch (error) {
+    console.error("Error submitting client form:", error);
+  } finally {
+    ui.setSubmitting(false);
   }
 };
 

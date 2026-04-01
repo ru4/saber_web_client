@@ -1,28 +1,34 @@
 <template>
-  <div>
-    <div class="d-flex gap-2 mb-3 justify-content-center">
-      <button
-        v-for="(item, index) in seriesMeta"
-        :key="index"
-        @click="item.visible = !item.visible"
-        class="btn btn-sm"
-        :style="{
-          backgroundColor: item.visible ? COLORS[index] : '#e0e0e0',
-          color: item.visible ? '#fff' : '#999',
-          border: 'none',
-          borderRadius: '6px',
-        }"
-      >
-        {{ item.name }}
-      </button>
-    </div>
+  <div class="card">
+    <div class="card-body">
+      <LoadingIndicator :active="isLoading" :fullScreen="false" />
+      <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
+      <div>
+        <div class="d-flex gap-2 mb-3 justify-content-center">
+          <button
+            v-for="(item, index) in seriesMeta"
+            :key="index"
+            @click="item.visible = !item.visible"
+            class="btn btn-sm"
+            :style="{
+              backgroundColor: item.visible ? COLORS[index] : '#e0e0e0',
+              color: item.visible ? '#fff' : '#999',
+              border: 'none',
+              borderRadius: '6px',
+            }"
+          >
+            {{ item.name }}
+          </button>
+        </div>
 
-    <div class="chart-container-outer" style="width: 100%; display: block">
-      <div
-        class="chart-wrapper"
-        style="position: relative; height: 300px; width: 100%; min-width: 100%"
-      >
-        <Bar v-if="chartData" :data="formattedData" :options="chartOptions" />
+        <div class="chart-container-outer" style="width: 100%; display: block">
+          <div
+            class="chart-wrapper"
+            style="position: relative; height: 300px; width: 100%; min-width: 100%"
+          >
+            <Bar v-if="chartData" :data="formattedData" :options="chartOptions" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -42,8 +48,11 @@ import {
   LinearScale,
 } from "chart.js";
 
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
+const isLoading = ref(false);
 const COLORS = ["#40A0FC", "#50E7A6", "#FEBC4B"];
 const chartData = ref(null);
 const seriesMeta = reactive([]);
@@ -89,6 +98,7 @@ const chartOptions = {
 };
 
 const fetchChartData = async () => {
+  isLoading.value = true;
   try {
     const response = await api.get("/api/count-per-day/");
     chartData.value = response.data;
@@ -102,6 +112,8 @@ const fetchChartData = async () => {
     );
   } catch (error) {
     console.error("Error fetching chart data:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 
