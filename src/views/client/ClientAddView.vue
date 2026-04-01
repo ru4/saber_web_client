@@ -406,14 +406,13 @@
 
 <script setup>
 import { ref, onMounted, watch } from "vue";
-import { useRoute, useRouter, onBeforeRouteUpdate } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useUiStore } from "@/store/ui";
 import { useClientFormStore } from "@/store/clientForm";
 
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
-import api from "@/services/api";
 import ImageUpload from "@/components/common/ImageUpload.vue";
 
 const route = useRoute();
