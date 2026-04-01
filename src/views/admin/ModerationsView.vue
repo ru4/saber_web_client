@@ -61,12 +61,22 @@
                               <path d="M9 12l2 2l4 -4" />
                             </svg>
                           </div>
-                          <p class="empty-title h4 fw-bold mb-1 text-dark">
-                            لا توجد طلبات معلقة
-                          </p>
-                          <p class="empty-subtitle text-muted small">
-                            لقد قمت بإنجاز جميع المهام المطلوبة حالياً.
-                          </p>
+                          <template v-if="objectId">
+                            <p class="empty-title h4 fw-bold mb-1 text-dark">
+                              لا توجد اي تعديلات
+                            </p>
+                            <p class="empty-subtitle text-muted small">
+                              هذا العنصر لم يتعرض لأي تعديلات حتى الآن.
+                            </p>
+                          </template>
+                          <template v-else>
+                            <p class="empty-title h4 fw-bold mb-1 text-dark">
+                              لا توجد طلبات معلقة
+                            </p>
+                            <p class="empty-subtitle text-muted small">
+                              لقد قمت بإنجاز جميع المهام المطلوبة حالياً.
+                            </p>
+                          </template>
                         </div>
                       </td>
                     </tr>
@@ -96,20 +106,22 @@ import api from "@/services/api";
 const route = useRoute();
 const moderation_objects = ref([]);
 const pagination_data = ref(null);
+const contentType = ref(null);
+const objectId = ref(null);
 
 // --- Actions ---
 const getData = async () => {
-  const contentType = route.params.content_type_id;
-  const objectId = route.params.object_id;
+  contentType.value = route.params.content_type_id;
+  objectId.value = route.params.object_id;
 
   // Build the URL based on whether we are looking at a specific object or all logs
   let endpoint = "/api/moderations/pending_moderations/";
   const queryParams = new URLSearchParams(route.query);
 
-  if (contentType && objectId) {
+  if (contentType.value && objectId.value) {
     endpoint = "/api/moderations/for-content-object/";
-    queryParams.append("content_type_id", contentType);
-    queryParams.append("object_id", objectId);
+    queryParams.append("content_type_id", contentType.value);
+    queryParams.append("object_id", objectId.value);
   }
 
   const finalUrl = `${endpoint}?${queryParams.toString()}`;

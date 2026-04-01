@@ -117,6 +117,15 @@ export const useClientFormStore = defineStore('clientForm', {
             payload.dob = utilis.removeTime(payload.dob);
             payload.letter_date = utilis.removeTime(payload.letter_date);
 
+            // Handle nullable fields
+            const nullableFields = ['office', 'agent', 'occupation_ref'];
+            nullableFields.forEach(field => {
+                if (payload[field] === null) {
+                    payload[field] = "";
+                }
+            });
+
+            // Handle place_of_issue "other" case
             if (payload.place_of_issue === "other") {
                 payload.place_of_issue = customPlace;
             }
