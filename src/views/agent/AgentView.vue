@@ -41,7 +41,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="agents.length" class="table-responsive">
@@ -197,6 +197,7 @@ import SearchBar from "@/components/ui/SearchBar.vue";
 // --- State ---
 const route = useRoute();
 const ui = useUiStore();
+const isLoading = ref(false);
 
 const agents = ref([]);
 const dataUrl = "/api/agent/";
@@ -206,7 +207,7 @@ const form_errors = ref([]);
 // --- Actions ---
 
 const getData = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
   const queryString = new URLSearchParams(route.query).toString();
   const finalUrl = dataUrl + (queryString ? `?${queryString}` : "");
 
@@ -221,7 +222,7 @@ const getData = async () => {
   } catch (error) {
     console.error("Failed to fetch agents:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
@@ -230,7 +231,7 @@ const change_status = async (id, status) => {
   if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
 
   const url = `${dataUrl}${id}/change_status/`;
-
+  ui.setLoading(true);
   try {
     await api.post(url, { status: !status });
     const index = agents.value.findIndex((item) => item.id === id);
@@ -239,6 +240,8 @@ const change_status = async (id, status) => {
     }
   } catch (error) {
     form_errors.value = error.response?.data || "Error updating status";
+  } finally {
+    ui.setLoading(false);
   }
 };
 

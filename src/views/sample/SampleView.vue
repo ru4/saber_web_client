@@ -17,7 +17,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="samples.length" class="table-responsive">
@@ -178,6 +178,7 @@ const samples = ref([]);
 const dataUrl = "/api/sample/";
 const pagination_data = ref(null);
 const urlArgs = ref("");
+const isLoading = ref(false);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -192,7 +193,7 @@ const open_sample_code = (sample) => {
 };
 
 const getData = async (url) => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -207,7 +208,7 @@ const getData = async (url) => {
   } catch (error) {
     console.error("Error fetching samples:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 

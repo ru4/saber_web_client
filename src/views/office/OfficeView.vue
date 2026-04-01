@@ -41,7 +41,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <!-- search -->
               <div v-if="offices.length" class="table-responsive">
@@ -222,12 +222,14 @@ const dataUrl = "/api/office/";
 const pagination_data = ref(null);
 const urlArgs = ref("");
 const form_errors = ref([]);
+const isLoading = ref(false);
 
 // --- Actions ---
 const change_status = async (id, status) => {
   if ((await confirm("تغيير حالة المكتب؟")) !== true) return false;
 
   const url = dataUrl + id + "/change_status/";
+  ui.setLoading(true);
 
   try {
     await api.post(url, { status: !status });
@@ -238,11 +240,13 @@ const change_status = async (id, status) => {
     }
   } catch (error) {
     form_errors.value = error.response.data.fields;
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const getData = async (url) => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(url);
 
@@ -259,7 +263,7 @@ const getData = async (url) => {
   } catch (error) {
     console.error("Failed to fetch offices:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 

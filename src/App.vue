@@ -6,6 +6,7 @@
   <ErrorFallback v-if="ui.hasCrashed" />
   <router-view v-else :key="router.fullPath" />
   <FooterBar v-if="!$route.meta.hideSidebar" />
+  <LoadingIndicator :active="ui.isLoading" :fullScreen="true" />
 </template>
 <style>
 @import "@/assets/tabler.rtl.css";
@@ -20,6 +21,7 @@ import { useAuthStore } from "@/store/auth";
 import { useI18n } from "vue-i18n";
 import UpdaterCheck from "@/components/common/UpdaterCheck.vue";
 import ToastNotification from "@/components/common/ToastNotification.vue";
+import LoadingIndicator from "./components/ui/LoadingIndicator.vue";
 
 import SideBar from "@/components/layout/SideBar.vue";
 import FooterBar from "@/components/layout/FooterBar.vue";

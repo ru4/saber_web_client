@@ -832,6 +832,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
 
 import DropDown from "@/components/ui/DropDown.vue";
 import InternalNote from "@/components/ui/InternalNote.vue";
@@ -843,6 +844,7 @@ import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
+const ui = useUiStore();
 const router = useRouter();
 const auth = useAuthStore();
 const client = ref({});
@@ -853,6 +855,7 @@ const showModal = ref(false);
 const selectedClientId = ref(null);
 const note = ref("");
 const form_errors = ref([]);
+const isLoading = ref(false);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -941,6 +944,7 @@ const creat_new_issue = async (report, is_english = false) => {
     )) !== true
   )
     return false;
+  isLoading.value = true;
 
   try {
     const issue_response = await api.post("/api/report-issue/", {
@@ -951,10 +955,13 @@ const creat_new_issue = async (report, is_english = false) => {
     report.reports_issues.forEach(function (issue) {
       issue.status = 0;
     });
+    ui.notify("تم إصدار التقرير بنجاح", "success");
 
     report.reports_issues.unshift(issue_response.data);
   } catch (error) {
     console.error("Error creating new issue:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

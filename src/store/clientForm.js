@@ -20,7 +20,7 @@ const getInitialForm = () => ({
     application_no: "",
     letter_no: "",
     office: "",
-    agent: "",
+    agent: 1,
     notes: "",
 });
 

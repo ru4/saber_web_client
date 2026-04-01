@@ -41,7 +41,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" />
               <div v-if="occupations.length" class="table-responsive">
                 <table class="table card-table table-vcenter table-striped table-hover">
@@ -216,6 +216,7 @@ import SearchBar from "@/components/ui/SearchBar.vue";
 // --- State ---
 const route = useRoute();
 const ui = useUiStore();
+const isLoading = ref(false);
 
 const occupations = ref([]);
 const dataUrl = "/api/occupation/";
@@ -227,7 +228,7 @@ const change_status = async (id, status) => {
   if ((await confirm("تغيير حالة المهنة؟")) !== true) return false;
 
   const url = dataUrl + id + "/change_status/";
-
+  ui.setLoading(true);
   try {
     await api.post(url, { status: !status });
 
@@ -237,11 +238,13 @@ const change_status = async (id, status) => {
     }
   } catch (error) {
     form_errors.value = error.response.data.fields;
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const getData = async (url) => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -253,7 +256,7 @@ const getData = async (url) => {
   } catch (error) {
     console.error("Failed to fetch occupations:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 

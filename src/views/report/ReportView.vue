@@ -32,7 +32,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="reports.length" class="table-responsive">
@@ -272,6 +272,7 @@ const dataUrl = "/api/report/";
 const pagination_data = ref(null);
 const urlArgs = ref("");
 const auth = useAuthStore();
+const isLoading = ref(false);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -296,6 +297,7 @@ const creat_new_issue = async (report, is_english = false) => {
     )) !== true
   )
     return false;
+  ui.setLoading(true);
   try {
     const issue_response = await api.post("/api/report-issue/", {
       report: report.id,
@@ -305,13 +307,16 @@ const creat_new_issue = async (report, is_english = false) => {
       issue.status = 0;
     });
     report.reports_issues.unshift(issue_response.data);
+    ui.notify({ message: "تم إصدار التقرير بنجاح", type: "success" });
   } catch {
     //
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const getData = async (url) => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -326,7 +331,7 @@ const getData = async (url) => {
   } catch (error) {
     console.error("Error fetching reports:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 

@@ -44,7 +44,7 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="ui.isLoading" />
+              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div v-if="clients && clients.length" class="table-responsive">
@@ -233,6 +233,7 @@ const clients = ref([]);
 const dataUrl = "/api/client/";
 const pagination_data = ref(null);
 const urlArgs = ref("");
+const isLoading = ref(false);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -240,7 +241,7 @@ const role = computed(() => auth.user?.role);
 // --- Actions ---
 
 const getData = async (url) => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -256,7 +257,7 @@ const getData = async (url) => {
   } catch (error) {
     console.error("Error fetching clients:", error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
