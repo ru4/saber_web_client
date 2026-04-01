@@ -11,6 +11,7 @@
 
     <div v-if="modelValue" class="mt-2 position-relative d-inline-block">
       <span
+        :key="previewUrl"
         class="avatar avatar-xl ms-2 border"
         :style="{ backgroundImage: `url(${previewUrl})` }"
       ></span>
@@ -23,10 +24,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 
 const props = defineProps({
-  modelValue: [Object, String, File], // Accepts URL string or File object
+  modelValue: [Object, String, File],
   hasError: Boolean,
 });
 
@@ -34,32 +35,48 @@ const emit = defineEmits(["update:modelValue"]);
 const fileInput = ref(null);
 const tempUrl = ref(null);
 
-// Logic to determine which URL to show
+// WATCHER: This is the fix for the Store Reset
+// If the parent sets the value to null or empty string, clear our local preview
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (!newVal) {
+      tempUrl.value = null;
+      if (fileInput.value) fileInput.value.value = "";
+    }
+  }
+);
+
 const previewUrl = computed(() => {
   if (!props.modelValue) return null;
+  // If it's a File object (newly uploaded), use the blob URL
   if (props.modelValue instanceof File) {
     return tempUrl.value;
   }
+  // If it's a String (URL from API), use it directly
   return props.modelValue;
 });
 
 const handleFileChange = (event) => {
   const file = event.target.files[0];
   if (file) {
+    // Revoke old URL to prevent memory leaks
+    if (tempUrl.value) URL.revokeObjectURL(tempUrl.value);
+
     tempUrl.value = URL.createObjectURL(file);
     emit("update:modelValue", file);
   }
 };
 
 const clearImage = () => {
+  if (tempUrl.value) URL.revokeObjectURL(tempUrl.value);
   tempUrl.value = null;
   emit("update:modelValue", null);
   if (fileInput.value) {
-    fileInput.value.value = ""; // Reset the actual input element
+    fileInput.value.value = "";
   }
 };
 </script>
-
 <style scoped>
 .avatar-xl {
   width: 4rem;

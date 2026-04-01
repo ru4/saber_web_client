@@ -2,11 +2,9 @@
   <div class="page">
     <div class="page-wrapper">
       <div class="container-xl">
-        <!-- Page title -->
         <div class="page-header d-print-none">
           <div class="row align-items-center">
             <div class="col">
-              <!-- Page pre-title -->
               <div class="page-pretitle"></div>
               <h2 v-if="form.id" class="page-title">تعديل عميل</h2>
               <h2 v-else class="page-title">إضافة عميل جديد</h2>
@@ -18,22 +16,23 @@
         <div class="container-xl">
           <div class="row row-cards">
             <div class="col-12">
-              <form v-on:submit.prevent="submitForm" class="card card-md">
-                <div v-if="form_errors" class="invalid-feedback">
+              <form @submit.prevent="handleSubmit" class="card card-md">
+                <div
+                  v-if="form_errors.non_field_errors"
+                  class="alert alert-danger mx-3 mt-3"
+                >
                   {{ form_errors.non_field_errors }}
                 </div>
+
                 <div class="card-header">
                   <h4 class="card-title">بيانات العميل</h4>
                 </div>
+
                 <div class="card-body">
-                  <div v-if="form.moderation_status == 0" class="row">
+                  <div v-if="form.moderation_status === 0" class="row">
                     <div class="col-12">
                       <div class="alert alert-info alert-dismissible" role="alert">
                         <div class="d-flex">
-                          <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
                           <div>
                             <h4 class="alert-title">تحت الموافقة</h4>
                             <div class="text-muted">
@@ -49,21 +48,15 @@
                     <div class="col-12 col-lg-6">
                       <div class="row">
                         <div class="col-12">
-                          <label class="form-label">بيانات المكتب </label>
-
-                          <fieldset
-                            class="office-details form-fieldset col-12 mb-4"
-                            ref="officeDetails"
-                          >
+                          <label class="form-label">بيانات المكتب</label>
+                          <fieldset class="office-details form-fieldset col-12 mb-4">
                             <div class="row divide-y">
                               <div class="col-12 mb-3">
                                 <label class="form-label">رقم الطلب</label>
                                 <input
-                                  autocomplete="off"
-                                  name="application_no"
-                                  class="form-control"
-                                  :class="form_errors.application_no ? 'is-invalid' : ''"
                                   v-model="form.application_no"
+                                  class="form-control"
+                                  :class="{ 'is-invalid': form_errors.application_no }"
                                   placeholder="رقم الطلب"
                                 />
                                 <div class="invalid-feedback">
@@ -73,11 +66,9 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">رقم الخطاب</label>
                                 <input
-                                  autocomplete="off"
-                                  name="letter_no"
-                                  class="form-control"
-                                  :class="form_errors.letter_no ? 'is-invalid' : ''"
                                   v-model="form.letter_no"
+                                  class="form-control"
+                                  :class="{ 'is-invalid': form_errors.letter_no }"
                                   placeholder="رقم الخطاب"
                                 />
                                 <div class="invalid-feedback">
@@ -87,49 +78,71 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">تاريخ الخطاب</label>
                                 <input
-                                  autocomplete="off"
-                                  name="letter_date"
                                   type="date"
-                                  class="form-control"
-                                  :class="form_errors.letter_date ? 'is-invalid' : ''"
                                   v-model="form.letter_date"
+                                  class="form-control"
+                                  :class="{ 'is-invalid': form_errors.letter_date }"
                                 />
                                 <div class="invalid-feedback">
                                   {{ form_errors.letter_date?.[0] }}
                                 </div>
                               </div>
-                              <!-- Use the vue-select component -->
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المكتب</label>
                                 <v-select
+                                  dir="rtl"
+                                  class="v-select-bootstrap"
                                   v-model="form.office"
                                   :options="offices"
                                   :reduce="(opt) => opt.id"
                                   label="name"
-                                  @search="searchOffices"
-                                  @option:selected="(obj) => (currentOfficeObj = obj)"
-                                  @update:modelValue="handleClearSelect($event, 'office')"
+                                  :filterable="false"
+                                  :internal-search="false"
                                   :loading="loading"
-                                />
-                                <div class="invalid-feedback">
+                                  @search="
+                                    (q) =>
+                                      handleSearch(q, '/api/office/active/', 'offices')
+                                  "
+                                  ><template #no-options="{ search, searching }">
+                                    <div v-if="searching" class="p-2">
+                                      جاري البحث عن "{{ search }}"...
+                                    </div>
+                                    <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
+                                  </template>
+                                </v-select>
+                                <div
+                                  v-if="form_errors.office"
+                                  class="text-danger small mt-1"
+                                >
                                   {{ form_errors.office?.[0] }}
                                 </div>
                               </div>
-
-                              <!-- Use the vue-select component -->
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المندوب</label>
                                 <v-select
+                                  dir="rtl"
+                                  class="v-select-bootstrap"
                                   v-model="form.agent"
                                   :options="agents"
                                   :reduce="(agent) => agent.id"
                                   label="name"
-                                  @search="searchAgents"
-                                  @option:selected="(obj) => (currentAgentObj = obj)"
-                                  @update:modelValue="handleClearSelect($event, 'agent')"
+                                  :filterable="false"
+                                  :internal-search="false"
                                   :loading="loading"
-                                />
-                                <div class="invalid-feedback">
+                                  @search="
+                                    (q) => handleSearch(q, '/api/agent/active/', 'agents')
+                                  "
+                                  ><template #no-options="{ search, searching }">
+                                    <div v-if="searching" class="p-2">
+                                      جاري البحث عن "{{ search }}"...
+                                    </div>
+                                    <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
+                                  </template>
+                                </v-select>
+                                <div
+                                  v-if="form_errors.agent"
+                                  class="text-danger small mt-1"
+                                >
                                   {{ form_errors.agent?.[0] }}
                                 </div>
                               </div>
@@ -140,20 +153,14 @@
                       <div class="row">
                         <div class="col-12">
                           <label class="form-label">ملاحظات</label>
-
                           <fieldset class="form-fieldset col-12 mb-4">
-                            <div class="row divide-y">
-                              <div class="col-12 mb-3">
-                                <textarea
-                                  class="form-control"
-                                  :class="form_errors.notes ? 'is-invalid' : ''"
-                                  v-model="form.notes"
-                                />
-
-                                <div class="invalid-feedback">
-                                  {{ form_errors.notes?.[0] }}
-                                </div>
-                              </div>
+                            <textarea
+                              v-model="form.notes"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.notes }"
+                            ></textarea>
+                            <div class="invalid-feedback">
+                              {{ form_errors.notes?.[0] }}
                             </div>
                           </fieldset>
                         </div>
@@ -167,10 +174,9 @@
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
                             <input
-                              autocomplete="off"
-                              class="form-control"
-                              :class="form_errors.name ? 'is-invalid' : ''"
                               v-model="form.name"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.name }"
                               placeholder="الأسم"
                             />
                             <div class="invalid-feedback">
@@ -180,10 +186,9 @@
                           <div class="col-12 mb-3">
                             <label class="form-label text-end">English Name</label>
                             <input
-                              autocomplete="off"
-                              class="form-control text-end"
-                              :class="form_errors.name_en ? 'is-invalid' : ''"
                               v-model="form.name_en"
+                              class="form-control text-end"
+                              :class="{ 'is-invalid': form_errors.name_en }"
                               placeholder="Name in English"
                             />
                             <div class="invalid-feedback text-end">
@@ -193,29 +198,27 @@
                           <div class="col-12 mb-3">
                             <label class="form-label">تاريخ الميلاد</label>
                             <input
-                              autocomplete="off"
                               type="date"
-                              class="form-control"
-                              :class="form_errors.dob ? 'is-invalid' : ''"
                               v-model="form.dob"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.dob }"
                             />
                             <div class="invalid-feedback">{{ form_errors.dob?.[0] }}</div>
                           </div>
                           <div class="col-6 mb-3">
                             <label class="form-label">الحالة الاجتماعية</label>
                             <select
-                              class="form-control"
-                              :class="form_errors.marital_status ? 'is-invalid' : ''"
                               v-model="form.marital_status"
-                              placeholder="الحالةالإجتماعية .."
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.marital_status }"
                             >
                               <option value="" disabled hidden>
                                 الحالة الإجتماعية ..
                               </option>
                               <option
                                 v-for="choice in marital_status_choices"
-                                :value="choice.value"
                                 :key="choice.value"
+                                :value="choice.value"
                               >
                                 {{ choice.display_name }}
                               </option>
@@ -227,15 +230,15 @@
                           <div class="col-6 mb-3">
                             <label class="form-label">الجنسية</label>
                             <select
-                              class="form-control"
-                              :class="form_errors.nationality ? 'is-invalid' : ''"
                               v-model="form.nationality"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.nationality }"
                             >
                               <option value="" disabled hidden>الجنسية ..</option>
                               <option
                                 v-for="choice in nationality_choices"
-                                :value="choice.value"
                                 :key="choice.value"
+                                :value="choice.value"
                               >
                                 {{ choice.display_name }}
                               </option>
@@ -247,28 +250,43 @@
                           <div class="col-6 mb-3">
                             <label class="form-label">المهنة</label>
                             <v-select
+                              dir="rtl"
+                              class="v-select-bootstrap"
                               v-model="form.occupation_ref"
                               :options="occupations"
                               :reduce="(opt) => opt.id"
                               label="name"
-                              @search="searchOccupations"
-                              @option:selected="(obj) => (currentOccupationObj = obj)"
-                              @update:modelValue="
-                                handleClearSelect($event, 'occupation_ref')
-                              "
+                              :filterable="false"
+                              :internal-search="false"
                               :loading="loading"
-                            />
-                            <div class="invalid-feedback">
+                              @search="
+                                (q) =>
+                                  handleSearch(
+                                    q,
+                                    '/api/occupation/active/',
+                                    'occupations'
+                                  )
+                              "
+                              ><template #no-options="{ search, searching }">
+                                <div v-if="searching" class="p-2">
+                                  جاري البحث عن "{{ search }}"...
+                                </div>
+                                <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
+                              </template>
+                            </v-select>
+                            <div
+                              v-if="form_errors.occupation_ref"
+                              class="text-danger small mt-1"
+                            >
                               {{ form_errors.occupation_ref?.[0] }}
                             </div>
                           </div>
                           <div class="col-6 mb-3">
                             <label class="form-label">رقم الهاتف</label>
                             <input
-                              autocomplete="off"
-                              class="form-control"
-                              :class="form_errors.mobile ? 'is-invalid' : ''"
                               v-model="form.mobile"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.mobile }"
                               placeholder="رقم الهاتف"
                             />
                             <div class="invalid-feedback">
@@ -281,10 +299,7 @@
                               v-model="form.photo"
                               :has-error="!!form_errors.photo"
                             />
-                            <div
-                              v-if="form_errors.photo"
-                              class="invalid-feedback d-block"
-                            >
+                            <div v-if="form_errors.photo" class="text-danger small mt-1">
                               {{ form_errors.photo[0] }}
                             </div>
                           </div>
@@ -297,10 +312,9 @@
                           <div class="col-12 col-lg-6 mb-3">
                             <label class="form-label">رقم الجواز</label>
                             <input
-                              autocomplete="off"
-                              class="form-control"
-                              :class="form_errors.passport_no ? 'is-invalid' : ''"
                               v-model="form.passport_no"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.passport_no }"
                               placeholder="رقم الجواز"
                             />
                             <div class="invalid-feedback">
@@ -310,11 +324,10 @@
                           <div class="col-12 col-lg-6 mb-3">
                             <label class="form-label">مكان الإصدار</label>
                             <select
-                              class="form-control"
-                              :class="form_errors.place_of_issue ? 'is-invalid' : ''"
                               v-model="form.place_of_issue"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.place_of_issue }"
                             >
-                              <option value="" disabled hidden>مكان الإصدار ..</option>
                               <option
                                 v-for="(option, index) in placeOfIssueOptions"
                                 :key="index"
@@ -325,14 +338,12 @@
                               <option value="other">أضف مكان اخر</option>
                             </select>
                             <input
-                              autocomplete="off"
                               v-if="
                                 form.place_of_issue === 'other' ||
                                 form.place_of_issue === customPlace
                               "
-                              class="form-control"
                               v-model="customPlace"
-                              :class="form_errors.place_of_issue ? 'is-invalid' : ''"
+                              class="form-control mt-2"
                               placeholder="ادخل مكان الاصدار ..."
                             />
                             <div class="invalid-feedback">
@@ -342,18 +353,15 @@
                           <div class="col-12 mb-3">
                             <label class="form-label">تاريخ الإصدار</label>
                             <input
-                              autocomplete="off"
                               type="date"
-                              class="form-control"
-                              :class="form_errors.date_of_issue ? 'is-invalid' : ''"
                               v-model="form.date_of_issue"
+                              class="form-control"
+                              :class="{ 'is-invalid': form_errors.date_of_issue }"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.date_of_issue?.[0] }}
                             </div>
                           </div>
-                        </div>
-                        <div class="row">
                           <div class="col-12">
                             <label class="form-label">صورة الجواز</label>
                             <ImageUpload
@@ -362,7 +370,7 @@
                             />
                             <div
                               v-if="form_errors.passport"
-                              class="invalid-feedback d-block"
+                              class="text-danger small mt-1"
                             >
                               {{ form_errors.passport[0] }}
                             </div>
@@ -375,9 +383,11 @@
 
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
-                    <a href="#" onclick="history.back()" class="btn">إلغاء</a>
+                    <button type="button" @click="router.back()" class="btn">
+                      إلغاء
+                    </button>
                     <button
-                      :disabled="!isFormChanged"
+                      :disabled="!isDirty"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
@@ -390,227 +400,164 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
     </div>
   </div>
 </template>
+
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, onMounted, watch } from "vue";
+import { useRoute, useRouter, onBeforeRouteUpdate } from "vue-router";
+import { storeToRefs } from "pinia";
 import { useUiStore } from "@/store/ui";
+import { useClientFormStore } from "@/store/clientForm";
 
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
-import * as utilis from "@/utils/utils.js";
 import api from "@/services/api";
 import ImageUpload from "@/components/common/ImageUpload.vue";
 
-// --- State ---
 const route = useRoute();
-const ui = useUiStore();
 const router = useRouter();
+const ui = useUiStore();
+const clientStore = useClientFormStore();
 
-const loading = ref(false);
-const form_errors = ref({});
-const initialForm = ref(null);
+// This is used when adding a new client, to set the default agent to المركز الرئيسي
+const DEFAULT_AGENT = { id: 1, name: "المركز الرئيسي" };
+
+// Destructuring while keeping reactivity
+const {
+  form,
+  form_errors,
+  nationality_choices,
+  marital_status_choices,
+  placeOfIssueOptions,
+  isDirty,
+  loading,
+  offices,
+  agents,
+  occupations,
+} = storeToRefs(clientStore);
 
 const customPlace = ref("");
-const placeOfIssueOptions = ref([]);
-const nationality_choices = ref([]);
-const marital_status_choices = ref([]);
 
-// Select Box Data
-const offices = ref([]);
-const agents = ref([]);
-const occupations = ref([]);
-
-// Selection Tracking Objects (to keep labels visible during search)
 const currentOfficeObj = ref(null);
 const currentAgentObj = ref(null);
 const currentOccupationObj = ref(null);
 
-const form = ref({
-  name: "",
-  name_en: "",
-  dob: "",
-  passport_no: "",
-  date_of_issue: "",
-  place_of_issue: "عدن",
-  nationality: "YE",
-  marital_status: 0,
-  occupation_ref: "",
-  occupation: "",
-  mobile: "",
-  photo: "",
-  passport: "",
-  letter_date: "",
-  application_no: "",
-  letter_no: "",
-  office: "",
-  agent: 1,
-  notes: "",
-});
+// This function handles both "Fresh enters" and "Switching while inside"
+const syncPageData = async () => {
+  const id = route.params.id;
+  await clientStore.fetchMetadata();
 
-// --- Helpers ---
-const isFormChanged = computed(() => {
-  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-});
-
-/**
- * Generic search helper for v-select
- */
-const genericSearch = async (query, endpoint, targetRef, currentObj) => {
-  if (query.length < 3) {
-    targetRef.value = currentObj.value ? [currentObj.value] : [];
-    return;
-  }
-
-  loading.value = true;
-  try {
-    const { data } = await api.get(endpoint, { params: { search: query } });
-    let results = data.results;
-
-    // Ensure currently selected item remains in the list so label stays visible
-    if (currentObj.value && !results.find((i) => i.id === currentObj.value.id)) {
-      results.push(currentObj.value);
-    }
-    targetRef.value = results;
-  } catch (e) {
-    console.error(`Search error for ${endpoint}:`, e);
-  } finally {
-    loading.value = false;
-  }
-};
-
-const searchOffices = (q) =>
-  genericSearch(q, "/api/office/active/", offices, currentOfficeObj);
-const searchAgents = (q) =>
-  genericSearch(q, "/api/agent/active/", agents, currentAgentObj);
-const searchOccupations = (q) =>
-  genericSearch(q, "/api/occupation/active/", occupations, currentOccupationObj);
-
-/**
- * Handles clearing select boxes to ensure "" is sent instead of null
- */
-const handleClearSelect = (val, fieldName, currentObjRef) => {
-  if (val === null || val === undefined) {
-    form.value[fieldName] = "";
-    if (currentObjRef) currentObjRef.value = null;
+  if (id) {
+    // We are on an Edit route: Load the client
+    await clientStore.fetchClient(id);
+    syncLabels(); // Your function to set v-select labels
   } else {
-    // Optional: Update currentObjRef if you want to track selection for label persistence
-    // currentObjRef.value = ... (logic to find object in options)
+    // We are on the Add route: Wipe everything clean
+    clientStore.$reset();
+
+    // Set defaults if needed (like agent=1)
+    currentAgentObj.value = { ...DEFAULT_AGENT };
+    clientStore.form.agent = DEFAULT_AGENT.id;
+    agents.value = [{ ...DEFAULT_AGENT }];
+
+    // Also clear your local UI refs
+    currentOfficeObj.value = null;
+    currentAgentObj.value = null;
+    currentOccupationObj.value = null;
+    customPlace.value = "";
   }
 };
 
-// --- Form Actions ---
-const submitForm = async () => {
-  form_errors.value = {};
+onMounted(() => {
+  syncPageData();
+});
 
-  // Create payload copy to avoid mutating UI state
-  const payload = { ...form.value };
+/**
+ * Syncs the v-select labels when data is loaded from API
+ */
+const syncLabels = () => {
+  customPlace.value = "";
 
-  // Sanitize dates
-  payload.date_of_issue = utilis.removeTime(payload.date_of_issue);
-  payload.dob = utilis.removeTime(payload.dob);
-  payload.letter_date = utilis.removeTime(payload.letter_date);
-
-  // Handle "Other" place of issue
-  if (payload.place_of_issue === "other") {
-    if (!customPlace.value.trim()) {
-      form_errors.value.place_of_issue = ["يرجى إدخال المكان"];
-      return;
-    }
-    payload.place_of_issue = customPlace.value;
+  if (form.value.office_name) {
+    currentOfficeObj.value = { id: form.value.office, name: form.value.office_name };
+    offices.value = [currentOfficeObj.value];
   }
+  if (form.value.agent_name) {
+    currentAgentObj.value = { id: form.value.agent, name: form.value.agent_name };
+    agents.value = [currentAgentObj.value];
+  }
+  if (form.value.occupation_name) {
+    currentOccupationObj.value = {
+      id: form.value.occupation_ref,
+      name: form.value.occupation_name,
+    };
+    occupations.value = [currentOccupationObj.value];
+  }
+};
 
-  // Final Cleanup: Force select fields to "" if null, and remove old file strings
-  ["office", "agent", "occupation_ref"].forEach((key) => {
-    if (!payload[key]) payload[key] = "";
-  });
-
-  // Handle file fields: if it's a string, it means no change, so remove it from payload to avoid re-uploading
-  const handleFileField = (key) => {
-    if (typeof payload[key] === "string") {
-      delete payload[key]; // No change, don't send anything
-    } else if (payload[key] === null) {
-      payload[key] = ""; // This usually tells the backend to clear the file
-    }
-    // If it's a File object, it stays as is to be uploaded
-  };
-
-  handleFileField("photo");
-  handleFileField("passport");
-
-  const isUpdate = !!payload.id;
-  const method = isUpdate ? api.put : api.post;
-  const url = isUpdate ? `/api/client/${payload.id}/` : `/api/client/`;
-
-  try {
-    await method(url, payload, { headers: { "Content-Type": "multipart/form-data" } });
+const handleSubmit = async () => {
+  const result = await clientStore.submit(customPlace.value);
+  if (result.success) {
     ui.notify({
-      message: isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
+      message: result.isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
       type: "success",
     });
     router.replace({ name: "client" });
-  } catch (error) {
-    if (error.response?.data?.fields) {
-      form_errors.value = error.response.data.fields;
-    }
   }
 };
 
-const getData = async () => {
-  // Parallel fetch for initial data
-  const [choices, options] = await Promise.all([
-    api.get(`/api/place-of-issue-choices/`),
-    api.options("/api/client/"),
-  ]);
-
-  placeOfIssueOptions.value = choices.data;
-  if (options?.data?.actions?.POST) {
-    nationality_choices.value = options.data.actions.POST.nationality.choices;
-    marital_status_choices.value = options.data.actions.POST.marital_status.choices;
-  }
-
-  if (form.value.id) {
-    const { data } = await api.get(`/api/client/${form.value.id}/`);
-    form.value = data;
-
-    // Map related objects for v-select labels
-    const relationships = [
-      { id: data.office, name: data.office_name, ref: currentOfficeObj, list: offices },
-      { id: data.agent, name: data.agent_name, ref: currentAgentObj, list: agents },
-      {
-        id: data.occupation_ref,
-        name: data.occupation_name,
-        ref: currentOccupationObj,
-        list: occupations,
-      },
-    ];
-
-    relationships.forEach((rel) => {
-      if (rel.id) {
-        const obj = { id: rel.id, name: rel.name };
-        rel.ref.value = obj;
-        rel.list.value = [obj];
-      }
-    });
-
-    // Handle place of issue logic
-    const exists = placeOfIssueOptions.value.some((o) => o.value === data.place_of_issue);
-    if (!exists && data.place_of_issue) {
-      placeOfIssueOptions.value.push({
-        value: data.place_of_issue,
-        label: data.place_of_issue,
-      });
-    }
-  }
+const handleSearch = (query, endpoint, stateKey) => {
+  clientStore.searchData(query, endpoint, stateKey);
 };
 
-onMounted(async () => {
-  form.value.id = route.params.id;
-  await getData();
-  initialForm.value = JSON.parse(JSON.stringify(form.value));
-});
+watch(
+  () => route.path,
+  () => {
+    syncPageData();
+  }
+);
 </script>
+<style scoped>
+/* Custom styling to make v-select look like a Bootstrap form-control */
+:deep(.vs__dropdown-toggle) {
+  border: 1px solid #dadcde; /* Standard Bootstrap/Tabler border color */
+  border-radius: 4px;
+  background: #ffffff;
+  min-height: 36px; /* Matches standard Bootstrap input height */
+
+  padding: 0 4px 4px 4px; /* Internal spacing for the box */
+  direction: rtl; /* Forces the browser to handle RTL layout for the icons */
+}
+
+/* Fix the search input alignment */
+:deep(.vs__search) {
+  margin: 4px 8px 0 0 !important; /* Matches the selected text padding */
+  text-align: right;
+}
+
+/* Align the text to the right for Arabic (RTL) */
+:deep(.vs__selected) {
+  margin: 4px 8px 0 0 !important; /* 8px padding on the right */
+  padding: 0;
+  text-align: right;
+  width: 100%;
+}
+
+/* Match the focus state blue glow */
+:deep(.vs--open .vs__dropdown-toggle) {
+  border-color: #90b1e1;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(32, 107, 196, 0.25);
+}
+
+/* Remove the default v-select border when open to prevent "double borders" */
+:deep(.vs__dropdown-menu) {
+  border: 1px solid #dadcde;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+}
+:deep(.vs__actions) {
+  padding: 0 4px 0 8px; /* Moves the icons slightly away from the left edge */
+}
+</style>
