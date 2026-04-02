@@ -32,6 +32,8 @@
                     </tr>
                   </thead>
                   <tbody>
+                    <LoadingIndicator :active="isLoading" />
+
                     <tr v-for="client in clients" :key="client.id">
                       <td>
                         <div class="d-flex align-items-center">
@@ -138,12 +140,6 @@
   </div>
 </template>
 
-<style>
-.users .dropdown-menu {
-  inset: auto auto 0px 0px;
-}
-</style>
-
 <script setup>
 import { ref, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
@@ -151,25 +147,27 @@ import { useUiStore } from "@/store/ui";
 import { formate_datetime } from "@/utils/utils.js";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
-const uiStore = useUiStore();
+const ui = useUiStore();
 const clients = ref([]);
 const dataUrl = "/api/client/blocked_clients/";
 const searchUrl = "/admin/block-list/";
 const pagination_data = ref(null);
 const msg = ref(""); // Define msg as a reactive variable
 const form_errors = ref({}); // Define form_errors as a reactive variable
-
+const isLoading = ref(false);
 // --- Actions ---
 
 /**
  * Fetches the list of blocked clients
  */
 const getData = async (url) => {
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     clients.value = response.data.results;
@@ -178,6 +176,8 @@ const getData = async (url) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Fetch Data Error:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -189,7 +189,7 @@ const unblock_client = async (id) => {
   if (!isConfirmed) return false;
 
   const url = `/api/client/${id}/unblock/`;
-
+  ui.setLoading(true);
   try {
     // Use await directly instead of .then()
     await api.post(url, { status: 1 });
@@ -199,7 +199,7 @@ const unblock_client = async (id) => {
     clients.value = clients.value.filter((client) => client.id !== id);
 
     // Optional: notify success
-    uiStore.notify("تم إلغاء حظر العميل بنجاح");
+    ui.notify("تم إلغاء حظر العميل بنجاح");
   } catch (error) {
     // If the request fails, the code jumps here
     if (error.response?.data) {
@@ -207,6 +207,8 @@ const unblock_client = async (id) => {
       msg.value = error.response.data.detail || "فشل إلغاء الحظر";
     }
     console.error("Unblock Error:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

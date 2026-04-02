@@ -20,6 +20,8 @@
           <div class="row row-cards">
             <div class="col-12">
               <form v-on:submit.prevent="submitForm" class="card">
+                <LoadingIndicator :active="isLoading" />
+
                 <div v-if="form_errors" class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
@@ -658,6 +660,7 @@ import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 import { useUiStore } from "@/store/ui";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 import * as utilis from "@/utils/utils.js";
 import api from "@/services/api";
@@ -672,7 +675,7 @@ const form_errors = ref({});
 const post_method = ref(api.post);
 const url = ref(`/api/report/`);
 const initialForm = ref(null);
-
+const isLoading = ref(false);
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
 import { ROLES } from "@/constants.js";
@@ -695,6 +698,7 @@ const editAttachment = (event) => {
 };
 
 const submitForm = async () => {
+  ui.setLoading(true);
   const headers = { "Content-Type": "multipart/form-data" };
   if (form.value.report_date)
     form.value.report_date = utilis.removeTime(form.value.report_date);
@@ -710,32 +714,41 @@ const submitForm = async () => {
     router.replace({ name: "report" });
   } catch (error) {
     form_errors.value = error.response.data.fields;
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const getData = async () => {
-  if (form.value.id) {
-    const response = await api.get(`/api/report/${form.value.id}/`);
-    if (response) form.value = response.data;
-    post_method.value = api.put;
-    url.value = `/api/report/${form.value.report_uid}/`;
-  } else if (form.value.height_blood_sample_uid) {
-    const defaultResponse = await api.get("/api/report-default-values/");
-    const defaultValueObj = defaultResponse.data;
-    for (const [key, value] of Object.entries(defaultValueObj)) {
-      form.value[key] = value;
-    }
+  isLoading.value = true;
+  try {
+    if (form.value.id) {
+      const response = await api.get(`/api/report/${form.value.id}/`);
+      if (response) form.value = response.data;
+      post_method.value = api.put;
+      url.value = `/api/report/${form.value.report_uid}/`;
+    } else if (form.value.height_blood_sample_uid) {
+      const defaultResponse = await api.get("/api/report-default-values/");
+      const defaultValueObj = defaultResponse.data;
+      for (const [key, value] of Object.entries(defaultValueObj)) {
+        form.value[key] = value;
+      }
 
-    const sampleResponse = await api.get(
-      `/api/sample/${form.value.height_blood_sample_uid}/`
-    );
-    if (sampleResponse) {
-      form.value.report_date = utilis.get_date(sampleResponse.data.created);
-      form.value.sample_data = sampleResponse.data;
-    }
+      const sampleResponse = await api.get(
+        `/api/sample/${form.value.height_blood_sample_uid}/`
+      );
+      if (sampleResponse) {
+        form.value.report_date = utilis.get_date(sampleResponse.data.created);
+        form.value.sample_data = sampleResponse.data;
+      }
 
-    post_method.value = api.post;
-    url.value = `/api/report/`;
+      post_method.value = api.post;
+      url.value = `/api/report/`;
+    }
+  } catch (error) {
+    console.error("Failed to fetch Data:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

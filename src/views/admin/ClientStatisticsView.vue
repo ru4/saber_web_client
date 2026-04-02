@@ -123,6 +123,8 @@
                     </tr>
                   </thead>
                   <tbody>
+                    <LoadingIndicator :active="isLoading" />
+
                     <tr v-for="(client, index) in clients" :key="client.id">
                       <td class="text-muted">
                         {{ client.index || index + 1 }}
@@ -228,6 +230,8 @@ import { ref, watch, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+
 import { formate_datetime, debounce } from "@/utils/utils.js";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
@@ -246,6 +250,7 @@ const date_to = ref(formate_datetime(new Date()));
 const dataUrl = "/api/client-by/";
 const pagination_data = ref(null);
 const clients = ref([]);
+const isLoading = ref(false);
 
 // --- Actions ---
 
@@ -265,6 +270,7 @@ const onfilterClick = () => {
 
 const getData = async (queryString) => {
   // Ensure we don't double up the "?"
+  isLoading.value = true;
   const finalUrl = queryString.startsWith("?") ? queryString : `?${queryString}`;
   try {
     const response = await api.get(dataUrl + finalUrl);
@@ -276,6 +282,8 @@ const getData = async (queryString) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Fetch error:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

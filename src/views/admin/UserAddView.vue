@@ -19,6 +19,8 @@
           <div class="row row-cards">
             <div class="col-12 col-lg-6">
               <form v-on:submit.prevent="submitForm" class="card card-md">
+                <LoadingIndicator :active="isLoading" />
+
                 <div v-if="form_errors" class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
@@ -171,7 +173,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -180,7 +181,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useUiStore } from "@/store/ui";
-
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import api from "@/services/api";
 
 // --- State ---
@@ -204,7 +205,7 @@ const form = ref({
 
 const form_errors = ref([]);
 const initialForm = ref(null);
-
+const isLoading = ref(false);
 // --- Helpers ---
 const isFormChanged = computed(() => {
   return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
@@ -237,9 +238,15 @@ const submitForm = async () => {
 };
 
 const getData = async () => {
-  if (form.value.id) {
+  if (!form.value.id) return;
+  isLoading.value = true;
+  try {
     const response = await api.get(`/api/user/${form.value.id}/`);
     if (response) form.value = response.data;
+  } catch (error) {
+    console.error("Failed to fetch User:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

@@ -93,6 +93,8 @@
                     </tr>
                   </thead>
                   <tbody>
+                    <LoadingIndicator :active="isLoading" />
+
                     <tr v-for="log in logs" :key="log.id">
                       <td>
                         <div class="d-flex align-items-center">
@@ -160,6 +162,7 @@ import { ref, watch, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import { formate_datetime } from "@/utils/utils.js";
 import api from "@/services/api";
 
@@ -174,6 +177,7 @@ const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000
 const date_to = ref(formate_datetime(new Date()));
 const dataUrl = "/api/activity/";
 const pagination_data = ref(null);
+const isLoading = ref(false);
 
 // --- Actions ---
 const onfilterClick = () => {
@@ -191,6 +195,7 @@ const onfilterClick = () => {
 
 const getData = async (queryString) => {
   // Ensure we have a leading '?' if it's not empty
+  isLoading.value = true;
   const cleanArgs =
     queryString && !queryString.startsWith("?") ? `?${queryString}` : queryString;
 
@@ -204,6 +209,8 @@ const getData = async (queryString) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Failed to load activity logs", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 

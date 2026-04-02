@@ -88,7 +88,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -123,7 +122,7 @@ const isFormChanged = computed(() => {
 const submitForm = async () => {
   let post_method = api.post;
   let url = `/api/sample/`;
-
+  ui.setLoading(true);
   if (form.value.blood_test_uid) {
     post_method = api.put;
     url = `/api/sample/${form.value.blood_test_uid}/`;
@@ -142,6 +141,8 @@ const submitForm = async () => {
     });
   } catch (error) {
     form_errors.value = error.response.data.fields;
+  } finally {
+    ui.setLoading(false);
   }
 };
 

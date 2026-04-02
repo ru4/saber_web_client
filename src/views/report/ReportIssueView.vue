@@ -595,12 +595,14 @@ td {
 <script setup>
 import { ref, reactive, onMounted } from "vue";
 import { useRoute } from "vue-router";
+import { useUiStore } from "@/store/ui";
 import VueQrcode from "vue-qrcode";
 import { get_issue_uid } from "@/utils/utils.js";
 import api from "@/services/api";
 
 // --- State ---
 const route = useRoute();
+const ui = useUiStore();
 
 // Reactive state
 const issue = reactive({
@@ -629,6 +631,7 @@ const allow_photo = ref(true);
 
 // --- Actions ---
 const getData = async () => {
+  ui.setLoading(true);
   try {
     const response = await api.get(
       `/api/report-issue/${issue_uid.value}/?pin=${pin.value}`
@@ -643,7 +646,9 @@ const getData = async () => {
       Object.assign(issue, response.data);
     }
   } catch {
-    //
+    console.error("Failed to fetch the report:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 

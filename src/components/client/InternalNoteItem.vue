@@ -102,10 +102,3 @@ const change_status = async () => {
   }
 };
 </script>
-
-<style scoped>
-.dropdown-item,
-.dropdown-menu {
-  min-width: auto;
-}
-</style>

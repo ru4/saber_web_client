@@ -67,7 +67,7 @@ import { useUiStore } from "@/store/ui";
 import { useAuthStore } from "@/store/auth";
 // --- State ---
 const router = useRouter();
-const uiStore = useUiStore();
+const ui = useUiStore();
 const auth = useAuthStore();
 
 const password = ref("");
@@ -81,14 +81,14 @@ const changePassword = async () => {
     return;
   }
   form_errors.value = {};
-
+  ui.setLoading(true);
   try {
     const response = await api.post("/api/users/change-password/", {
       password: password.value,
       password2: password2.value,
     });
 
-    uiStore.notify(response.data.detail);
+    ui.notify(response.data.detail);
 
     // Give user a moment to see the success message, then redirect
     auth.clearPasswordFlag();
@@ -98,6 +98,8 @@ const changePassword = async () => {
     if (error.response?.data) {
       form_errors.value = error.response.data.fields;
     }
+  } finally {
+    ui.setLoading(false);
   }
 };
 </script>

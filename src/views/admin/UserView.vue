@@ -44,12 +44,10 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <!-- <div class="card-header"> -->
-              <!-- <h3 class="card-title">العملاء</h3> -->
-              <!-- </div> -->
               <SearchBar :dataUrl="dataUrl" />
-
               <div class="table-responsive">
+                <LoadingIndicator :active="isLoading" />
+
                 <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
@@ -171,7 +169,8 @@
 
                                 <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"></path>
                               </svg>
-                              سجل الحركة
+
+                              <span class="ms-2">سجل الحركة</span>
                             </button>
 
                             <button
@@ -205,7 +204,7 @@
 
                                 <line x1="17" y1="13" x2="21" y2="13"></line>
                               </svg>
-                              إعادة تعيين 2FA
+                              <span class="ms-2">إعادة تعيين 2FA </span>
                             </button>
 
                             <button
@@ -237,11 +236,13 @@
 
                                 <rect x="8" y="8" width="8" height="8" rx="1"></rect>
                               </svg>
-                              {{
-                                user.must_change_password
-                                  ? "تغيير المرور مفعل"
-                                  : "إجبار تغيير المرور"
-                              }}
+                              <span class="ms-2">
+                                {{
+                                  user.must_change_password
+                                    ? "تغيير المرور مفعل"
+                                    : "إجبار تغيير المرور"
+                                }}</span
+                              >
                             </button>
                           </DropDown>
                         </div>
@@ -260,50 +261,46 @@
   </div>
 </template>
 
-<style>
-.users .dropdown-menu {
-  inset: auto auto 0px 0px;
-}
-</style>
-
 <script setup>
 import { ref, watch, nextTick } from "vue";
 import { useUiStore } from "@/store/ui";
 import { useRoute } from "vue-router";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
-
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import DropDown from "@/components/ui/DropDown.vue";
 import { formate_datetime } from "@/utils/utils.js";
 import api from "@/services/api";
 
 // --- State ---
-const uiStore = useUiStore();
+const ui = useUiStore();
 const route = useRoute();
 const users = ref([]);
 const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
 const pagination_data = ref(null);
 
 const form_errors = ref([]);
+const isLoading = ref(false);
 
 // --- Actions ---
 const force_change_password = async (user) => {
-  // 1. Native or custom confirmation
   const isConfirmed = await confirm(
     "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
   );
 
   if (isConfirmed !== true) return false;
+  ui.setLoading(true);
 
-  // 2. Use the 'api' instance we configured
-  // Assuming dataUrl is something like '/api/users/'
-  await api.post(`${dataUrl}${user.id}/force_password_change/`);
+  try {
+    await api.post(`${dataUrl}${user.id}/force_password_change/`);
 
-  // 3. Success: Update the local user object immediately
-  // This provides instant UI feedback (disabling the button)
-  user.must_change_password = true;
-
-  uiStore.notify("تم تحديث حالة المستخدم بنجاح");
+    user.must_change_password = true;
+    ui.notify("تم تحديث حالة المستخدم بنجاح");
+  } catch (error) {
+    console.error("Password Reset Error:", error);
+  } finally {
+    ui.setLoading(false);
+  }
 };
 
 /**
@@ -312,22 +309,18 @@ const force_change_password = async (user) => {
 const reset2fa = async (user) => {
   const isConfirmed = await confirm("سيتم اعادة ضبط جهاز التحقق بخطوتين!");
   if (!isConfirmed) return false;
+  ui.setLoading(true);
 
   try {
-    // Logic: We send a patch to the user endpoint with reset2fa instruction
     await api.post(`${dataUrl}${user.id}/reset_2fa/`);
 
-    // Success: Update the local UI state immediately
     user.two_step_ver = false;
 
-    // If you have a notification system:
-    uiStore.notify("تم إعادة ضبط التحقق بخطوتين بنجاح");
+    ui.notify("تم إعادة ضبط التحقق بخطوتين بنجاح");
   } catch (error) {
-    // Handle error directly from the response
-    if (error.response?.data) {
-      form_errors.value = error.response.data.fields;
-    }
     console.error("2FA Reset Error:", error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 
@@ -336,6 +329,7 @@ const reset2fa = async (user) => {
  */
 
 const getData = async (url) => {
+  isLoading.value = true;
   try {
     const response = await api.get(url);
     if (response && response.data) {
@@ -347,6 +341,8 @@ const getData = async (url) => {
     }
   } catch (error) {
     console.error("Failed to fetch users:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 // --- Lifecycle ---

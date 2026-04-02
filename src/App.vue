@@ -129,8 +129,4 @@ onMounted(async () => {
 .flex-nowrap {
   justify-content: flex-end;
 }
-
-.dropdown-menu {
-  left: 0;
-}
 </style>

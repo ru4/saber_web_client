@@ -116,8 +116,10 @@ import { ref, onMounted, nextTick } from "vue";
 import AuthService from "@/services/AuthService.js";
 import VueQrcode from "vue-qrcode";
 import { useAuthStore } from "@/store/auth";
+import { useUiStore } from "@/store/ui";
 
 const auth = useAuthStore();
+const ui = useUiStore();
 
 // --- State ---
 const username = ref("");
@@ -143,7 +145,7 @@ const handleError = (error) => {
 const login = async () => {
   await auth.logoutAll();
   form_errors.value = {};
-
+  ui.setLoading(true);
   try {
     const response = await AuthService.login({
       username: username.value,
@@ -161,10 +163,13 @@ const login = async () => {
     }
   } catch (error) {
     handleError(error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const verifyTotp = async () => {
+  ui.setLoading(true);
   try {
     const response = await AuthService.verifyTotp({
       pre_auth_token: preAuthToken.value,
@@ -173,10 +178,13 @@ const verifyTotp = async () => {
     await auth.finalizeLogin(response.data);
   } catch (error) {
     handleError(error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const addDevice = async () => {
+  ui.setLoading(true);
   try {
     const response = await AuthService.setupTotp(preAuthToken.value);
     qr.value = response.data.config_url;
@@ -186,10 +194,13 @@ const addDevice = async () => {
     otpInput.value?.focus();
   } catch (error) {
     handleError(error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 
 const confirmSetup = async () => {
+  ui.setLoading(true);
   try {
     const response = await AuthService.confirmTotpSetup({
       pre_auth_token: preAuthToken.value,
@@ -198,6 +209,8 @@ const confirmSetup = async () => {
     await auth.finalizeLogin(response.data);
   } catch (error) {
     handleError(error);
+  } finally {
+    ui.setLoading(false);
   }
 };
 </script>

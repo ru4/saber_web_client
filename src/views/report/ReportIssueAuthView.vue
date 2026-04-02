@@ -98,12 +98,14 @@ input::-webkit-inner-spin-button {
 <script setup>
 import { ref, computed, onMounted, watchEffect, nextTick } from "vue";
 import { useRouter } from "vue-router";
+import { useUiStore } from "@/store/ui";
 import { useReportsStore } from "@/store/reports";
 import api from "@/services/api";
 
 // --- State ---
 const router = useRouter();
 const reportsStore = useReportsStore();
+const ui = useUiStore();
 
 // for focus
 const issueUidInput = ref(null);
@@ -142,7 +144,7 @@ const submitForm = async () => {
     form_errors.value.detail = "الكود ورمز التحقق لايمكن ان يكونا فارغين!";
     return;
   }
-
+  ui.setLoading(true);
   const authReportPin = form.value.pin;
   try {
     const response = await api.post(
@@ -154,6 +156,8 @@ const submitForm = async () => {
     issue.value = response.data;
   } catch (error) {
     form_errors.value = error.response.data.fields;
+  } finally {
+    ui.setLoading(false);
   }
 };
 

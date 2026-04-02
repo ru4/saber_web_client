@@ -33,6 +33,8 @@
                     </tr>
                   </thead>
                   <tbody>
+                    <LoadingIndicator :active="isLoading" />
+
                     <ModerationItem
                       v-for="moderation_object in moderation_objects"
                       :key="moderation_object.id"
@@ -100,6 +102,7 @@ import { useRoute } from "vue-router";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import ModerationItem from "@/components/moderation/ModerationItem.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import api from "@/services/api";
 
 // --- State ---
@@ -108,9 +111,11 @@ const moderation_objects = ref([]);
 const pagination_data = ref(null);
 const contentType = ref(null);
 const objectId = ref(null);
+const isLoading = ref(false);
 
 // --- Actions ---
 const getData = async () => {
+  isLoading.value = true;
   contentType.value = route.params.content_type_id;
   objectId.value = route.params.object_id;
 
@@ -136,6 +141,8 @@ const getData = async () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     console.error("Moderation fetch error:", error);
+  } finally {
+    isLoading.value = false;
   }
 };
 
