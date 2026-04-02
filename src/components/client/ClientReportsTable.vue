@@ -1,4 +1,5 @@
 <template>
+  <LoadingIndicator :active="isLoading" />
   <div class="table-responsive">
     <table class="table card-table table-vcenter table-striped table-hover">
       <thead>
@@ -204,6 +205,7 @@ import { useAuthStore } from "@/store/auth";
 import { ROLES } from "@/constants.js";
 
 import api from "@/services/api";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const router = useRouter();
 const ui = useUiStore();
@@ -253,7 +255,7 @@ const handleCreateNewIssue = async (report, isEnglish = false) => {
   )
     return false;
 
-  isLoading.value = true;
+  ui.setLoading(true);
 
   try {
     const issueResponse = await api.post("/api/report-issue/", {
@@ -270,7 +272,7 @@ const handleCreateNewIssue = async (report, isEnglish = false) => {
   } catch (error) {
     console.error("Error creating new issue:", error);
   } finally {
-    isLoading.value = false;
+    ui.setLoading(false);
   }
 };
 
