@@ -497,7 +497,7 @@ const syncLabels = () => {
 };
 
 const handleSubmit = async () => {
-  ui.setSubmitting(true);
+  ui.setLoading(true);
   try {
     const result = await clientStore.submit(customPlace.value);
     if (result.success) {
@@ -510,7 +510,7 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error("Error submitting client form:", error);
   } finally {
-    ui.setSubmitting(false);
+    ui.setLoading(false);
   }
 };
 

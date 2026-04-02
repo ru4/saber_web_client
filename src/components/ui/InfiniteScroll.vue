@@ -1,7 +1,5 @@
 <template>
-  <tbody>
-    <slot v-for="item in items" :key="item.id" :item="item"></slot>
-  </tbody>
+  <slot v-for="item in items" :key="item.id" :item="item"></slot>
   <LoadingIndicator :active="isLoading" :fullScreen="false" />
 </template>
 
@@ -48,7 +46,6 @@ const loadItems = async () => {
     const response = await api.get(props.apiEndpoint, {
       params: {
         offset: offset.value,
-        id: props.id,
       },
     });
     const data = response.data;

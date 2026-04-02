@@ -465,12 +465,44 @@
                     <h4 class="card-title">فحوصات العميل</h4>
                   </div>
                   <div class="card-body p-0">
-                    <ClientReportsTable
-                      :reports="reports"
-                      :show-report-uid="false"
-                      :can-create-issue-ar="!!client.name"
-                      :can-create-issue-en="!!client.name_en"
-                    />
+                    <div class="row">
+                      <div class="col-12">
+                        <div
+                          class="client-logs-table table-responsive"
+                          ref="reportsScrollContainer"
+                        >
+                          <table
+                            class="table card-table table-vcenter table-striped table-hover"
+                          >
+                            <thead>
+                              <tr>
+                                <th class="w-1 text-center">الحالة</th>
+
+                                <th class="text-center">كود العينة</th>
+                                <th class="text-center">تاريخ الفحص</th>
+                                <th class="text-center">التقارير الصادرة</th>
+                                <th class="w-1 text-end">الإجراءات</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <infinite-scroll
+                                :api-endpoint="`/api/report/?report_client=${clientID}`"
+                                :container="$refs.reportsScrollContainer"
+                              >
+                                <template v-slot="{ item }">
+                                  <ClientReportsTable
+                                    :report="item"
+                                    :show-report-uid="false"
+                                    :can-create-issue-ar="!!client.name"
+                                    :can-create-issue-en="!!client.name_en"
+                                  />
+                                </template>
+                              </infinite-scroll>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -498,58 +530,59 @@
                                 <th class="w-1 text-center">التاريخ</th>
                               </tr>
                             </thead>
-                            <infinite-scroll
-                              api-endpoint="/api/client-logs/"
-                              :id="clientID"
-                              :container="$refs.scrollContainer"
-                            >
-                              <template v-slot="{ item }">
-                                <tr>
-                                  <td class="text-nowrap">
-                                    <div class="d-flex align-items-center">
-                                      <span class="avatar avatar-xs me-2 bg-muted-lt">
-                                        {{ item.actor?.charAt(0) || "U" }}
-                                      </span>
-                                      <div class="font-weight-medium">
-                                        {{ item.actor }}
+                            <tbody>
+                              <infinite-scroll
+                                :api-endpoint="`/api/activity/?target_object_id=${clientID}`"
+                                :container="$refs.scrollContainer"
+                              >
+                                <template v-slot="{ item }">
+                                  <tr>
+                                    <td class="text-nowrap">
+                                      <div class="d-flex align-items-center">
+                                        <span class="avatar avatar-xs me-2 bg-muted-lt">
+                                          {{ item.actor?.charAt(0) || "U" }}
+                                        </span>
+                                        <div class="font-weight-medium">
+                                          {{ item.actor }}
+                                        </div>
                                       </div>
-                                    </div>
-                                  </td>
+                                    </td>
 
-                                  <td>
-                                    <div class="text-dark">
-                                      <span class="fw-bold text-muted">{{
-                                        item.verb
-                                      }}</span>
-                                    </div>
-                                    <div class="text-muted small mt-1">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="icon icon-inline me-1"
-                                        width="24"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        stroke-width="2"
-                                        stroke="currentColor"
-                                        fill="none"
+                                    <td>
+                                      <div class="text-dark">
+                                        <span class="fw-bold text-muted">{{
+                                          item.verb
+                                        }}</span>
+                                      </div>
+                                      <div class="text-muted small mt-1">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          class="icon icon-inline me-1"
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          stroke-width="2"
+                                          stroke="currentColor"
+                                          fill="none"
+                                        >
+                                          <path d="M12 8l0 4l2 2" />
+                                          <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
+                                        </svg>
+                                        منذ {{ item.timesince }}
+                                      </div>
+                                    </td>
+
+                                    <td class="text-nowrap text-center">
+                                      <div
+                                        class="text-muted small d-flex align-items-center justify-content-center"
                                       >
-                                        <path d="M12 8l0 4l2 2" />
-                                        <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
-                                      </svg>
-                                      منذ {{ item.timesince }}
-                                    </div>
-                                  </td>
-
-                                  <td class="text-nowrap text-center">
-                                    <div
-                                      class="text-muted small d-flex align-items-center justify-content-center"
-                                    >
-                                      {{ formate_datetime(item.timestamp) }}
-                                    </div>
-                                  </td>
-                                </tr>
-                              </template>
-                            </infinite-scroll>
+                                        {{ formate_datetime(item.timestamp) }}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                </template>
+                              </infinite-scroll>
+                            </tbody>
                           </table>
                         </div>
                       </div>
@@ -603,7 +636,6 @@ const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const client = ref({});
-const reports = ref([]);
 const height_blood_samples = ref([]);
 
 const showModal = ref(false);
@@ -628,25 +660,12 @@ const open_sample_code = (sample) => {
 const getData = async () => {
   try {
     const response = await api.get(`/api/client/${client.value.id}/`);
-    let height_blood_samples_response;
-    let reports_response;
 
-    if (role.value == ROLES.ADMIN || role.value == ROLES.DOCTOR) {
-      reports_response = await api.get(`/api/report/?report_client=${client.value?.id}`);
-    }
-
-    if (
-      role.value == ROLES.ADMIN ||
-      role.value == ROLES.DOCTOR ||
-      role.value == ROLES.LAB
-    ) {
-      height_blood_samples_response = await api.get(
-        `/api/sample/?client=${client.value?.id}`
-      );
-    }
+    const height_blood_samples_response = await api.get(
+      `/api/sample/?client=${client.value?.id}`
+    );
 
     if (response) client.value = response.data;
-    if (reports_response) reports.value = reports_response.data.results;
     if (height_blood_samples_response)
       height_blood_samples.value = height_blood_samples_response.data.results;
   } catch (error) {
@@ -680,7 +699,7 @@ const confirmBlock = async () => {
 };
 
 const get_last_date_tests = () => {
-  return reports.value[0]?.report_date;
+  return client.value.last_report_date;
 };
 
 const get_letter_date = () => {

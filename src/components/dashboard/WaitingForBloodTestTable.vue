@@ -12,44 +12,46 @@
                 <th class="text-center">تاريخ التسجيل</th>
               </tr>
             </thead>
-            <infinite-scroll
-              api-endpoint="/api/client-without-bloodtest/"
-              :container="scrollContainer"
-            >
-              <template v-slot="{ item }">
-                <tr
-                  class="cursor-pointer"
-                  @click="
-                    $router.push({
-                      name: 'detail_client',
-                      params: { id: item.id },
-                    })
-                  "
-                >
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <span
-                        class="avatar avatar-sm me-2"
-                        :style="{ backgroundImage: `url(${item.photo})` }"
-                      >
-                        <span v-if="!item.photo">{{ item.name?.charAt(0) }}</span>
-                      </span>
-                      <div class="font-weight-medium">{{ item.name }}</div>
-                    </div>
-                  </td>
-                  <td class="text-center">
-                    <code class="text-muted fw-bold font-monospace">{{
-                      item.passport_no
-                    }}</code>
-                  </td>
-                  <td class="text-center">
-                    <div class="text-muted small">
-                      {{ get_date(item.created) }}
-                    </div>
-                  </td>
-                </tr>
-              </template>
-            </infinite-scroll>
+            <tbody>
+              <infinite-scroll
+                api-endpoint="/api/client-without-bloodtest/"
+                :container="scrollContainer"
+              >
+                <template v-slot="{ item }">
+                  <tr
+                    class="cursor-pointer"
+                    @click="
+                      $router.push({
+                        name: 'detail_client',
+                        params: { id: item.id },
+                      })
+                    "
+                  >
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <span
+                          class="avatar avatar-sm me-2"
+                          :style="{ backgroundImage: `url(${item.photo})` }"
+                        >
+                          <span v-if="!item.photo">{{ item.name?.charAt(0) }}</span>
+                        </span>
+                        <div class="font-weight-medium">{{ item.name }}</div>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      <code class="text-muted fw-bold font-monospace">{{
+                        item.passport_no
+                      }}</code>
+                    </td>
+                    <td class="text-center">
+                      <div class="text-muted small">
+                        {{ get_date(item.created) }}
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </infinite-scroll>
+            </tbody>
           </table>
         </div>
       </div>

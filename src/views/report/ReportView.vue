@@ -20,13 +20,29 @@
               <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
-              <div v-if="reports.length" class="table-responsive">
-                <ClientReportsTable
-                  :reports="reports"
-                  :show-report-uid="true"
-                  :can-create-issue-ar="true"
-                  :can-create-issue-en="true"
-                />
+              <div class="table-responsive">
+                <table class="table card-table table-vcenter table-striped table-hover">
+                  <thead>
+                    <tr>
+                      <th class="w-1 text-center">الحالة</th>
+                      <th class="text-center">كود الفحص</th>
+                      <th class="text-center">كود العينة</th>
+                      <th class="text-center">تاريخ الفحص</th>
+                      <th class="text-center">التقارير الصادرة</th>
+                      <th class="w-1 text-end">الإجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ClientReportsTable
+                      v-for="report in reports"
+                      :key="report.report_uid || report.id"
+                      :report="report"
+                      :show-report-uid="true"
+                      :can-create-issue-ar="true"
+                      :can-create-issue-en="true"
+                    />
+                  </tbody>
+                </table>
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
