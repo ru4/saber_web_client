@@ -19,11 +19,17 @@
           <div class="row row-cards">
             <div class="col-12">
               <form v-on:submit.prevent="submitForm" class="card card-md">
-                <div v-if="form_errors" class="invalid-feedback" >
+                <div v-if="form_errors" class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
                 <div class="card-header">
                   <h4 class="card-title">بيانات المكتب</h4>
+                  <span
+                    v-if="isLoading"
+                    class="spinner-border spinner-border-sm ms-auto"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                 </div>
                 <div class="card-body">
                   <div class="row">
@@ -33,7 +39,7 @@
                         :disabled="ui.isLoading"
                         class="form-fieldset col-12 mb-4"
                       >
-                        <div class="row divide-y">
+                        <div class="row">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
                             <input
@@ -43,7 +49,7 @@
                               v-model="form.name"
                               placeholder="الأسم"
                             />
-                            <div class="invalid-feedback" >
+                            <div class="invalid-feedback">
                               {{ form_errors.name?.[0] }}
                             </div>
                           </div>
@@ -84,6 +90,7 @@ import api from "@/services/api";
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const isLoading = ref(false);
 
 const form = ref({
   id: "",
@@ -122,10 +129,12 @@ const submitForm = async () => {
 
 // Method to fetch data
 const getData = async () => {
+  isLoading.value = true;
   if (form.value.id) {
     const response = await api.get(`/api/office/${form.value.id}/`);
     if (response) form.value = response.data;
   }
+  isLoading.value = false;
 };
 
 // --- Lifecycle ---

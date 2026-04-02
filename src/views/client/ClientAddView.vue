@@ -17,14 +17,18 @@
           <div class="row row-cards">
             <div class="col-12">
               <form @submit.prevent="handleSubmit" class="card card-md">
-                <LoadingIndicator :active="isLoading" />
-
                 <div class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
 
-                <div class="card-header">
-                  <h4 class="card-title">بيانات العميل</h4>
+                <div class="card-header d-flex align-items-center">
+                  <h4 class="card-title mb-0">بيانات العميل</h4>
+                  <span
+                    v-if="isLoading"
+                    class="spinner-border spinner-border-sm ms-auto"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                 </div>
 
                 <div class="card-body">
@@ -349,6 +353,8 @@
                               {{ form_errors.place_of_issue?.[0] }}
                             </div>
                           </div>
+                        </div>
+                        <div class="row">
                           <div class="col-12 mb-3">
                             <label class="form-label">تاريخ الإصدار</label>
                             <input

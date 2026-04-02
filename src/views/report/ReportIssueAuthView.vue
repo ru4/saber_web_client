@@ -35,11 +35,16 @@
               placeholder="أدخل رمز الأمان المكون من 5 أرقام"
               autocomplete="off"
             />
-            <div class="invalid-feedback" >{{ form_errors.detail }}</div>
           </div>
           <div class="form-footer">
             <button type="submit" class="btn btn-primary w-100" :disabled="ui.isLoading">
-              معاينة
+              <span
+                v-if="ui.isLoading"
+                class="spinner-border spinner-border-sm me-2"
+                role="status"
+                aria-hidden="true"
+              ></span>
+              <span v-else>معاينة</span>
             </button>
           </div>
         </div>

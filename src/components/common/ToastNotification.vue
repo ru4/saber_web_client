@@ -75,6 +75,11 @@
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
+
+        <!-- Progress bar -->
+        <!-- <div class="toast-progress">
+          <div :class="['toast-progress-bar', `toast-progress-${notification.type}`]" />
+        </div> -->
       </div>
     </div>
   </Transition>
@@ -97,14 +102,25 @@ const dismiss = () => {
 /* ── Wrapper ─────────────────────────────────────────── */
 .toast-wrapper {
   position: fixed;
-  top: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 1rem;
+  /* mobile: fill screen width minus side padding */
+  left: 1rem;
+  right: 1rem;
   z-index: 9999;
-  min-width: 320px;
-  max-width: 460px;
-  width: max-content;
   font-family: "DM Sans", sans-serif;
+}
+
+/* larger screens: revert to centred auto-width */
+@media (min-width: 520px) {
+  .toast-wrapper {
+    top: 1.5rem;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: max-content;
+    min-width: 320px;
+    max-width: 460px;
+  }
 }
 
 /* ── Box ─────────────────────────────────────────────── */
@@ -212,6 +228,8 @@ const dismiss = () => {
   font-weight: 400;
   color: var(--text-color);
   line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .toast-line {
@@ -219,6 +237,8 @@ const dismiss = () => {
   color: var(--text-color);
   line-height: 1.5;
   padding: 3px 0;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .toast-line + .toast-line {
@@ -233,8 +253,9 @@ const dismiss = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  /* enlarged tap target for touch */
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.04);
   border: none;
@@ -286,12 +307,24 @@ const dismiss = () => {
 .toast-leave-active {
   transition: all 0.22s ease-in;
 }
+
+/* mobile: no translateX in the animation */
 .toast-enter-from {
   opacity: 0;
-  transform: translateX(-50%) translateY(-16px) scale(0.95);
+  transform: translateY(-16px) scale(0.95);
 }
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(-50%) translateY(-8px) scale(0.97);
+  transform: translateY(-8px) scale(0.97);
+}
+
+/* desktop: include the translateX offset */
+@media (min-width: 520px) {
+  .toast-enter-from {
+    transform: translateX(-50%) translateY(-16px) scale(0.95);
+  }
+  .toast-leave-to {
+    transform: translateX(-50%) translateY(-8px) scale(0.97);
+  }
 }
 </style>

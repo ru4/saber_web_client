@@ -19,14 +19,20 @@
           <div class="row row-cards">
             <div class="col-12 col-lg-6">
               <form v-on:submit.prevent="submitForm" class="card card-md">
-                <LoadingIndicator :active="isLoading" />
-
                 <div v-if="form_errors" class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
-                <div class="card-header">
+
+                <div class="card-header d-flex align-items-center">
                   <h4 class="card-title">بيانات المستخدم</h4>
+                  <span
+                    v-if="isLoading"
+                    class="spinner-border spinner-border-sm ms-auto"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                 </div>
+
                 <div class="card-body">
                   <div class="row">
                     <div class="col-12">

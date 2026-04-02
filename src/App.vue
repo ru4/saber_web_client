@@ -133,19 +133,18 @@ onMounted(async () => {
   position: relative;
 }
 
-/* 2. Position the error message absolutely */
+/* Position the error message absolutely 
 .invalid-feedback {
   position: absolute;
-  bottom: -20px; /* Adjust this value based on your spacing needs */
-  right: 10px; /* Align to the right since you are using Arabic */
-  margin-top: 0;
-  white-space: nowrap; /* Prevents the text from wrapping and looking weird */
+  bottom: -20px;
+  right: 10px;
+  margin-bottom: 0;
+  white-space: nowrap; 
 }
 
 .divide-y .invalid-feedback {
-  bottom: -5px; /* Adjust this value based on your spacing needs */
+  bottom: -10px;
 }
-
 /* Make the v-select border red when it has the is-invalid class */
 .v-select-bootstrap.is-invalid .vs__dropdown-toggle {
   border-color: #dc3545;

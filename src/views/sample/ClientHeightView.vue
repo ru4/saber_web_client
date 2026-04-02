@@ -23,23 +23,14 @@
                 </div>
                 <div class="card-header">
                   <h4 class="card-title">بيانات العميل</h4>
+                  <span
+                    v-if="isLoading"
+                    class="spinner-border spinner-border-sm ms-auto"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                 </div>
                 <div class="card-body">
-                  <div v-if="form?.moderation_status == 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-info alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">
-                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">{{ form.name }}</label>
@@ -101,6 +92,7 @@ import api from "@/services/api";
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
+const isLoading = ref(false);
 
 const form = ref({
   blood_test_uid: "",
@@ -146,6 +138,7 @@ const submitForm = async () => {
 };
 
 const getData = async () => {
+  isLoading.value = true;
   if (form.value.blood_test_uid) {
     const response = await api.get(`/api/sample/${form.value.blood_test_uid}/`);
     if (response) {
@@ -154,6 +147,7 @@ const getData = async () => {
       form.value.has_report = response.data.has_report;
     }
   }
+  isLoading.value = false;
 };
 
 // --- Lifecycle ---
