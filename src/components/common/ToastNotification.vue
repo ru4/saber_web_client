@@ -75,11 +75,6 @@
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
         </button>
-
-        <!-- Progress bar -->
-        <div class="toast-progress">
-          <div :class="['toast-progress-bar', `toast-progress-${notification.type}`]" />
-        </div>
       </div>
     </div>
   </Transition>

@@ -124,7 +124,7 @@ const chartOptions = {
 <style scoped>
 /* Deep selector to force the internal canvas to respect the wrapper */
 .chart-wrapper :deep(canvas) {
-  width: 100% !important;
+  max-width: 250px !important;
   height: 250px !important;
 }
 </style>

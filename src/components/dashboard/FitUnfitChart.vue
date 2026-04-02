@@ -1,5 +1,5 @@
 <template>
-  <div class="card card-sm flex-fill">
+  <div class="card card-sm flex-fill" style="max-width: 250px">
     <div class="card-header">
       <h3 class="card-title">نسبة اللياقة</h3>
     </div>
