@@ -106,7 +106,7 @@
 import { ref, reactive, computed, onMounted } from "vue";
 import api from "@/services/api";
 import ModalWindow from "@/components/ui/ModalWindow.vue";
-import InternalNoteItem from "@/components/ui/InternalNoteItem.vue";
+import InternalNoteItem from "@/components/client/InternalNoteItem.vue";
 
 const props = defineProps({
   clientID: {

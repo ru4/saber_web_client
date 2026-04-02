@@ -591,7 +591,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 
 import ClientReportsTable from "@/components/client/ClientReportsTable.vue";
-import InternalNote from "@/components/ui/InternalNote.vue";
+import InternalNote from "@/components/client/InternalNote.vue";
 import ModalWindow from "@/components/ui/ModalWindow.vue";
 import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
 import { formate_datetime } from "@/utils/utils.js";

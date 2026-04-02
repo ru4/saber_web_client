@@ -99,7 +99,7 @@ import { ref, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
 
 import PaginationBar from "@/components/ui/PaginationBar.vue";
-import ModerationItem from "@/components/ui/ModerationItem.vue";
+import ModerationItem from "@/components/moderation/ModerationItem.vue";
 import api from "@/services/api";
 
 // --- State ---
