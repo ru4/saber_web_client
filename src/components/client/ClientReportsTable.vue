@@ -197,7 +197,7 @@
 
 <script setup>
 import DropDown from "@/components/ui/DropDown.vue";
-import { defineProps, ref, computed } from "vue";
+import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useUiStore } from "@/store/ui";
 import { useAuthStore } from "@/store/auth";
