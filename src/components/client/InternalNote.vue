@@ -1,5 +1,6 @@
 <template>
   <div class="col-12">
+    <LoadingIndicator :active="isLoading" />
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">الملاحظات الداخلية</h3>
@@ -107,6 +108,7 @@ import { ref, reactive, computed, onMounted } from "vue";
 import api from "@/services/api";
 import ModalWindow from "@/components/ui/ModalWindow.vue";
 import InternalNoteItem from "@/components/client/InternalNoteItem.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const props = defineProps({
   clientID: {
@@ -123,6 +125,7 @@ const form = reactive({
 });
 const form_errors = ref([]);
 const internalnotes = ref([]);
+const isLoading = ref(false);
 
 // --- Computed ---
 const active_internalnotes = computed(() => {
@@ -139,6 +142,15 @@ const reloadInternalNote = () => {
 };
 
 const getData = async () => {
+  isLoading.value = true;
+  try {
+    const response = await api.get(`/api/internal-note/?client=${props.clientID}`);
+    if (response) internalnotes.value = response.data;
+  } catch (error) {
+    console.error("Error fetching internal notes:", error);
+  } finally {
+    isLoading.value = false;
+  }
   const response = await api.get(`/api/internal-note/?client=${props.clientID}`);
   if (response) internalnotes.value = response.data;
 };
