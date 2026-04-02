@@ -159,7 +159,6 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
-import { useUiStore } from "@/store/ui";
 import api from "@/services/api";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
@@ -172,7 +171,6 @@ import { ROLES } from "@/constants.js";
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
-const ui = useUiStore();
 
 const samples = ref([]);
 const dataUrl = "/api/sample/";

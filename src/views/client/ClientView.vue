@@ -216,7 +216,6 @@
 import { ref, computed, watch, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
-import { useUiStore } from "@/store/ui";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
 import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
@@ -227,7 +226,6 @@ import api from "@/services/api";
 
 // --- State ---
 const auth = useAuthStore();
-const ui = useUiStore();
 const route = useRoute();
 const clients = ref([]);
 const dataUrl = "/api/client/";
