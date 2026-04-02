@@ -32,8 +32,6 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <LoadingIndicator :active="isLoading" />
-
                     <tr v-for="client in clients" :key="client.id">
                       <td>
                         <div class="d-flex align-items-center">
@@ -126,8 +124,8 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
-
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
             </div>

@@ -30,7 +30,7 @@
                 <div class="card-body">
                   <div class="row">
                     <div class="col-12">
-                      <fieldset>
+                      <fieldset :disabled="ui.isLoading">
                         <div class="row">
                           <div class="col-12 mb-3">
                             <label class="form-label">اسم المستخدم</label>
@@ -160,7 +160,7 @@
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                     <button
-                      :disabled="!isFormChanged"
+                      :disabled="!isFormChanged || ui.isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
@@ -213,6 +213,7 @@ const isFormChanged = computed(() => {
 
 // --- Actions ---
 const submitForm = async () => {
+  ui.setLoading(true);
   let post_method = api.post;
   let url = `/api/user/`;
 
@@ -234,6 +235,8 @@ const submitForm = async () => {
     if (error.response?.data) {
       form_errors.value = error.response.data.fields;
     }
+  } finally {
+    ui.setLoading(false);
   }
 };
 

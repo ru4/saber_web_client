@@ -30,10 +30,6 @@
                       <div class="alert alert-info alert-dismissible" role="alert">
                         <div class="d-flex">
                           <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
-                          <div>
                             <h4 class="alert-title">تحت الموافقة</h4>
                             <div class="text-muted">
                               هذا العنصر لازال يتطلب موافقة المدير على التعديلات
@@ -47,7 +43,10 @@
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">{{ form.name }}</label>
-                      <fieldset class="form-fieldset col-12 mb-4">
+                      <fieldset
+                        :disabled="ui.isLoading"
+                        class="form-fieldset col-12 mb-4"
+                      >
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">طول العميل</label>
@@ -75,7 +74,7 @@
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                     <button
-                      :disabled="!isFormChanged"
+                      :disabled="!isFormChanged || ui.isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
@@ -120,9 +119,9 @@ const isFormChanged = computed(() => {
 
 // --- Actions ---
 const submitForm = async () => {
+  ui.setLoading(true);
   let post_method = api.post;
   let url = `/api/sample/`;
-  ui.setLoading(true);
   if (form.value.blood_test_uid) {
     post_method = api.put;
     url = `/api/sample/${form.value.blood_test_uid}/`;

@@ -4,7 +4,6 @@
       <h3 class="card-title">أكثر المهن شيوعاً</h3>
     </div>
     <div class="table-responsive">
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
       <table class="table card-table table-vcenter table-striped table-hover">
         <thead>
           <tr>
@@ -53,6 +52,7 @@
           </tr>
         </tbody>
       </table>
+      <LoadingIndicator :active="isLoading" :fullScreen="false" />
     </div>
   </div>
 </template>

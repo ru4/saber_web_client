@@ -46,8 +46,6 @@
             <div class="card">
               <SearchBar :dataUrl="dataUrl" />
               <div class="table-responsive">
-                <LoadingIndicator :active="isLoading" />
-
                 <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
@@ -250,6 +248,7 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />

@@ -44,10 +44,9 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
-              <div v-if="clients && clients.length" class="table-responsive">
+              <div class="table-responsive">
                 <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
@@ -201,6 +200,7 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />

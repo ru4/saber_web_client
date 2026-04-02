@@ -17,7 +17,6 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" :legends="true" />
               <!-- search -->
               <div class="table-responsive">
@@ -43,6 +42,7 @@
                     />
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />

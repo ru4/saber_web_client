@@ -1,7 +1,8 @@
 <template>
   <div class="col-12">
-    <LoadingIndicator :active="isLoading" />
     <div class="card">
+      <LoadingIndicator :active="isLoading" />
+
       <div class="card-header">
         <h3 class="card-title">الملاحظات الداخلية</h3>
         <div class="card-actions">

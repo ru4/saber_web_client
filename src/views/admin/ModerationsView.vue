@@ -33,8 +33,6 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <LoadingIndicator :active="isLoading" />
-
                     <ModerationItem
                       v-for="moderation_object in moderation_objects"
                       :key="moderation_object.id"
@@ -84,6 +82,7 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />

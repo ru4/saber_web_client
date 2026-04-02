@@ -1,11 +1,11 @@
 <template>
   <div class="card card-sm flex-fill">
+    <LoadingIndicator :active="isLoading" :fullScreen="false" />
+
     <div class="card-header">
       <h3 class="card-title">الفحوصات حسب المكتب</h3>
     </div>
     <div class="card-body">
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
-
       <div class="chart-container">
         <div
           v-if="data.length"

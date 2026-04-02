@@ -7,7 +7,7 @@ import { handleTokenRefresh, isAuthEndpoint } from "@/services/apiAuth";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
-    timeout: 10000,
+    timeout: 1000000,
 });
 
 api.interceptors.request.use((config) => {

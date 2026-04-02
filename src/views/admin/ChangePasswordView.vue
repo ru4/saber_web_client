@@ -10,45 +10,50 @@
           <p class="text-muted text-center mb-4">
             يجب عليك تغيير كلمة المرور قبل المتابعة
           </p>
-
-          <div class="mb-3">
-            <label class="form-label">كلمة المرور الجديدة</label>
-            <input
-              type="password"
-              class="form-control mb-2"
-              :class="form_errors.password ? 'is-invalid' : ''"
-              placeholder="أدخل كلمة المرور الجديدة"
-              autocomplete="off"
-              v-model="password"
-            />
-            <div v-if="form_errors.password" class="invalid-feedback d-block">
-              <div v-for="(error, index) in form_errors.password" :key="index">
-                {{ error }}
+          <fieldset :disabled="ui.isLoading">
+            <div class="mb-3">
+              <label class="form-label">كلمة المرور الجديدة</label>
+              <input
+                type="password"
+                class="form-control mb-2"
+                :class="form_errors.password ? 'is-invalid' : ''"
+                placeholder="أدخل كلمة المرور الجديدة"
+                autocomplete="off"
+                v-model="password"
+              />
+              <div v-if="form_errors.password" class="invalid-feedback d-block">
+                <div v-for="(error, index) in form_errors.password" :key="index">
+                  {{ error }}
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="mb-3">
-            <label class="form-label">تأكيد كلمة المرور</label>
-            <input
-              type="password"
-              class="form-control mb-2"
-              :class="form_errors.password2 ? 'is-invalid' : ''"
-              placeholder="أعد إدخال كلمة المرور"
-              autocomplete="off"
-              v-model="password2"
-            />
-            <div v-if="form_errors.password2" class="invalid-feedback">
-              {{ form_errors.password2?.[0] }}
+            <div class="mb-3">
+              <label class="form-label">تأكيد كلمة المرور</label>
+              <input
+                type="password"
+                class="form-control mb-2"
+                :class="form_errors.password2 ? 'is-invalid' : ''"
+                placeholder="أعد إدخال كلمة المرور"
+                autocomplete="off"
+                v-model="password2"
+              />
+              <div v-if="form_errors.password2" class="invalid-feedback" >
+                {{ form_errors.password2?.[0] }}
+              </div>
             </div>
-          </div>
-
+          </fieldset>
           <div v-if="form_errors.non_field_errors" class="alert alert-danger">
             {{ form_errors.non_field_errors }}
           </div>
 
           <div class="form-footer">
-            <button type="submit" @click="changePassword" class="btn btn-primary w-100">
+            <button
+              type="submit"
+              @click="changePassword"
+              class="btn btn-primary w-100"
+              :disabled="ui.isLoading"
+            >
               <span class="me-2"></span>
               تغيير كلمة المرور
             </button>

@@ -6,7 +6,6 @@
   <ErrorFallback v-if="ui.hasCrashed" />
   <router-view v-else :key="router.fullPath" />
   <FooterBar v-if="!$route.meta.hideSidebar" />
-  <LoadingIndicator :active="ui.isLoading" :fullScreen="true" />
 </template>
 <style>
 @import "@/assets/tabler.rtl.css";
@@ -21,7 +20,6 @@ import { useAuthStore } from "@/store/auth";
 import { useI18n } from "vue-i18n";
 import UpdaterCheck from "@/components/common/UpdaterCheck.vue";
 import ToastNotification from "@/components/common/ToastNotification.vue";
-import LoadingIndicator from "./components/ui/LoadingIndicator.vue";
 
 import SideBar from "@/components/layout/SideBar.vue";
 import FooterBar from "@/components/layout/FooterBar.vue";
@@ -128,5 +126,33 @@ onMounted(async () => {
 
 .flex-nowrap {
   justify-content: flex-end;
+}
+
+.col-12,
+.col-6 {
+  position: relative;
+}
+
+/* 2. Position the error message absolutely */
+.invalid-feedback {
+  position: absolute;
+  bottom: -20px; /* Adjust this value based on your spacing needs */
+  right: 10px; /* Align to the right since you are using Arabic */
+  margin-top: 0;
+  white-space: nowrap; /* Prevents the text from wrapping and looking weird */
+}
+
+.divide-y .invalid-feedback {
+  bottom: -5px; /* Adjust this value based on your spacing needs */
+}
+
+/* Make the v-select border red when it has the is-invalid class */
+.v-select-bootstrap.is-invalid .vs__dropdown-toggle {
+  border-color: #dc3545;
+}
+
+/* Ensure the feedback text is visible */
+.v-select-bootstrap.is-invalid ~ .invalid-feedback {
+  display: block;
 }
 </style>

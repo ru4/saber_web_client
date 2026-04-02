@@ -14,52 +14,56 @@
 
           <!-- Step 1: Username & Password -->
           <template v-if="!preAuthToken">
-            <div class="mb-3">
-              <label class="form-label">اسم المستخدم</label>
-              <input
-                ref="usernameInput"
-                autocomplete="off"
-                type="text"
-                class="form-control mb-2"
-                :class="{ 'is-invalid': form_errors.username }"
-                placeholder="أدخل اسم المستخدم"
-                v-model="username"
-              />
-              <div v-if="form_errors.username" class="invalid-feedback">
-                {{ form_errors.username?.[0] }}
+            <fieldset :disabled="ui.isLoading">
+              <div class="mb-3">
+                <label class="form-label">اسم المستخدم</label>
+                <input
+                  ref="usernameInput"
+                  autocomplete="off"
+                  type="text"
+                  class="form-control mb-2"
+                  :class="{ 'is-invalid': form_errors.username }"
+                  placeholder="أدخل اسم المستخدم"
+                  v-model="username"
+                />
+                <div v-if="form_errors.username" class="invalid-feedback" >
+                  {{ form_errors.username?.[0] }}
+                </div>
               </div>
-            </div>
 
-            <div class="mb-2">
-              <label class="form-label">كلمة المرور</label>
-              <input
-                type="password"
-                class="form-control mb-2"
-                :class="{ 'is-invalid': form_errors.password }"
-                placeholder="أدخل كلمة المرور"
-                autocomplete="off"
-                v-model="password"
-              />
-              <div v-if="form_errors.password" class="invalid-feedback">
-                {{ form_errors.password?.[0] }}
+              <div class="mb-2">
+                <label class="form-label">كلمة المرور</label>
+                <input
+                  type="password"
+                  class="form-control mb-2"
+                  :class="{ 'is-invalid': form_errors.password }"
+                  placeholder="أدخل كلمة المرور"
+                  autocomplete="off"
+                  v-model="password"
+                />
+                <div v-if="form_errors.password" class="invalid-feedback" >
+                  {{ form_errors.password?.[0] }}
+                </div>
               </div>
-            </div>
+            </fieldset>
           </template>
 
           <!-- Step 2: OTP Input -->
           <div v-if="preAuthToken && !is_add_device" class="mb-3">
-            <label class="form-label">رمز OTP</label>
-            <input
-              ref="otpInput"
-              autocomplete="off"
-              type="text"
-              class="form-control mb-2"
-              :class="{ 'is-invalid': form_errors.otp }"
-              v-model="otp"
-            />
-            <div v-if="form_errors.otp" class="invalid-feedback">
-              {{ form_errors.otp?.[0] }}
-            </div>
+            <fieldset :disabled="ui.isLoading">
+              <label class="form-label">رمز OTP</label>
+              <input
+                ref="otpInput"
+                autocomplete="off"
+                type="text"
+                class="form-control mb-2"
+                :class="{ 'is-invalid': form_errors.otp }"
+                v-model="otp"
+              />
+              <div v-if="form_errors.otp" class="invalid-feedback" >
+                {{ form_errors.otp?.[0] }}
+              </div>
+            </fieldset>
           </div>
 
           <!-- Step 3: QR Code for new device setup -->
@@ -74,6 +78,7 @@
               type="submit"
               @click="login"
               class="btn btn-primary w-100"
+              :disabled="ui.isLoading"
             >
               دخول
             </button>
@@ -83,6 +88,7 @@
               type="submit"
               @click="verifyTotp"
               class="btn btn-primary w-100"
+              :disabled="ui.isLoading"
             >
               تحقق
             </button>
@@ -92,6 +98,7 @@
               type="submit"
               @click="addDevice"
               class="btn btn-primary w-100"
+              :disabled="ui.isLoading"
             >
               اضف جهاز+
             </button>
@@ -101,6 +108,7 @@
               type="submit"
               @click="confirmSetup"
               class="btn btn-success w-100"
+              :disabled="ui.isLoading"
             >
               تأكيد الجهاز والدخول
             </button>
@@ -157,6 +165,7 @@ const login = async () => {
       is_add_device.value = response.data.setup_required;
 
       if (!is_add_device.value) {
+        ui.setLoading(false);
         await nextTick();
         otpInput.value?.focus();
       }

@@ -22,7 +22,7 @@
               <form v-on:submit.prevent="submitForm" class="card">
                 <LoadingIndicator :active="isLoading" />
 
-                <div v-if="form_errors" class="invalid-feedback">
+                <div v-if="form_errors" class="invalid-feedback" >
                   {{ form_errors.non_field_errors }}
                 </div>
                 <div class="card-header">
@@ -49,7 +49,7 @@
                   </div>
                   <div class="row form-fieldset">
                     <div class="col-4">
-                      <fieldset class="col-12 mb-4">
+                      <fieldset :disabled="ui.isLoading" class="col-12 mb-4">
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label"> كود العينة </label>
@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="col-4">
-                      <fieldset class="fieldset col-12">
+                      <fieldset :disabled="ui.isLoading" class="fieldset col-12">
                         <div class="col-12 col-lg12 mb-4">
                           <label class="form-label">تاريخ الفحص</label>
                           <input
@@ -78,7 +78,7 @@
                             :class="form_errors.report_date ? 'is-invalid' : ''"
                             v-model="form.report_date"
                           />
-                          <div class="invalid-feedback">
+                          <div class="invalid-feedback" >
                             {{ form_errors.report_date?.[0] }}
                           </div>
                         </div>
@@ -86,7 +86,7 @@
                     </div>
 
                     <div class="col-4">
-                      <fieldset class="fieldset col-12">
+                      <fieldset :disabled="ui.isLoading" class="fieldset col-12">
                         <div class="col-12 col-lg12 mb-4">
                           <label class="form-label">النتيجة</label>
                           <select
@@ -97,7 +97,7 @@
                             <option value="0">لائق</option>
                             <option value="1">غير لائق</option>
                           </select>
-                          <div class="invalid-feedback">
+                          <div class="invalid-feedback" >
                             {{ form_errors.result?.[0] }}
                           </div>
                         </div>
@@ -108,7 +108,7 @@
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">الفحـص الطــبي الـعـام</label>
-                      <fieldset class="form-fieldset col-12">
+                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-6 mb-4">
                             <label class="form-label">العين اليمنى</label>
@@ -120,7 +120,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.right_eye?.[0] }}
                             </div>
                           </div>
@@ -134,7 +134,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.left_eye?.[0] }}
                             </div>
                           </div>
@@ -149,7 +149,7 @@
                               v-model="form.other_eyes_illnesses"
                             />
 
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.other_eyes_illnesses?.[0] }}
                             </div>
                           </div>
@@ -163,7 +163,7 @@
                                                             <option value=1>غير طبيعي</option>
 
                                                         </select>
-                                                        <div class="invalid-feedback">{{ form_errors.hearing?.[0] }}
+                                                        <div class="invalid-feedback" >{{ form_errors.hearing?.[0] }}
                                                         </div>
                                                     </div> -->
                           <div class="col-12 col-lg-6 mb-4">
@@ -176,7 +176,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.chest_xray?.[0] }}
                             </div>
                           </div>
@@ -190,7 +190,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">{{ form_errors.ecg?.[0] }}</div>
+                            <div class="invalid-feedback" >{{ form_errors.ecg?.[0] }}</div>
                           </div>
                           <div class="col-12 col-lg-6 mb-4">
                             <label class="form-label"> قوة السمع</label>
@@ -202,7 +202,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.hearing?.[0] }}
                             </div>
                           </div>
@@ -220,7 +220,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.clinical_examination_of_lungs?.[0] }}
                             </div>
                           </div>
@@ -238,7 +238,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.abdominal_clinical_examination?.[0] }}
                             </div>
                           </div>
@@ -256,7 +256,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.clinical_examination_of_limbs?.[0] }}
                             </div>
                           </div>
@@ -274,7 +274,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.clinical_examination_of_skin?.[0] }}
                             </div>
                           </div>
@@ -289,7 +289,7 @@
                                 v-model="form.blood_pressure"
                               />
                               <span class="input-group-text"> ملم زئبقي </span>
-                              <div class="invalid-feedback">
+                              <div class="invalid-feedback" >
                                 {{ form_errors.blood_pressure?.[0] }}
                               </div>
                             </div>
@@ -320,7 +320,7 @@
                               v-model="form.general_examination_notes"
                             />
 
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.general_examination_notes?.[0] }}
                             </div>
                           </div>
@@ -329,7 +329,7 @@
                     </div>
                     <div class="col-12 col-lg-6">
                       <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
-                      <fieldset class="form-fieldset col-12">
+                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-6">
                             <label class="form-check form-label">
@@ -347,7 +347,7 @@
                               <span class="form-check-label">الحساسية والربو</span>
                             </label>
 
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.history_of_respiratory_diseases }}
                             </div>
                           </div>
@@ -365,7 +365,7 @@
                               >
                             </label>
 
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.mental_illnesses?.[0] }}
                             </div>
                           </div>
@@ -373,7 +373,7 @@
                       </fieldset>
 
                       <label class="form-label">الفحوصات المخبـريـة</label>
-                      <fieldset class="form-fieldset col-12">
+                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-4 mb-4">
                             <label class="form-label">نسبة السكر في الدم</label>
@@ -387,7 +387,7 @@
                                 v-model="form.b_sugar"
                               />
                               <span class="input-group-text"> mg/dl </span>
-                              <div class="invalid-feedback">
+                              <div class="invalid-feedback" >
                                 {{ form_errors.b_sugar?.[0] }}
                               </div>
                             </div>
@@ -404,7 +404,7 @@
                                 v-model="form.b_urea"
                               />
                               <span class="input-group-text"> mg/dl </span>
-                              <div class="invalid-feedback">
+                              <div class="invalid-feedback" >
                                 {{ form_errors.b_urea?.[0] }}
                               </div>
                             </div>
@@ -421,7 +421,7 @@
                                 v-model="form.tbs"
                               />
                               <span class="input-group-text"> mg/dl </span>
-                              <div class="invalid-feedback">
+                              <div class="invalid-feedback" >
                                 {{ form_errors.tbs?.[0] }}
                               </div>
                             </div>
@@ -438,7 +438,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.general_urine_examination?.[0] }}
                             </div>
                           </div>
@@ -450,7 +450,7 @@
                               :class="form_errors.sugar ? 'is-invalid' : ''"
                               v-model="form.sugar"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.sugar?.[0] }}
                             </div>
                           </div>
@@ -462,7 +462,7 @@
                               :class="form_errors.albumin ? 'is-invalid' : ''"
                               v-model="form.albumin"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.albumin?.[0] }}
                             </div>
                           </div>
@@ -479,7 +479,7 @@
                               <option value="0">طبيعي</option>
                               <option value="1">غير طبيعي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.general_stool_examination?.[0] }}
                             </div>
                           </div>
@@ -491,7 +491,7 @@
                               :class="form_errors.worms ? 'is-invalid' : ''"
                               v-model="form.worms"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.worms?.[0] }}
                             </div>
                           </div>
@@ -503,7 +503,7 @@
                               :class="form_errors.bacteria ? 'is-invalid' : ''"
                               v-model="form.bacteria"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.bacteria?.[0] }}
                             </div>
                           </div>
@@ -515,7 +515,7 @@
                               :class="form_errors.v_cholera ? 'is-invalid' : ''"
                               v-model="form.v_cholera"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.v_cholera?.[0] }}
                             </div>
                           </div>
@@ -531,7 +531,7 @@
                               <option value="0">سلبي</option>
                               <option value="1">ايجابي</option>
                             </select>
-                            <div class="invalid-feedback">{{ form_errors.hiv?.[0] }}</div>
+                            <div class="invalid-feedback" >{{ form_errors.hiv?.[0] }}</div>
                           </div>
                           <div class="col-12 col-lg-6 mb-4">
                             <label class="form-label"> التهاب الكبد الفيروسي ب </label>
@@ -543,7 +543,7 @@
                               <option value="0">سلبي</option>
                               <option value="1">ايجابي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.hbsag?.[0] }}
                             </div>
                           </div>
@@ -557,7 +557,7 @@
                               <option value="0">سلبي</option>
                               <option value="1">ايجابي</option>
                             </select>
-                            <div class="invalid-feedback">{{ form_errors.hcv?.[0] }}</div>
+                            <div class="invalid-feedback" >{{ form_errors.hcv?.[0] }}</div>
                           </div>
                           <div class="col-12 col-lg-6 mb-4">
                             <label class="form-label">
@@ -571,7 +571,7 @@
                               <option value="0">سلبي</option>
                               <option value="1">ايجابي</option>
                             </select>
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.vdrl?.[0] }}
                             </div>
                           </div>
@@ -585,7 +585,7 @@
                               <option value="0">سلبي</option>
                               <option value="1">ايجابي</option>
                             </select>
-                            <div class="invalid-feedback">{{ form_errors.mps?.[0] }}</div>
+                            <div class="invalid-feedback" >{{ form_errors.mps?.[0] }}</div>
                           </div>
 
                           <hr />
@@ -600,7 +600,7 @@
                               v-model="form.lab_tests_notes"
                             />
 
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.lab_tests_notes?.[0] }}
                             </div>
                           </div>
@@ -618,7 +618,7 @@
                               :class="form_errors.attachment ? 'is-invalid' : ''"
                               @change="editAttachment"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.attachment?.[0] }}
                             </div>
                             <a
@@ -638,7 +638,7 @@
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                     <button
-                      :disabled="!isFormChanged"
+                      :disabled="!isFormChanged || ui.isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >

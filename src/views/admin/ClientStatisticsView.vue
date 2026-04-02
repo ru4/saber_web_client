@@ -123,8 +123,6 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <LoadingIndicator :active="isLoading" />
-
                     <tr v-for="(client, index) in clients" :key="client.id">
                       <td class="text-muted">
                         {{ client.index || index + 1 }}
@@ -143,6 +141,7 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />

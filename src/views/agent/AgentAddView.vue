@@ -19,35 +19,20 @@
           <div class="row row-cards">
             <div class="col-12">
               <form v-on:submit.prevent="submitForm" class="card card-md">
-                <div v-if="form_errors" class="invalid-feedback">
+                <div v-if="form_errors" class="invalid-feedback" >
                   {{ form_errors.non_field_errors }}
                 </div>
                 <div class="card-header">
                   <h4 class="card-title">بيانات المندوب</h4>
                 </div>
                 <div class="card-body">
-                  <div v-if="form.id && form.moderation_status == 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-info alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
-                          <div>
-                            <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">
-                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">البيانات الأساسية</label>
-                      <fieldset class="form-fieldset col-12 mb-4">
+                      <fieldset
+                        :disabled="ui.isLoading"
+                        class="form-fieldset col-12 mb-4"
+                      >
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
@@ -58,7 +43,7 @@
                               v-model="form.name"
                               placeholder="الأسم"
                             />
-                            <div class="invalid-feedback">
+                            <div class="invalid-feedback" >
                               {{ form_errors.name?.[0] }}
                             </div>
                           </div>
@@ -71,7 +56,13 @@
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
                     <!-- <a href="#" class="btn btn-link">إلغاء</a> -->
-                    <button type="submit" class="btn btn-primary ms-auto">حفظ</button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary ms-auto"
+                      :disabled="ui.isLoading"
+                    >
+                      حفظ
+                    </button>
                   </div>
                 </div>
               </form>
@@ -79,7 +70,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </template>
@@ -105,6 +95,7 @@ const form_errors = ref([]);
 
 // --- Actions ---
 const submitForm = async () => {
+  ui.setLoading(true);
   let post_method = api.post;
   let url = `/api/agent/`;
   if (form.value.id) {
@@ -124,6 +115,8 @@ const submitForm = async () => {
     if (error.response?.data) {
       form_errors.value = error.response.data.fields;
     }
+  } finally {
+    ui.setLoading(false);
   }
 };
 

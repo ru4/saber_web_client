@@ -1,10 +1,11 @@
 <template>
   <div class="card card-sm flex-fill" style="max-width: 250px">
+    <LoadingIndicator :active="isLoading" :fullScreen="false" />
+
     <div class="card-header">
       <h3 class="card-title">نسبة اللياقة</h3>
     </div>
     <div class="card-body">
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
       <div v-if="hasData" style="height: 250px; position: relative; max-width: 300px">
         <Doughnut
           :data="formattedData"

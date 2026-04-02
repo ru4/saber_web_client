@@ -17,10 +17,8 @@
         <div class="container-xl">
           <div class="col-12">
             <div class="card">
-              <LoadingIndicator :active="isLoading" />
               <SearchBar :dataUrl="dataUrl" />
-              <!-- search -->
-              <div v-if="samples.length" class="table-responsive">
+              <div class="table-responsive">
                 <table class="table card-table table-vcenter table-striped table-hover">
                   <thead>
                     <tr>
@@ -30,6 +28,7 @@
                       <th class="w-1">الإجراءات</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     <tr v-for="sample in samples" :key="sample.id">
                       <td>
@@ -144,6 +143,7 @@
                     </tr>
                   </tbody>
                 </table>
+                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -161,11 +161,11 @@ import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 import api from "@/services/api";
 import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import SearchBar from "@/components/ui/SearchBar.vue";
 import { formate_datetime } from "@/utils/utils.js";
 
 import { ROLES } from "@/constants.js";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 // --- State ---
 const auth = useAuthStore();

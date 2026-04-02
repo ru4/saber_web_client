@@ -17,10 +17,9 @@
           <div class="row row-cards">
             <div class="col-12">
               <form @submit.prevent="handleSubmit" class="card card-md">
-                <div
-                  v-if="form_errors.non_field_errors"
-                  class="alert alert-danger mx-3 mt-3"
-                >
+                <LoadingIndicator :active="isLoading" />
+
+                <div class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
 
@@ -29,27 +28,15 @@
                 </div>
 
                 <div class="card-body">
-                  <div v-if="form.moderation_status === 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-info alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">
-                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <div class="row">
                         <div class="col-12">
                           <label class="form-label">بيانات المكتب</label>
-                          <fieldset class="office-details form-fieldset col-12 mb-4">
+                          <fieldset
+                            :disabled="ui.isLoading"
+                            class="office-details form-fieldset col-12 mb-4"
+                          >
                             <div class="row divide-y">
                               <div class="col-12 mb-3">
                                 <label class="form-label">رقم الطلب</label>
@@ -90,8 +77,12 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المكتب</label>
                                 <v-select
+                                  :disabled="ui.isLoading"
                                   dir="rtl"
-                                  class="v-select-bootstrap"
+                                  :class="[
+                                    'v-select-bootstrap',
+                                    { 'is-invalid': form_errors.office },
+                                  ]"
                                   v-model="form.office"
                                   :options="offices"
                                   :reduce="(opt) => opt.id"
@@ -110,18 +101,19 @@
                                     <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
                                   </template>
                                 </v-select>
-                                <div
-                                  v-if="form_errors.office"
-                                  class="text-danger small mt-1"
-                                >
+                                <div class="invalid-feedback">
                                   {{ form_errors.office?.[0] }}
                                 </div>
                               </div>
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المندوب</label>
                                 <v-select
+                                  :disabled="ui.isLoading"
                                   dir="rtl"
-                                  class="v-select-bootstrap"
+                                  :class="[
+                                    'v-select-bootstrap',
+                                    { 'is-invalid': form_errors.agent },
+                                  ]"
                                   v-model="form.agent"
                                   :options="agents"
                                   :reduce="(agent) => agent.id"
@@ -139,10 +131,7 @@
                                     <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
                                   </template>
                                 </v-select>
-                                <div
-                                  v-if="form_errors.agent"
-                                  class="text-danger small mt-1"
-                                >
+                                <div class="invalid-feedback">
                                   {{ form_errors.agent?.[0] }}
                                 </div>
                               </div>
@@ -153,7 +142,10 @@
                       <div class="row">
                         <div class="col-12">
                           <label class="form-label">ملاحظات</label>
-                          <fieldset class="form-fieldset col-12 mb-4">
+                          <fieldset
+                            :disabled="ui.isLoading"
+                            class="form-fieldset col-12 mb-4"
+                          >
                             <textarea
                               v-model="form.notes"
                               class="form-control"
@@ -169,7 +161,10 @@
 
                     <div class="col-12 col-lg-6">
                       <label class="form-label">البيانات الأساسية</label>
-                      <fieldset class="form-fieldset col-12 mb-4">
+                      <fieldset
+                        :disabled="ui.isLoading"
+                        class="form-fieldset col-12 mb-4"
+                      >
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
@@ -250,8 +245,12 @@
                           <div class="col-6 mb-3">
                             <label class="form-label">المهنة</label>
                             <v-select
+                              :disabled="ui.isLoading"
                               dir="rtl"
-                              class="v-select-bootstrap"
+                              :class="[
+                                'v-select-bootstrap',
+                                { 'is-invalid': form_errors.occupation_ref },
+                              ]"
                               v-model="form.occupation_ref"
                               :options="occupations"
                               :reduce="(opt) => opt.id"
@@ -274,10 +273,7 @@
                                 <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
                               </template>
                             </v-select>
-                            <div
-                              v-if="form_errors.occupation_ref"
-                              class="text-danger small mt-1"
-                            >
+                            <div class="invalid-feedback">
                               {{ form_errors.occupation_ref?.[0] }}
                             </div>
                           </div>
@@ -299,15 +295,18 @@
                               v-model="form.photo"
                               :has-error="!!form_errors.photo"
                             />
-                            <div v-if="form_errors.photo" class="text-danger small mt-1">
-                              {{ form_errors.photo[0] }}
+                            <div class="invalid-feedback">
+                              {{ form_errors.photo?.[0] }}
                             </div>
                           </div>
                         </div>
                       </fieldset>
 
                       <label class="form-label">جواز العميل</label>
-                      <fieldset class="form-fieldset col-12 mb-4">
+                      <fieldset
+                        :disabled="ui.isLoading"
+                        class="form-fieldset col-12 mb-4"
+                      >
                         <div class="row">
                           <div class="col-12 col-lg-6 mb-3">
                             <label class="form-label">رقم الجواز</label>
@@ -368,11 +367,8 @@
                               v-model="form.passport"
                               :has-error="!!form_errors.passport"
                             />
-                            <div
-                              v-if="form_errors.passport"
-                              class="text-danger small mt-1"
-                            >
-                              {{ form_errors.passport[0] }}
+                            <div class="invalid-feedback">
+                              {{ form_errors.passport?.[0] }}
                             </div>
                           </div>
                         </div>
@@ -383,14 +379,25 @@
 
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
-                    <button type="button" @click="router.back()" class="btn">
+                    <button
+                      type="button"
+                      @click="router.back()"
+                      :disabled="ui.isLoading"
+                      class="btn"
+                    >
                       إلغاء
                     </button>
                     <button
-                      :disabled="!isDirty"
+                      :disabled="!isDirty || ui.isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
+                      <span
+                        v-if="ui.isLoading"
+                        class="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
                       حفظ
                     </button>
                   </div>
@@ -414,12 +421,13 @@ import { debounce } from "@/utils/utils";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import ImageUpload from "@/components/common/ImageUpload.vue";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
 const clientStore = useClientFormStore();
-
+const isLoading = ref(false);
 // This is used when adding a new client, to set the default agent to المركز الرئيسي
 const DEFAULT_AGENT = { id: 1, name: "المركز الرئيسي" };
 
@@ -447,7 +455,7 @@ const currentOccupationObj = ref(null);
 const syncPageData = async () => {
   const id = route.params.id;
   await clientStore.fetchMetadata();
-
+  isLoading.value = true;
   if (id) {
     // We are on an Edit route: Load the client
     await clientStore.fetchClient(id);
@@ -467,6 +475,7 @@ const syncPageData = async () => {
     currentOccupationObj.value = null;
     customPlace.value = "";
   }
+  isLoading.value = false;
 };
 
 onMounted(() => {

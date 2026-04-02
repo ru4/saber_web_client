@@ -1,7 +1,8 @@
 <template>
   <div class="card">
+    <LoadingIndicator :active="isLoading" :fullScreen="false" />
+
     <div class="card-body">
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
       <h3 class="card-title">الإحصائيات (آخر 30 يوم)</h3>
       <div>
         <div class="d-flex gap-2 mb-3 justify-content-center">
