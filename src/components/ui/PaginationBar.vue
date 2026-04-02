@@ -56,9 +56,9 @@
     </ul>
   </div>
 
-  <div v-else class="card-footer d-flex align-items-center">
+  <!-- <div v-else class="card-footer d-flex align-items-center">
     <p class="m-0 text-muted">لا يوجد بيانات</p>
-  </div>
+  </div> -->
 </template>
 
 <script setup>

@@ -645,7 +645,7 @@ const getData = async () => {
     if (response) {
       Object.assign(issue, response.data);
     }
-  } catch {
+  } catch (error) {
     console.error("Failed to fetch the report:", error);
   } finally {
     ui.setLoading(false);

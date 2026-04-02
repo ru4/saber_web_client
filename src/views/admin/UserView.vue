@@ -279,7 +279,6 @@ const users = ref([]);
 const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
 const pagination_data = ref(null);
 
-const form_errors = ref([]);
 const isLoading = ref(false);
 
 // --- Actions ---
