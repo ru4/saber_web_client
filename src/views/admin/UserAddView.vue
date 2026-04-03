@@ -187,7 +187,6 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useUiStore } from "@/store/ui";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 import api from "@/services/api";
 
 // --- State ---

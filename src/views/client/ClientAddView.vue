@@ -427,7 +427,6 @@ import { debounce } from "@/utils/utils";
 import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
 import ImageUpload from "@/components/common/ImageUpload.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 const route = useRoute();
 const router = useRouter();

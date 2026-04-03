@@ -664,7 +664,6 @@ import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "@/store/auth";
 import { useUiStore } from "@/store/ui";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 import * as utilis from "@/utils/utils.js";
 import api from "@/services/api";
