@@ -96,7 +96,7 @@ const change_status = async () => {
 
   try {
     await api.post(url, { status: note_status });
-    emit("status-updated");
+    emit("status-updated", { ...props.internalnote, status: note_status }); // pass updated note
   } catch (error) {
     console.error("Error changing status:", error);
   }

@@ -142,8 +142,11 @@ const inactive_internalnotes = computed(() => {
 });
 
 // --- Methods ---
-const reloadInternalNote = () => {
-  getData();
+const reloadInternalNote = (updatedNote) => {
+  const index = internalnotes.value.findIndex((n) => n.id === updatedNote.id);
+  if (index !== -1) {
+    internalnotes.value[index] = updatedNote; //  mutate locally
+  }
 };
 
 const getData = async () => {
@@ -156,8 +159,6 @@ const getData = async () => {
   } finally {
     isLoading.value = false;
   }
-  const response = await api.get(`/api/internal-note/?client=${props.clientID}`);
-  if (response) internalnotes.value = response.data;
 };
 
 const addInternalNote = async () => {
