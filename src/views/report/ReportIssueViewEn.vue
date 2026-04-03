@@ -18,7 +18,7 @@
       Warning: This report has been cancelled
     </div>
     <section class="sheet padding-10mm">
-      <article style="padding-top: 35mm">
+      <article style="padding-top: 35mm" v-if="!ui.isLoading">
         <h2 style="font-size: 20pt; margin: 0; text-align: center">Medical Report</h2>
         <hr />
         <table style="width: 100%">
@@ -444,6 +444,7 @@
           </tbody>
         </table>
       </article>
+      <LoadingIndicator :active="ui.isLoading" />
     </section>
   </body>
 </template>
@@ -554,6 +555,7 @@ import VueQrcode from "vue-qrcode";
 import { get_issue_uid } from "@/utils/utils.js";
 import api from "@/services/api";
 import { useUiStore } from "@/store/ui";
+import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
 
 // --- State ---
 const route = useRoute();
