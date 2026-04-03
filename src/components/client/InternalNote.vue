@@ -63,43 +63,45 @@
     </div>
 
     <ModalWindow :visible="showModal" @close="showModal = false">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="internalNoteModalLabel">أضف ملاحظة</h5>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="noteText" class="form-label">الملاحضة</label>
-            <textarea
-              v-model="form.note"
-              class="form-control"
-              id="noteText"
-              rows="3"
-              :class="form_errors.note ? 'is-invalid' : ''"
-            />
-            <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+      <form v-on:submit.prevent="addInternalNote">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="internalNoteModalLabel">أضف ملاحظة</h5>
           </div>
-          <div class="mb-3">
-            <label for="noteStatus" class="form-label">الحالة</label>
-            <select
-              v-model="form.status"
-              class="form-select"
-              id="noteStatus"
-              :class="form_errors.marital_status ? 'is-invalid' : ''"
-            >
-              <option selected value="1">نشطة</option>
-              <option value="0">غير نشطة</option>
-            </select>
-            <div class="invalid-feedback">{{ form_errors.marital_status?.[0] }}</div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="noteText" class="form-label">الملاحضة</label>
+              <textarea
+                v-model="form.note"
+                class="form-control"
+                id="noteText"
+                rows="3"
+                :class="form_errors.note ? 'is-invalid' : ''"
+              />
+              <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+            </div>
+            <div class="mb-3">
+              <label for="noteStatus" class="form-label">الحالة</label>
+              <select
+                v-model="form.status"
+                class="form-select"
+                id="noteStatus"
+                :class="form_errors.status ? 'is-invalid' : ''"
+              >
+                <option selected value="1">نشطة</option>
+                <option value="0">غير نشطة</option>
+              </select>
+              <div class="invalid-feedback">{{ form_errors.marital_status?.[0] }}</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary ms-auto" type="submit">اضافة</button>
+            <button class="btn" @click="showModal = false" data-bs-dismiss="modal">
+              الغاء
+            </button>
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary ms-auto" @click="addInternalNote">اضافة</button>
-          <button class="btn" @click="showModal = false" data-bs-dismiss="modal">
-            الغاء
-          </button>
-        </div>
-      </div>
+      </form>
     </ModalWindow>
   </div>
 </template>
@@ -110,6 +112,7 @@ import api from "@/services/api";
 import ModalWindow from "@/components/ui/ModalWindow.vue";
 import InternalNoteItem from "@/components/client/InternalNoteItem.vue";
 import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import { useUiStore } from "@/store/ui";
 
 const props = defineProps({
   clientID: {
@@ -118,6 +121,7 @@ const props = defineProps({
 });
 
 // --- State ---
+const ui = useUiStore();
 const showModal = ref(false);
 const form = reactive({
   note: "",
@@ -158,10 +162,20 @@ const getData = async () => {
 
 const addInternalNote = async () => {
   const url = "/api/internal-note/";
-  await api.post(url, form).then(() => {
-    showModal.value = false;
-    getData();
-  });
+  try {
+    await api.post(url, form).then(() => {
+      showModal.value = false;
+      ui.notify({
+        message: "تم اضافة ملاحظة جديدة",
+        type: "success",
+      });
+      getData();
+    });
+  } catch (error) {
+    form_errors.value = error.response.data.fields;
+  } finally {
+    //
+  }
 };
 
 // --- Lifecycle ---
