@@ -2,7 +2,7 @@
   <ToastNotification />
   <UpdaterCheck v-if="isTauriApp" />
 
-  <SideBar v-if="!$route.meta.hideSidebar" />
+  <SideBar v-if="!$route.meta.hideSidebar && auth.user" />
   <ErrorFallback v-if="ui.hasCrashed" />
   <router-view v-else :key="router.fullPath" />
   <FooterBar v-if="!$route.meta.hideSidebar" />
