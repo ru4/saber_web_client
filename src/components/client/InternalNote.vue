@@ -34,31 +34,32 @@
       </div>
       <div class="list-group list-group-flush list-group-hoverable">
         <div class="list-group-header">النشطة</div>
-
-        <div
-          v-for="internalnote in active_internalnotes"
-          class="list-group-item"
-          :key="internalnote.id"
-        >
-          <InternalNoteItem
-            @status-updated="reloadInternalNote"
-            :internalnote="internalnote"
+        <TransitionGroup name="note">
+          <div
+            v-for="internalnote in active_internalnotes"
+            class="list-group-item"
+            :key="internalnote.id"
           >
-          </InternalNoteItem>
-        </div>
+            <InternalNoteItem
+              @status-updated="reloadInternalNote"
+              :internalnote="internalnote"
+            />
+          </div>
+        </TransitionGroup>
+
         <div class="list-group-header">المنتهية</div>
-
-        <div
-          v-for="internalnote in inactive_internalnotes"
-          class="list-group-item"
-          :key="internalnote.id"
-        >
-          <InternalNoteItem
-            @status-updated="reloadInternalNote"
-            :internalnote="internalnote"
+        <TransitionGroup name="note">
+          <div
+            v-for="internalnote in inactive_internalnotes"
+            class="list-group-item"
+            :key="internalnote.id"
           >
-          </InternalNoteItem>
-        </div>
+            <InternalNoteItem
+              @status-updated="reloadInternalNote"
+              :internalnote="internalnote"
+            />
+          </div>
+        </TransitionGroup>
       </div>
     </div>
 
@@ -184,3 +185,19 @@ onMounted(() => {
   getData();
 });
 </script>
+<style scoped>
+.note-enter-active,
+.note-leave-active {
+  transition: all 0.3s ease;
+}
+
+.note-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.note-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+</style>
