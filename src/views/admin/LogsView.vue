@@ -32,7 +32,7 @@
                     </select>
                   </div>
 
-                  <div class="col-md-2">
+                  <div class="col-md-3">
                     <label class="form-label text-muted">المستخدم</label>
                     <v-select
                       dir="rtl"
@@ -60,7 +60,7 @@
                     <input v-model="date_to" type="datetime-local" class="form-control" />
                   </div>
 
-                  <div class="col-md-auto">
+                  <div class="col-md-2">
                     <button @click="onfilterClick()" class="btn btn-primary w-100">
                       <svg
                         v-if="!isLoading"
