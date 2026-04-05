@@ -3,45 +3,42 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-    plugins: [vue(),],
-    resolve: {
-        alias: {
-            '@': path.resolve(__dirname, './src'),
-        },
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
     },
-    test: {
-        globals: true,
-        environment: 'jsdom', // This simulates the browser (window, document, etc.)
-    },
-    server: {
-        port: 5173, // Standard Vite port
-        strictPort: true, // Recommended for Tauri
-    },
-    build: {
-        // This removes console.logs from the final Tauri .exe/.app
-        minify: 'esbuild',
-        terserOptions: {
-            compress: {
-                drop_console: true,
-                drop_debugger: true,
-            },
-        },
-        chunkSizeWarningLimit: 600,
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+  build: {
+    // 1. Minification is now handled by OXC/Rolldown by default.
+    // You no longer need to specify 'esbuild' or 'terser'.
 
-        rolldownOptions: {
-            output: {
-                // Manual Chunking: Put heavy libraries in their own file
-                manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        // Put Chart.js in its own chunk because it's the biggest
-                        if (id.includes('chart.js') || id.includes('chartjs-plugin-datalabels')) {
-                            return 'vendor-charts';
-                        }
-                        // Put Vue and other core stuff in another
-                        return 'vendor-core';
-                    }
-                },
-            },
+    // 2. To drop console/debugger in Vite 8, use the 'rolldownOptions'.
+    // This is the "Option 2" approach that uses the native Rust tools.
+    rolldownOptions: {
+      transform: {
+        // This utilizes OXC's lightning-fast stripping
+        drop: ['console', 'debugger'],
+      },
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('chart.js') || id.includes('chartjs-plugin-datalabels')) {
+              return 'vendor-charts';
+            }
+            return 'vendor-core';
+          }
         },
+      },
     },
+    chunkSizeWarningLimit: 600,
+  },
 });

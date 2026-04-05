@@ -1,0 +1,17 @@
+name: saber-dev
+services:
+  node:
+    build:
+      context: .
+    image: nq_node
+    container_name: node_dev
+    command: ['npm', 'run', 'build:dev']
+    volumes:
+      - web_data_dev:/vue-ui/dist
+
+    environment:
+      DEV: 1
+
+volumes:
+  web_data_dev:
+    external: true

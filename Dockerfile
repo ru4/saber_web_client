@@ -11,7 +11,7 @@ WORKDIR /vue-ui
 COPY . .
 
 # Install the dependencies
-RUN npm install
+RUN npm ci
 
 # Copy the entrypoint script to build the project in the volume
 #COPY ./entrypoint.sh ./
