@@ -20,9 +20,7 @@
               <div class="card-body border-bottom py-3">
                 <div class="row g-3 align-items-end">
                   <div class="col-md-3">
-                    <label class="form-label text-muted small font-weight-bold"
-                      >المكتب</label
-                    >
+                    <label class="form-label text-muted small font-weight-bold">المكتب</label>
 
                     <v-select
                       dir="rtl"
@@ -33,20 +31,16 @@
                       :searchable="true"
                       label="name"
                       placeholder="ابحث عن المكتب..."
-                      @search="searchOffices"
+                      @search="(query, loading) => searchOffices(query, loading)"
                       ><template #no-options="{ search, searching }">
-                        <div v-if="searching" class="p-2">
-                          جاري البحث عن "{{ search }}"...
-                        </div>
+                        <div v-if="searching" class="p-2">جاري البحث عن "{{ search }}"...</div>
                         <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
                       </template>
                     </v-select>
                   </div>
 
                   <div class="col-md-3">
-                    <label class="form-label text-muted small font-weight-bold"
-                      >المندوب</label
-                    >
+                    <label class="form-label text-muted small font-weight-bold">المندوب</label>
                     <v-select
                       dir="rtl"
                       class="v-select-bootstrap"
@@ -56,41 +50,28 @@
                       :searchable="true"
                       label="name"
                       placeholder="ابحث عن مندوب..."
-                      @search="searchAgents"
+                      @search="(query, loading) => searchAgents(query, loading)"
                       ><template #no-options="{ search, searching }">
-                        <div v-if="searching" class="p-2">
-                          جاري البحث عن "{{ search }}"...
-                        </div>
+                        <div v-if="searching" class="p-2">جاري البحث عن "{{ search }}"...</div>
                         <div v-else class="p-2">ابدأ الكتابة للبحث...</div>
                       </template>
                     </v-select>
                   </div>
 
                   <div class="col-md-2">
-                    <label class="form-label text-muted small font-weight-bold"
-                      >من تاريخ</label
-                    >
-                    <input
-                      v-model="date_from"
-                      type="datetime-local"
-                      class="form-control"
-                    />
+                    <label class="form-label text-muted small font-weight-bold">من تاريخ</label>
+                    <input v-model="date_from" type="datetime-local" class="form-control" />
                   </div>
 
                   <div class="col-md-2">
-                    <label class="form-label text-muted small font-weight-bold"
-                      >إلى تاريخ</label
-                    >
+                    <label class="form-label text-muted small font-weight-bold">إلى تاريخ</label>
                     <input v-model="date_to" type="datetime-local" class="form-control" />
                   </div>
 
                   <div class="col-md-2">
-                    <button
-                      type="button"
-                      @click="onfilterClick()"
-                      class="btn btn-primary w-100"
-                    >
+                    <button type="button" @click="onfilterClick()" class="btn btn-primary w-100">
                       <svg
+                        v-if="!isLoading"
                         xmlns="http://www.w3.org/2000/svg"
                         class="icon icon-tabler-filter me-2"
                         width="24"
@@ -107,6 +88,12 @@
                           d="M5.5 5h13a1 1 0 0 1 .5 1.5l-5 5.5l0 7l-4 -3l0 -4l-5 -5.5a1 1 0 0 1 .5 -1.5"
                         ></path>
                       </svg>
+                      <span
+                        v-else
+                        class="spinner-border spinner-border-sm me-2"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
                       ترشيح
                     </button>
                   </div>
@@ -139,9 +126,16 @@
                         {{ formate_datetime(client.created) }}
                       </td>
                     </tr>
+                    <tr v-if="!clients.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -224,129 +218,82 @@
   padding: 0 4px 0 8px; /* Moves the icons slightly away from the left edge */
 }
 </style>
+
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import 'vue3-select/dist/vue3-select.css';
 
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import vSelect from 'vue3-select';
 
-import { formate_datetime, debounce } from "@/utils/utils.js";
-import vSelect from "vue3-select";
-import "vue3-select/dist/vue3-select.css";
-import api from "@/services/api";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import { usePagination } from '@/composables/usePagination';
+import api from '@/services/api';
+import { debounce, formate_datetime } from '@/utils/utils.js';
 
-// --- State ---
 const route = useRoute();
 const router = useRouter();
-const selected_office = ref("");
-const selected_agent = ref("");
+
+// --- State initialized from URL ---
+const selected_office = ref(
+  route.query.office ? { id: route.query.office, name: route.query.office_name } : null
+);
+const selected_agent = ref(
+  route.query.agent ? { id: route.query.agent, name: route.query.agent_name } : null
+);
+
+const date_from = ref(
+  route.query.fromDate || formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000))
+);
+const date_to = ref(route.query.toDate || formate_datetime(new Date()));
 
 const offices = ref([]);
 const agents = ref([]);
-const date_from = ref(formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000)));
-const date_to = ref(formate_datetime(new Date()));
-const dataUrl = "/api/client-by/";
-const pagination_data = ref(null);
-const clients = ref([]);
-const isLoading = ref(false);
+
+// --- Composables ---
+const { items: clients, pagination_data, isLoading } = usePagination('/api/client-by/');
 
 // --- Actions ---
 
 const onfilterClick = () => {
-  const query = {
-    office: selected_office.value?.id || undefined,
-    office_name: selected_office.value?.name || undefined,
-    agent: selected_agent.value?.id || undefined,
-    agent_name: selected_agent.value?.name || undefined,
-    fromDate: date_from.value || undefined,
-    toDate: date_to.value || undefined,
-  };
-
-  // router.push automatically handles the URL construction
-  router.push({ query });
+  router.push({
+    query: {
+      office: selected_office.value?.id,
+      office_name: selected_office.value?.name,
+      agent: selected_agent.value?.id,
+      agent_name: selected_agent.value?.name,
+      fromDate: date_from.value,
+      toDate: date_to.value,
+    },
+  });
 };
 
-const getData = async (queryString) => {
-  // Ensure we don't double up the "?"
-  isLoading.value = true;
-  const finalUrl = queryString.startsWith("?") ? queryString : `?${queryString}`;
-  try {
-    const response = await api.get(dataUrl + finalUrl);
-    if (response) {
-      clients.value = response.data.results;
-      pagination_data.value = response.data;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Fetch error:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-const searchOffices = debounce(async (officeSearchQuery) => {
-  if (officeSearchQuery.length > 2) {
-    try {
-      const response = await api.get("/api/office/active/", {
-        params: { search: officeSearchQuery },
-      });
-      offices.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching offices:", error);
-    }
-  } else {
-    offices.value = [];
-  }
+// Search Logic (Keep manual because of the length > 2 constraint)
+const searchOffices = debounce(async (search, loading) => {
+  if (search.length <= 2) return (offices.value = []);
+  loading(true);
+  const { data } = await api.get('/api/office/active/', { params: { search } });
+  offices.value = data.results;
+  loading(false);
 }, 300);
 
-const searchAgents = debounce(async (agentSearchQuery) => {
-  if (agentSearchQuery.length > 2) {
-    try {
-      const response = await api.get("/api/agent/active/", {
-        params: { search: agentSearchQuery },
-      });
-      agents.value = response.data.results;
-    } catch (error) {
-      console.error("Error fetching agents:", error);
-    }
-  } else {
-    agents.value = [];
-  }
+const searchAgents = debounce(async (search, loading) => {
+  if (search.length <= 2) return (agents.value = []);
+  loading(true);
+  const { data } = await api.get('/api/agent/active/', { params: { search } });
+  agents.value = data.results;
+  loading(false);
 }, 300);
 
-// --- Lifecycle ---
+// If the user navigates back/forward, sync the inputs
 watch(
   () => route.query,
-  async (newQuery) => {
-    // 1. Fetch data
-    const params = new URLSearchParams(newQuery).toString();
-    await getData(params ? `?${params}` : "");
-
-    // 2. Sync UI state from query
-    if (newQuery.office) {
-      selected_office.value = {
-        name: newQuery.office_name,
-        id: newQuery.office,
-      };
-    }
-
-    if (newQuery.agent) {
-      selected_agent.value = {
-        name: newQuery.agent_name,
-        id: newQuery.agent,
-      };
-    }
-
-    if (newQuery.fromDate) {
-      date_from.value = formate_datetime(newQuery.fromDate);
-    }
-
-    if (newQuery.toDate) {
-      date_to.value = formate_datetime(newQuery.toDate);
-    }
-  },
-  { deep: true, immediate: true } // fires on mount with current query
+  (q) => {
+    selected_office.value = q.office ? { id: q.office, name: q.office_name } : null;
+    selected_agent.value = q.agent ? { id: q.agent, name: q.agent_name } : null;
+    date_from.value = q.fromDate || date_from.value;
+    date_to.value = q.toDate || date_to.value;
+  }
 );
 </script>

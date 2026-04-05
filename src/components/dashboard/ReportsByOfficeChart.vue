@@ -7,11 +7,7 @@
     </div>
     <div class="card-body">
       <div class="chart-container">
-        <div
-          v-if="data.length"
-          class="chart-container-outer"
-          style="width: 100%; display: block"
-        >
+        <div v-if="data.length" class="chart-container-outer" style="width: 100%; display: block">
           <div
             class="chart-wrapper"
             style="position: relative; height: 250px; width: 100%; min-width: 100%"
@@ -20,63 +16,43 @@
           </div>
         </div>
 
-        <div
-          v-else
-          style="height: 250px"
-          class="d-flex align-items-center justify-content-center"
-        >
+        <div v-else style="height: 250px" class="d-flex align-items-center justify-content-center">
           <small class="text-muted">لا توجد بيانات للفحوصات</small>
         </div>
       </div>
     </div>
   </div>
 </template>
-
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import api from "@/services/api";
-import { Bar } from "vue-chartjs";
 import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
   BarElement,
   CategoryScale,
+  Chart as ChartJS,
+  Legend,
   LinearScale,
-} from "chart.js";
+  Title,
+  Tooltip,
+} from 'chart.js';
+import { computed } from 'vue';
+import { Bar } from 'vue-chartjs';
 
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import { useList } from '@/composables/useList'; // 1. Import useList
 
 // Register necessary components
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
-const data = ref([]);
-const isLoading = ref(false);
-
-const fetchData = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await api.get("/api/reports-by-office/");
-    data.value = response?.data || [];
-  } catch (error) {
-    console.error("Error fetching reports by office:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(fetchData);
+// 2. Initialize useList - items will map to data.value automatically
+const { items: data, isLoading } = useList('/api/reports-by-office/');
 
 // --- Computed: Format data for Chart.js ---
 const formattedData = computed(() => ({
   labels: data.value.map((item) => item.name),
   datasets: [
     {
-      label: "عدد الفحوصات",
+      label: 'عدد الفحوصات',
       data: data.value.map((item) => item.count),
-      backgroundColor: "#206bc4",
+      backgroundColor: '#206bc4',
       borderRadius: 4,
       barPercentage: 0.55,
     },
@@ -86,11 +62,10 @@ const formattedData = computed(() => ({
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
-  // Safari fix: wait for the layout to settle before drawing
   resizeDelay: 50,
   animation: {
     duration: 800,
-    easing: "easeInOutQuart",
+    easing: 'easeInOutQuart',
   },
   plugins: {
     legend: { display: false },
@@ -101,12 +76,8 @@ const chartOptions = {
     },
   },
   scales: {
-    x: {
-      display: true, // Explicitly enable to help WebKit calculate scales
-    },
-    y: {
-      beginAtZero: true,
-    },
+    x: { display: true },
+    y: { beginAtZero: true },
   },
 };
 </script>

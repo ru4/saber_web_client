@@ -36,10 +36,7 @@
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">البيانات الأساسية</label>
-                      <fieldset
-                        :disabled="ui.isLoading"
-                        class="form-fieldset col-12 mb-4"
-                      >
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                         <div class="row">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
@@ -66,7 +63,7 @@
                     <button
                       type="submit"
                       class="btn btn-primary ms-auto"
-                      :disabled="ui.isLoading"
+                      :disabled="!isFormChanged || isLoading"
                     >
                       حفظ
                     </button>
@@ -82,64 +79,40 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
+import { useRouter } from 'vue-router';
 
-// --- State ---
-const route = useRoute();
-const ui = useUiStore();
+import { useDetail } from '@/composables/useDetail';
+import { useUiStore } from '@/store/ui';
+
 const router = useRouter();
-const isLoading = ref(false);
+const ui = useUiStore();
 
-const form = ref({
-  id: "",
-  name: "",
-  moderation_status: "",
-});
+// --- Initial State ---
+const agentDefaults = {
+  name: '',
+  moderation_status: '',
+};
 
-const form_errors = ref([]);
-
-// --- Actions ---
-const submitForm = async () => {
-  ui.setLoading(true);
-  let post_method = api.post;
-  let url = `/api/agent/`;
-  if (form.value.id) {
-    post_method = api.put;
-    url = `/api/agent/${form.value.id}/`;
-  }
-
-  try {
-    await post_method(url, form.value);
+// --- Using the Composable ---
+const {
+  form,
+  errors: form_errors,
+  isLoading,
+  save,
+  isFormChanged,
+} = useDetail('/api/agent/', agentDefaults, {
+  onSaveSuccess: (data, isEdit) => {
     ui.notify({
-      message: form.value.id ? "تم تحديث الوكيل" : "تم اضافة وكيل جديد",
-      type: "success",
+      message: isEdit ? 'تم تحديث الوكيل' : 'تم اضافة وكيل جديد',
+      type: 'success',
     });
-
-    router.replace("/agent/");
-  } catch (error) {
-    if (error.response?.data) {
-      form_errors.value = error.response.data.fields;
-    }
-  } finally {
-    ui.setLoading(false);
-  }
-};
-
-const getData = async () => {
-  isLoading.value = true;
-  if (form.value.id) {
-    const response = await api.get(`/api/agent/${form.value.id}/`);
-    if (response) form.value = response.data;
-  }
-  isLoading.value = false;
-};
-
-// --- Lifecycle ---
-onMounted(() => {
-  form.value.id = route.params.id;
-  getData();
+    router.replace('/agent/');
+  },
 });
+
+// --- Simplified Action ---
+const submitForm = async () => {
+  // save() handles ui.setLoading, method detection, and error mapping automatically
+  await save();
+};
 </script>

@@ -18,7 +18,7 @@
       Warning: This report has been cancelled
     </div>
     <section class="sheet padding-10mm">
-      <article style="padding-top: 35mm" v-if="!ui.isLoading">
+      <article style="padding-top: 35mm" v-if="!isLoading">
         <h2 style="font-size: 20pt; margin: 0; text-align: center">Medical Report</h2>
         <hr />
         <table style="width: 100%">
@@ -31,9 +31,7 @@
                 <br />
                 <span class="font-13">Date of Birth: {{ issue.client_data?.dob }}</span>
                 <br />
-                <span class="font-13"
-                  >Examination Date: {{ issue.report_data.report_date }}</span
-                >
+                <span class="font-13">Examination Date: {{ issue.report_data.report_date }}</span>
               </td>
 
               <td style="padding: 0px; direction: ltr" rowspan="4">
@@ -59,9 +57,7 @@
                     </tr>
                     <tr>
                       <td style="padding: 0">
-                        <p style="margin: 0" class="nowrap dir-ltr text-bold">
-                          PIN: {{ pin }}
-                        </p>
+                        <p style="margin: 0" class="nowrap dir-ltr text-bold">PIN: {{ pin }}</p>
                       </td>
                     </tr>
                     <tr>
@@ -124,10 +120,7 @@
               </td>
             </tr>
             <tr>
-              <td
-                v-if="issue.client_data?.application_no"
-                class="text-bold font-14 nowrap"
-              >
+              <td v-if="issue.client_data?.application_no" class="text-bold font-14 nowrap">
                 Application No: {{ issue.client_data?.application_no }}
               </td>
               <td
@@ -197,9 +190,9 @@
                 General Urine Examination:
                 {{ get_normality_en(issue.report_data.general_urine_examination) }}
                 <br />
-                Sugar: {{ issue.report_data.sugar || "Nil" }}
+                Sugar: {{ issue.report_data.sugar || 'Nil' }}
                 <br />
-                Albumin: {{ issue.report_data.albumin || "Nil" }}
+                Albumin: {{ issue.report_data.albumin || 'Nil' }}
               </td>
             </tr>
             <tr>
@@ -215,11 +208,11 @@
                 General Stool Examination:
                 {{ get_normality_en(issue.report_data.general_stool_examination) }}
                 <br />
-                Worms: {{ issue.report_data.worms || "Nil" }}
+                Worms: {{ issue.report_data.worms || 'Nil' }}
                 <br />
-                Bacteria: {{ issue.report_data.bacteria || "Nil" }}
+                Bacteria: {{ issue.report_data.bacteria || 'Nil' }}
                 <br />
-                V.Cholera: {{ issue.report_data.v_cholera || "Nil" }}
+                V.Cholera: {{ issue.report_data.v_cholera || 'Nil' }}
               </td>
             </tr>
             <tr>
@@ -275,9 +268,7 @@
                 >
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_lungs"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_lungs">&#10004;</template>
               </td>
               <td class="nowrap">Hepatitis B</td>
               <td class="nowrap center-text dir-ltr" style="width: 20pt">
@@ -325,9 +316,7 @@
                 >
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_limbs"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_limbs">&#10004;</template>
               </td>
               <td class="nowrap">V.D.R.L / Syphilis</td>
               <td class="nowrap center-text dir-ltr" style="width: 20pt">
@@ -345,14 +334,10 @@
             <tr>
               <td class="">Clinical Examination of Skin</td>
               <td>
-                <template v-if="!issue.report_data.clinical_examination_of_skin"
-                  >&#10004;</template
-                >
+                <template v-if="!issue.report_data.clinical_examination_of_skin">&#10004;</template>
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_skin"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_skin">&#10004;</template>
               </td>
               <td>Malaria</td>
               <td class="nowrap center-text dir-ltr" style="width: 20pt">
@@ -387,9 +372,7 @@
               <td colspan="1" class="left-text br-0 dir-ltr">B. Urea:</td>
             </tr>
             <tr>
-              <td colspan="3">
-                Blood Pressure: {{ issue.report_data.blood_pressure }} mmHg
-              </td>
+              <td colspan="3">Blood Pressure: {{ issue.report_data.blood_pressure }} mmHg</td>
               <td colspan="1" class="bl-0">Total Bilirubin:</td>
               <td colspan="2" class="bl-0 br-0 dir-ltr center-text">
                 {{ issue.report_data.tbs }} mg/dl
@@ -444,7 +427,7 @@
           </tbody>
         </table>
       </article>
-      <LoadingIndicator :active="ui.isLoading" />
+      <LoadingIndicator :active="isLoading" />
     </section>
   </body>
 </template>
@@ -466,7 +449,7 @@ body.A4 .sheet {
 
 .A4 {
   justify-content: center;
-  font-family: "Arial";
+  font-family: 'Arial';
   font-weight: bold;
   direction: ltr;
 }
@@ -549,50 +532,50 @@ td {
 </style>
 
 <script setup>
-import { ref, reactive, onMounted } from "vue";
-import { useRoute } from "vue-router";
-import VueQrcode from "vue-qrcode";
-import { get_issue_uid } from "@/utils/utils.js";
-import api from "@/services/api";
-import { useUiStore } from "@/store/ui";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import { onMounted, reactive, ref } from 'vue';
+import VueQrcode from 'vue-qrcode';
+import { useRoute } from 'vue-router';
+
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import api from '@/services/api';
+import { get_issue_uid } from '@/utils/utils.js';
 
 // --- State ---
 const route = useRoute();
-const ui = useUiStore();
 
 const issue = reactive({
-  id: "",
-  issue_uid: "",
-  random_pin: "",
-  qr_code: "",
+  id: '',
+  issue_uid: '',
+  random_pin: '',
+  qr_code: '',
   report_data: {},
   doctor: {},
-  created: "",
+  created: '',
   status: 1,
 });
 
 const choices = reactive({
-  nationality: "",
-  marital_status: "",
-  fittness: "",
-  positivity: "",
-  normality: "",
-  status: "",
+  nationality: '',
+  marital_status: '',
+  fittness: '',
+  positivity: '',
+  normality: '',
+  status: '',
 });
 
 const issue_uid = ref(0);
 const pin = ref(0);
 const allow_photo = ref(true);
+const isLoading = ref(false);
 
 // --- Actions ---
 const getData = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
     const response = await api.get(
       `/api/report-issue/${issue_uid.value}/?pin=${pin.value}&is_english=true`
     );
-    const options_response = await api.get("/api/choices/");
+    const options_response = await api.get('/api/choices/');
 
     if (options_response) {
       Object.assign(choices, options_response.data);
@@ -602,14 +585,14 @@ const getData = async () => {
       Object.assign(issue, response.data);
     }
   } catch (error) {
-    console.error("Failed to fetch the report:", error);
+    console.error('Failed to fetch the report:', error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
 const get_normality_en = (value) => {
-  return value ? "Abnormal" : "Normal";
+  return value ? 'Abnormal' : 'Normal';
 };
 
 // --- Lifecycle ---

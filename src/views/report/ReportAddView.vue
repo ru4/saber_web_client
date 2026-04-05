@@ -53,7 +53,7 @@
                   </div>
                   <div class="row form-fieldset">
                     <div class="col-4">
-                      <fieldset :disabled="ui.isLoading" class="col-12 mb-4">
+                      <fieldset :disabled="isLoading" class="col-12 mb-4">
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label"> كود العينة </label>
@@ -61,8 +61,7 @@
                               disabled
                               class="form-control"
                               :value="
-                                form.height_blood_sample_uid ||
-                                form.sample_data?.blood_test_uid
+                                form.height_blood_sample_uid || form.sample_data?.blood_test_uid
                               "
                             />
                           </div>
@@ -71,7 +70,7 @@
                     </div>
 
                     <div class="col-4">
-                      <fieldset :disabled="ui.isLoading" class="fieldset col-12">
+                      <fieldset :disabled="isLoading" class="fieldset col-12">
                         <div class="col-12 col-lg12 mb-4">
                           <label class="form-label">تاريخ الفحص</label>
                           <input
@@ -90,7 +89,7 @@
                     </div>
 
                     <div class="col-4">
-                      <fieldset :disabled="ui.isLoading" class="fieldset col-12">
+                      <fieldset :disabled="isLoading" class="fieldset col-12">
                         <div class="col-12 col-lg12 mb-4">
                           <label class="form-label">النتيجة</label>
                           <select
@@ -112,7 +111,7 @@
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">الفحـص الطــبي الـعـام</label>
-                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-6 mb-4">
                             <label class="form-label">العين اليمنى</label>
@@ -147,9 +146,7 @@
                             <input
                               autocomplete="off"
                               class="form-control"
-                              :class="
-                                form_errors.other_eyes_illnesses ? 'is-invalid' : ''
-                              "
+                              :class="form_errors.other_eyes_illnesses ? 'is-invalid' : ''"
                               v-model="form.other_eyes_illnesses"
                             />
 
@@ -214,11 +211,7 @@
                             <label class="form-label"> الفحص السريري للرئتين</label>
                             <select
                               class="form-control"
-                              :class="
-                                form_errors.clinical_examination_of_lungs
-                                  ? 'is-invalid'
-                                  : ''
-                              "
+                              :class="form_errors.clinical_examination_of_lungs ? 'is-invalid' : ''"
                               v-model="form.clinical_examination_of_lungs"
                             >
                               <option value="0">طبيعي</option>
@@ -233,9 +226,7 @@
                             <select
                               class="form-control"
                               :class="
-                                form_errors.abdominal_clinical_examination
-                                  ? 'is-invalid'
-                                  : ''
+                                form_errors.abdominal_clinical_examination ? 'is-invalid' : ''
                               "
                               v-model="form.abdominal_clinical_examination"
                             >
@@ -250,11 +241,7 @@
                             <label class="form-label"> الفحص السريري للأطراف</label>
                             <select
                               class="form-control"
-                              :class="
-                                form_errors.clinical_examination_of_limbs
-                                  ? 'is-invalid'
-                                  : ''
-                              "
+                              :class="form_errors.clinical_examination_of_limbs ? 'is-invalid' : ''"
                               v-model="form.clinical_examination_of_limbs"
                             >
                               <option value="0">طبيعي</option>
@@ -268,11 +255,7 @@
                             <label class="form-label"> الفحص السريري للجلد</label>
                             <select
                               class="form-control"
-                              :class="
-                                form_errors.clinical_examination_of_skin
-                                  ? 'is-invalid'
-                                  : ''
-                              "
+                              :class="form_errors.clinical_examination_of_skin ? 'is-invalid' : ''"
                               v-model="form.clinical_examination_of_skin"
                             >
                               <option value="0">طبيعي</option>
@@ -318,9 +301,7 @@
 
                             <textarea
                               class="form-control"
-                              :class="
-                                form_errors.general_examination_notes ? 'is-invalid' : ''
-                              "
+                              :class="form_errors.general_examination_notes ? 'is-invalid' : ''"
                               v-model="form.general_examination_notes"
                             />
 
@@ -333,7 +314,7 @@
                     </div>
                     <div class="col-12 col-lg-6">
                       <label class="form-label">التاريخ المرضي لأي أمراض سابقة</label>
-                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-6">
                             <label class="form-check form-label">
@@ -342,9 +323,7 @@
                                 class="form-check-input"
                                 type="checkbox"
                                 :class="
-                                  form_errors.history_of_respiratory_diseases
-                                    ? 'is-invalid'
-                                    : ''
+                                  form_errors.history_of_respiratory_diseases ? 'is-invalid' : ''
                                 "
                                 v-model="form.history_of_respiratory_diseases"
                               />
@@ -364,9 +343,7 @@
                                 :class="form_errors.mental_illnesses ? 'is-invalid' : ''"
                                 v-model="form.mental_illnesses"
                               />
-                              <span class="form-check-label"
-                                >الأمراض النفسية والعصبية</span
-                              >
+                              <span class="form-check-label">الأمراض النفسية والعصبية</span>
                             </label>
 
                             <div class="invalid-feedback">
@@ -377,7 +354,7 @@
                       </fieldset>
 
                       <label class="form-label">الفحوصات المخبـريـة</label>
-                      <fieldset :disabled="ui.isLoading" class="form-fieldset col-12">
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12">
                         <div class="row">
                           <div class="col-12 col-lg-4 mb-4">
                             <label class="form-label">نسبة السكر في الدم</label>
@@ -434,9 +411,7 @@
                             <label class="form-label">فحص البول العام </label>
                             <select
                               class="form-control"
-                              :class="
-                                form_errors.general_urine_examination ? 'is-invalid' : ''
-                              "
+                              :class="form_errors.general_urine_examination ? 'is-invalid' : ''"
                               v-model="form.general_urine_examination"
                             >
                               <option value="0">طبيعي</option>
@@ -475,9 +450,7 @@
                             <label class="form-label"> فحص البراز العام</label>
                             <select
                               class="form-control"
-                              :class="
-                                form_errors.general_stool_examination ? 'is-invalid' : ''
-                              "
+                              :class="form_errors.general_stool_examination ? 'is-invalid' : ''"
                               v-model="form.general_stool_examination"
                             >
                               <option value="0">طبيعي</option>
@@ -564,9 +537,7 @@
                             <div class="invalid-feedback">{{ form_errors.hcv?.[0] }}</div>
                           </div>
                           <div class="col-12 col-lg-6 mb-4">
-                            <label class="form-label">
-                              الالتهابات التناسلية/ السفلس</label
-                            >
+                            <label class="form-label"> الالتهابات التناسلية/ السفلس</label>
                             <select
                               class="form-control"
                               :class="form_errors.vdrl ? 'is-invalid' : ''"
@@ -641,11 +612,7 @@
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                    <button
-                      :disabled="!isFormChanged || ui.isLoading"
-                      type="submit"
-                      class="btn btn-primary ms-auto"
-                    >
+                    <button :disabled="isLoading" type="submit" class="btn btn-primary ms-auto">
                       حفظ
                     </button>
                   </div>
@@ -660,106 +627,77 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useAuthStore } from "@/store/auth";
-import { useUiStore } from "@/store/ui";
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-import * as utilis from "@/utils/utils.js";
-import api from "@/services/api";
+import { useDetail } from '@/composables/useDetail';
+import { ROLES } from '@/constants.js';
+import api from '@/services/api';
+import { useAuthStore } from '@/store/auth';
+import { useUiStore } from '@/store/ui';
+import * as utilis from '@/utils/utils.js';
 
-// --- State ---
-const ui = useUiStore();
-const route = useRoute();
 const router = useRouter();
+const route = useRoute();
+const ui = useUiStore();
 const auth = useAuthStore();
-const form = ref({});
-const form_errors = ref({});
-const post_method = ref(api.post);
-const url = ref(`/api/report/`);
-const initialForm = ref(null);
-const isLoading = ref(false);
-// --- Helpers ---
-const role = computed(() => auth.user?.role);
-import { ROLES } from "@/constants.js";
 
-const isFormChanged = computed(() => {
-  if (form.value.id) {
-    return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-  }
-  return true;
+const role = computed(() => auth.user?.role);
+
+// --- Initial State ---
+const reportDefaults = {
+  report_date: '',
+  attachment: null,
+  height_blood_sample_uid: route.params.height_blood_sample_uid || null,
+};
+
+// --- Using the Composable ---
+const {
+  form,
+  errors: form_errors,
+  isLoading,
+  save,
+} = useDetail('/api/report/', reportDefaults, {
+  idKey: 'report_uid', // <--- This tells the composable to look at form.report_uid
+  // This runs after useDetail fetches an existing record OR initializes a new one
+  onLoadDefault: async () => {
+    if (form.value.height_blood_sample_uid) {
+      const { data: defaults } = await api.get('/api/report-default-values/');
+      Object.assign(form.value, defaults);
+
+      const { data: sample } = await api.get(`/api/sample/${form.value.height_blood_sample_uid}/`);
+      form.value.report_date = utilis.get_date(sample.created);
+      form.value.sample_data = sample;
+    }
+  },
+
+  // This runs ONLY for EXISTING reports
+  onSuccess: (data) => {
+    console.log('Loaded existing report:', data.report_uid);
+  },
+  onSaveSuccess: (data, isEdit) => {
+    ui.notify({
+      message: isEdit ? 'تم تحديث الفحص' : 'تمت اضافة فحص جديد',
+      type: 'success',
+    });
+    router.replace({ name: 'report' });
+  },
 });
 
 // --- Actions ---
 const editAttachment = (event) => {
-  const fileInput = event.target.files[0];
-  if (fileInput) {
-    form.value.attachment = fileInput; // Save the file object
-  } else {
-    form.value.attachment = "";
-  }
+  const file = event.target.files[0];
+  form.value.attachment = file || null;
 };
 
 const submitForm = async () => {
-  ui.setLoading(true);
-  const headers = { "Content-Type": "multipart/form-data" };
-  if (form.value.report_date)
+  // Logic from your original submit: Clean up dates and check file validity
+  if (form.value.report_date) {
     form.value.report_date = utilis.removeTime(form.value.report_date);
-  if (!form.value.attachment?.name) delete form.value.attachment;
-
-  try {
-    await post_method.value(url.value, form.value, { headers });
-    ui.notify({
-      message: form.value.id ? "تم تحديث الفحص" : "تمت اضافة فحص جديد",
-      type: "success",
-    });
-
-    router.replace({ name: "report" });
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
-  } finally {
-    ui.setLoading(false);
   }
+
+  // If the attachment isn't a new File object, useDetail's preparePayload
+  // will already handle skipping the string URL or nulling it out.
+  await save();
 };
-
-const getData = async () => {
-  isLoading.value = true;
-  try {
-    if (form.value.id) {
-      const response = await api.get(`/api/report/${form.value.id}/`);
-      if (response) form.value = response.data;
-      post_method.value = api.put;
-      url.value = `/api/report/${form.value.report_uid}/`;
-    } else if (form.value.height_blood_sample_uid) {
-      const defaultResponse = await api.get("/api/report-default-values/");
-      const defaultValueObj = defaultResponse.data;
-      for (const [key, value] of Object.entries(defaultValueObj)) {
-        form.value[key] = value;
-      }
-
-      const sampleResponse = await api.get(
-        `/api/sample/${form.value.height_blood_sample_uid}/`
-      );
-      if (sampleResponse) {
-        form.value.report_date = utilis.get_date(sampleResponse.data.created);
-        form.value.sample_data = sampleResponse.data;
-      }
-
-      post_method.value = api.post;
-      url.value = `/api/report/`;
-    }
-  } catch (error) {
-    console.error("Failed to fetch Data:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-onMounted(async () => {
-  form.value.id = route.params.id;
-  form.value.height_blood_sample_uid = route.params.height_blood_sample_uid;
-  await getData();
-  initialForm.value = { ...form.value };
-});
 </script>

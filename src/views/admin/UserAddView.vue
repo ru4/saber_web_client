@@ -36,7 +36,7 @@
                 <div class="card-body">
                   <div class="row">
                     <div class="col-12">
-                      <fieldset :disabled="ui.isLoading">
+                      <fieldset :disabled="isLoading">
                         <div class="row">
                           <div class="col-12 mb-3">
                             <label class="form-label">اسم المستخدم</label>
@@ -166,7 +166,7 @@
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                     <button
-                      :disabled="!isFormChanged || ui.isLoading"
+                      :disabled="!isFormChanged || isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
@@ -184,84 +184,43 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { useDetail } from '@/composables/useDetail';
+import { useUiStore } from '@/store/ui';
 
 // --- State ---
-const route = useRoute();
 const router = useRouter();
 const ui = useUiStore();
-
-const form = ref({
-  id: "",
-  username: "",
-  last_name: "",
-  first_name: "",
-  role: 2,
-  mobile: "",
-  password: "",
-  password2: "",
-  email: "",
-  is_active: true,
-  moderation_status: "",
-});
-
 const form_errors = ref([]);
-const initialForm = ref(null);
-const isLoading = ref(false);
-// --- Helpers ---
-const isFormChanged = computed(() => {
-  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
+
+// Define your default values for a NEW user
+const userDefaults = {
+  username: '',
+  last_name: '',
+  first_name: '',
+  role: 3, // Default to RECEPTIONIST
+  mobile: '',
+  password: '',
+  password2: '',
+  email: '',
+  is_active: true,
+};
+
+// --- Composables ---
+const { form, isFormChanged, isLoading, save } = useDetail('/api/user/', userDefaults, {
+  onSaveSuccess: () => {
+    ui.notify({
+      message: form.value.id ? 'تم تحديث المستخدم' : 'تمت اضافة مستخدم جديد',
+      type: 'success',
+    });
+    router.replace('/admin/users/');
+  },
 });
 
 // --- Actions ---
 const submitForm = async () => {
-  ui.setLoading(true);
-  let post_method = api.post;
-  let url = `/api/user/`;
-
-  if (form.value.id) {
-    post_method = api.patch;
-    url = `/api/user/${form.value.id}/`;
-  }
-
-  try {
-    await post_method(url, form.value);
-
-    ui.notify({
-      message: form.value.id ? "تم تحديث المستخدم" : "تمت اضافة مستخدم جديد",
-      type: "success",
-    });
-
-    router.replace("/admin/users/");
-  } catch (error) {
-    if (error.response?.data) {
-      form_errors.value = error.response.data.fields;
-    }
-  } finally {
-    ui.setLoading(false);
-  }
+  await save();
 };
-
-const getData = async () => {
-  if (!form.value.id) return;
-  isLoading.value = true;
-  try {
-    const response = await api.get(`/api/user/${form.value.id}/`);
-    if (response) form.value = response.data;
-  } catch (error) {
-    console.error("Failed to fetch User:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-onMounted(async () => {
-  form.value.id = route.params.id;
-  await getData();
-  initialForm.value = { ...form.value };
-});
 </script>

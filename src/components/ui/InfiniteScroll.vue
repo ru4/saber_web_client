@@ -1,91 +1,84 @@
 <template>
   <slot v-for="item in items" :key="item.id" :item="item"></slot>
-  <LoadingIndicator :active="isLoading" :fullScreen="false" />
+  <tr v-if="isLoading">
+    <td colspan="100%" class="text-center">
+      <LoadingIndicator :active="isLoading" />
+    </td>
+  </tr>
+
+  <tr v-if="!items.length && !isLoading">
+    <td colspan="100%" class="text-center py-4">لا توجد بيانات</td>
+  </tr>
+  <tr v-if="allLoaded && items.length > 20">
+    <td colspan="100%" class="text-center py-2 text-muted small">نهاية القائمة</td>
+  </tr>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from "vue";
-import api from "@/services/api";
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import api from '@/services/api';
 
 const props = defineProps({
-  id: { default: null },
   apiEndpoint: { type: String, required: true },
-  initialOffset: { type: Number, default: 0 },
-  container: { type: Object, default: null },
+  container: { type: Object, default: null }, // The element that scrolls
 });
 
-// --- State ---
 const items = ref([]);
-const offset = ref(props.initialOffset);
-const allLoaded = ref(false);
-const limit = ref(0);
+const offset = ref(0);
 const isLoading = ref(false);
-
-// --- Methods ---
-const attachScrollListener = (container) => {
-  container.addEventListener("scroll", handleScroll);
-};
-
-const handleScroll = () => {
-  const scrollContainer = props.container;
-  if (
-    scrollContainer.scrollTop + scrollContainer.clientHeight >=
-      scrollContainer.scrollHeight - 10 &&
-    !isLoading.value
-  ) {
-    loadItems();
-  }
-};
+const allLoaded = ref(false);
+const limit = 10;
 
 const loadItems = async () => {
-  if (allLoaded.value || isLoading.value) return;
+  if (isLoading.value || allLoaded.value) return;
+
   isLoading.value = true;
   try {
-    const response = await api.get(props.apiEndpoint, {
-      params: {
-        offset: offset.value,
-      },
+    const { data } = await api.get(props.apiEndpoint, {
+      params: { offset: offset.value, limit: limit },
     });
-    const data = response.data;
-    if (!limit.value) limit.value = data.results.length;
 
-    items.value = [...items.value, ...data.results];
+    items.value.push(...data.results);
 
-    if (data.count <= limit.value || data.results.length < limit.value) {
+    // DRF returns null for 'next' when there's no more data
+    if (!data.next) {
       allLoaded.value = true;
     } else {
-      offset.value += limit.value;
+      offset.value += limit;
     }
-  } catch {
-    //
+  } catch (error) {
+    console.error('Fetch error:', error);
   } finally {
     isLoading.value = false;
   }
 };
 
-// --- Lifecycle ---
+const handleScroll = () => {
+  const el = props.container;
+  if (!el || isLoading.value || allLoaded.value) return;
+
+  // If we are 20px from the bottom, load more
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 20) {
+    loadItems();
+  }
+};
+
+// Handle attaching/detaching the scroll listener
 watch(
   () => props.container,
-  (newContainer) => {
-    if (newContainer) {
-      attachScrollListener(newContainer);
-    }
-  }
+  (newEl, oldEl) => {
+    oldEl?.removeEventListener('scroll', handleScroll);
+    newEl?.addEventListener('scroll', handleScroll);
+  },
+  { immediate: true }
 );
 
-onMounted(() => {
-  if (props.container) {
-    attachScrollListener(props.container);
-  }
-  loadItems();
-});
+onMounted(loadItems);
 
 onBeforeUnmount(() => {
-  if (props.container) {
-    props.container.removeEventListener("scroll", handleScroll);
-  }
+  props.container?.removeEventListener('scroll', handleScroll);
 });
 </script>
 

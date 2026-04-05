@@ -9,7 +9,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="sample in height_blood_samples" :key="sample.blood_test_uid">
+      <tr v-for="sample in samples" :key="sample.id">
         <td>
           <span class="text-muted small">#{{ sample.id }}</span>
         </td>
@@ -31,9 +31,7 @@
         <td class="text-end">
           <div class="btn-list flex-nowrap justify-content-end">
             <button
-              v-if="
-                sample.has_report == 0 && (role == ROLES.ADMIN || role == ROLES.DOCTOR)
-              "
+              v-if="sample.has_report == 0 && (role == ROLES.ADMIN || role == ROLES.DOCTOR)"
               class="btn btn-icon btn-primary"
               title="إضافة فحص"
               @click="
@@ -56,9 +54,7 @@
                 fill="none"
               >
                 <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                <path
-                  d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"
-                />
+                <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
                 <path d="M12 11l0 6" />
                 <path d="M9 14l6 0" />
               </svg>
@@ -89,62 +85,76 @@
                 <path d="M19 11l0 2" />
               </svg>
             </button>
+            <button
+              class="btn btn-icon btn-white"
+              title="تعديل"
+              @click="
+                $router.push({
+                  name: 'edit_height_client',
+                  params: {
+                    id: sample.client,
+                    blood_test_uid: sample.blood_test_uid,
+                  },
+                })
+              "
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="icon icon-tabler-edit"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+              >
+                <path d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3" />
+                <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                <line x1="16" y1="5" x2="19" y2="8" />
+              </svg>
+            </button>
           </div>
         </td>
       </tr>
 
-      <tr v-if="!height_blood_samples" class="text-center text-muted py-4">
-        لا توجد فحوصات للعرض
+      <tr v-if="!samples.length && !loading">
+        <td colspan="100%" class="text-center py-4">لا توجد بيانات</td>
+      </tr>
+
+      <tr v-if="loading">
+        <td colspan="100%" class="text-center">
+          <LoadingIndicator :active="true" />
+        </td>
       </tr>
     </tbody>
   </table>
-  <LoadingIndicator :active="isLoading" />
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-import { useAuthStore } from "@/store/auth";
-import { ROLES } from "@/constants.js";
-import { formate_datetime } from "@/utils/utils.js";
-import LoadingIndicator from "../ui/LoadingIndicator.vue";
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
-import api from "@/services/api";
+import { ROLES } from '@/constants.js';
+import { useAuthStore } from '@/store/auth';
+import { formate_datetime } from '@/utils/utils.js';
+
+import LoadingIndicator from '../ui/LoadingIndicator.vue';
+
+// We ONLY accept data from the parent
+defineProps({
+  samples: { type: Array, required: true },
+  loading: { type: Boolean, default: false },
+});
 
 const router = useRouter();
 const auth = useAuthStore();
 const role = computed(() => auth.user?.role);
-const height_blood_samples = ref([]);
-const isLoading = ref(false);
 
-const props = defineProps({
-  apiEndpoint: { type: String, required: true },
-});
-
-// --- Actions ---
 const open_sample_code = (sample) => {
   const url = router.resolve({
-    name: "examination_label",
+    name: 'examination_label',
     params: { height_blood_sample_uid: sample.blood_test_uid },
   });
-  window.open(url.href, "_blank");
+  window.open(url.href, '_blank');
 };
-
-const getData = async () => {
-  isLoading.value = true;
-  try {
-    const height_blood_samples_response = await api.get(props.apiEndpoint);
-
-    if (height_blood_samples_response)
-      height_blood_samples.value = height_blood_samples_response.data.results;
-  } catch (error) {
-    console.error("Error fetching data:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(() => {
-  getData();
-});
 </script>

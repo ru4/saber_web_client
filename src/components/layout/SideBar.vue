@@ -458,10 +458,11 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
-import { useAuthStore } from "@/store/auth";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+
 import { ROLES } from "@/constants.js";
+import { useAuthStore } from "@/store/auth";
 
 const isUserDropActive = ref(false);
 const isMenuShowen = ref(false);

@@ -35,7 +35,8 @@
 </template>
 
 <script setup>
-import { ref, shallowRef, onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted,ref, shallowRef } from "vue";
+
 import api from "@/services/api";
 
 // --- Constants: Hardcoded Coordinates for Speed ---

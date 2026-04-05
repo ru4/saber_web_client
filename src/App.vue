@@ -8,21 +8,21 @@
   <FooterBar v-if="!$route.meta.hideSidebar" />
 </template>
 <style>
-@import "@/assets/tabler.rtl.css";
+@import '@/assets/tabler.rtl.css';
 </style>
 
 <script setup>
-import { onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import ErrorFallback from "@/components/common/ErrorFallback.vue";
-import { useAuthStore } from "@/store/auth";
-import { useI18n } from "vue-i18n";
-import UpdaterCheck from "@/components/common/UpdaterCheck.vue";
-import ToastNotification from "@/components/common/ToastNotification.vue";
+import { onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 
-import SideBar from "@/components/layout/SideBar.vue";
-import FooterBar from "@/components/layout/FooterBar.vue";
+import ErrorFallback from '@/components/common/ErrorFallback.vue';
+import ToastNotification from '@/components/common/ToastNotification.vue';
+import UpdaterCheck from '@/components/common/UpdaterCheck.vue';
+import FooterBar from '@/components/layout/FooterBar.vue';
+import SideBar from '@/components/layout/SideBar.vue';
+import { useAuthStore } from '@/store/auth';
+import { useUiStore } from '@/store/ui';
 
 // --- State ---
 const router = useRouter();
@@ -31,24 +31,24 @@ const auth = useAuthStore();
 const { locale } = useI18n();
 const isTauriApp = ref(false);
 
-locale.value = "ar";
+locale.value = 'ar';
 
 // --- Lifecycle ---
 onMounted(async () => {
   // To log out user on other tabs when logged out
-  window.addEventListener("storage", (event) => {
+  window.addEventListener('storage', (event) => {
     // 1. Debugging: This should show up in the console of the OTHER tab
 
     // 2. Check for your specific key
-    if (event.key === "saber-app-auth") {
+    if (event.key === 'saber-app-auth') {
       // If newValue is null or empty, it means the other tab logged out
-      if (!event.newValue || event.newValue === "null") {
+      if (!event.newValue || event.newValue === 'null') {
         auth.$reset();
 
         // Use window.location.href for a 'hard' reset if router.push fails
-        router.push("/login");
+        router.push('/login');
 
-        ui.notify({ message: "تم تسجيل الخروج من نافذة أخرى", type: "danger" });
+        ui.notify({ message: 'تم تسجيل الخروج من نافذة أخرى', type: 'danger' });
       }
     }
   });
@@ -59,28 +59,16 @@ onMounted(async () => {
 
   if (isTauriApp.value) {
     try {
-      const { ask } = await import("@tauri-apps/plugin-dialog");
-
-      // Override the browser's confirm with Tauri's native 'ask'
-      window.confirm = async (message) => {
-        // 'ask' returns a promise that resolves to true/false
-        return await ask(message, {
-          title: "تأكيد",
-          kind: "warning",
-          okLabel: "نعم",
-          cancelLabel: "إلغاء",
-        });
-      };
       // 2. Import the new v2 WebviewWindow module
-      const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+      const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
 
       // 3. Define a universal "Open" function
-      const openTauriWindow = (url, title = "نافذة جديدة") => {
-        const label = "win_" + Math.random().toString(36).substring(7);
+      const openTauriWindow = (url, title = 'نافذة جديدة') => {
+        const label = 'win_' + Math.random().toString(36).substring(7);
 
         new WebviewWindow(label, {
           url,
-          title: title.trim() || "نافذة جديدة",
+          title: title.trim() || 'نافذة جديدة',
           width: 1000,
           height: 800,
           center: true,
@@ -90,7 +78,7 @@ onMounted(async () => {
 
       // 4. Override window.open (Fixes your Button issue)
       window.open = (url, target) => {
-        if (target === "_blank") {
+        if (target === '_blank') {
           openTauriWindow(url.toString());
           return null;
         }
@@ -100,10 +88,10 @@ onMounted(async () => {
 
       // 5. Intercept Click Events (Fixes your Anchor issue)
       document.addEventListener(
-        "click",
+        'click',
         (e) => {
-          const anchor = e.target.closest("a");
-          if (anchor && anchor.target === "_blank") {
+          const anchor = e.target.closest('a');
+          if (anchor && anchor.target === '_blank') {
             e.preventDefault();
             e.stopImmediatePropagation();
 
@@ -113,14 +101,14 @@ onMounted(async () => {
         { capture: true }
       );
     } catch (err) {
-      console.error("Failed to initialize Tauri v2 modules:", err);
+      console.error('Failed to initialize Tauri v2 modules:', err);
     }
   }
 });
 </script>
 
 <style>
-[type="number"] {
+[type='number'] {
   direction: rtl;
 }
 
@@ -133,18 +121,7 @@ onMounted(async () => {
   position: relative;
 }
 
-/* Position the error message absolutely 
-.invalid-feedback {
-  position: absolute;
-  bottom: -20px;
-  right: 10px;
-  margin-bottom: 0;
-  white-space: nowrap; 
-}
-
-.divide-y .invalid-feedback {
-  bottom: -10px;
-}
+/* V-SELECT BOOTSTRAP STYLING */
 /* Make the v-select border red when it has the is-invalid class */
 .v-select-bootstrap.is-invalid .vs__dropdown-toggle {
   border-color: #dc3545;

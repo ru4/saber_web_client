@@ -1,9 +1,10 @@
 import axios from "axios";
+
+import { handleTokenRefresh, isAuthEndpoint } from "@/services/apiAuth";
 import { useAuthStore } from "@/store/auth";
 import { useUiStore } from "@/store/ui";
 import { formatErrorMessage } from "@/utils/errorHandlers";
 import { calculateNotificationDuration } from "@/utils/notificationUtils";
-import { handleTokenRefresh, isAuthEndpoint } from "@/services/apiAuth";
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,

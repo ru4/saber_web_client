@@ -1,7 +1,7 @@
 <template>
   <div class="col-12">
     <div class="card">
-      <LoadingIndicator :active="isLoading" />
+      <LoadingIndicator :active="listLoading" />
 
       <div class="card-header">
         <h3 class="card-title">الملاحظات الداخلية</h3>
@@ -40,10 +40,7 @@
             class="list-group-item"
             :key="internalnote.id"
           >
-            <InternalNoteItem
-              @status-updated="reloadInternalNote"
-              :internalnote="internalnote"
-            />
+            <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
           </div>
         </TransitionGroup>
 
@@ -54,10 +51,7 @@
             class="list-group-item"
             :key="internalnote.id"
           >
-            <InternalNoteItem
-              @status-updated="reloadInternalNote"
-              :internalnote="internalnote"
-            />
+            <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
           </div>
         </TransitionGroup>
       </div>
@@ -81,25 +75,12 @@
               />
               <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
             </div>
-            <div class="mb-3">
-              <label for="noteStatus" class="form-label">الحالة</label>
-              <select
-                v-model="form.status"
-                class="form-select"
-                id="noteStatus"
-                :class="form_errors.status ? 'is-invalid' : ''"
-              >
-                <option selected value="1">نشطة</option>
-                <option value="0">غير نشطة</option>
-              </select>
-              <div class="invalid-feedback">{{ form_errors.marital_status?.[0] }}</div>
-            </div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-primary ms-auto" type="submit">اضافة</button>
-            <button class="btn" @click="showModal = false" data-bs-dismiss="modal">
-              الغاء
+            <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
+              اضافة
             </button>
+            <button class="btn" @click="showModal = false" data-bs-dismiss="modal">الغاء</button>
           </div>
         </div>
       </form>
@@ -108,12 +89,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from "vue";
-import api from "@/services/api";
-import ModalWindow from "@/components/ui/ModalWindow.vue";
-import InternalNoteItem from "@/components/client/InternalNoteItem.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import { useUiStore } from "@/store/ui";
+import { computed, reactive, ref } from 'vue';
+
+import InternalNoteItem from '@/components/client/InternalNoteItem.vue';
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import ModalWindow from '@/components/ui/ModalWindow.vue';
+import { useApiAction } from '@/composables/useApiAction'; // 1. Import Action
+import { useFormErrors } from '@/composables/useFormErrors'; // 2. Import Errors
+import { useList } from '@/composables/useList';
 
 const props = defineProps({
   clientID: {
@@ -122,68 +105,58 @@ const props = defineProps({
 });
 
 // --- State ---
-const ui = useUiStore();
 const showModal = ref(false);
 const form = reactive({
-  note: "",
+  note: '',
   status: 1,
   client: props.clientID,
 });
-const form_errors = ref([]);
-const internalnotes = ref([]);
-const isLoading = ref(false);
+
+// --- Composables ---
+const { items: internalnotes, isLoading: listLoading } = useList(
+  `/api/internal-note/?client=${props.clientID}`
+);
+const { performAction, isLoading: actionLoading } = useApiAction();
+const { form_errors, setErrors, clearErrors } = useFormErrors();
 
 // --- Computed ---
-const active_internalnotes = computed(() => {
-  return internalnotes.value.filter((note) => note.status === 1);
-});
-
-const inactive_internalnotes = computed(() => {
-  return internalnotes.value.filter((note) => note.status === 0);
-});
+const active_internalnotes = computed(() =>
+  internalnotes.value.filter((note) => note.status === 1)
+);
+const inactive_internalnotes = computed(() =>
+  internalnotes.value.filter((note) => note.status === 0)
+);
 
 // --- Methods ---
 const reloadInternalNote = (updatedNote) => {
   const index = internalnotes.value.findIndex((n) => n.id === updatedNote.id);
   if (index !== -1) {
-    internalnotes.value[index] = updatedNote; //  mutate locally
-  }
-};
-
-const getData = async () => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(`/api/internal-note/?client=${props.clientID}`);
-    if (response) internalnotes.value = response.data;
-  } catch (error) {
-    console.error("Error fetching internal notes:", error);
-  } finally {
-    isLoading.value = false;
+    internalnotes.value[index] = updatedNote;
   }
 };
 
 const addInternalNote = async () => {
-  const url = "/api/internal-note/";
-  try {
-    await api.post(url, form).then(() => {
-      showModal.value = false;
-      ui.notify({
-        message: "تم اضافة ملاحظة جديدة",
-        type: "success",
-      });
-      getData();
-    });
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
-  } finally {
-    //
+  clearErrors();
+
+  const result = await performAction('/api/internal-note/', {
+    method: 'post',
+    body: form,
+    successMsg: 'تم اضافة ملاحظة جديدة',
+  });
+
+  if (result.success) {
+    // Update local list
+    internalnotes.value.unshift(result.data);
+
+    // Reset form
+    form.note = '';
+    form.status = 1;
+    showModal.value = false;
+  } else {
+    // Map backend errors to form_errors
+    setErrors(result.error);
   }
 };
-
-// --- Lifecycle ---
-onMounted(() => {
-  getData();
-});
 </script>
 <style scoped>
 .note-enter-active,

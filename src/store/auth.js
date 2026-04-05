@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia';
+
+import router from '@/router';
 import AuthService from "@/services/AuthService";
+
 import { useReportsStore } from './reports';
 import { useUiStore } from './ui';
-import router from '@/router';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({

@@ -78,8 +78,8 @@
 </style>
 <script setup>
 import { ref, watch } from "vue";
-import { useRouter, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useRoute,useRouter } from "vue-router";
 
 // --- Props Definition ---
 // This tells Vue to expect 'legends' from the parent component

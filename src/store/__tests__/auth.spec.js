@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { setActivePinia, createPinia } from 'pinia';
-import { useAuthStore } from '@/store/auth';
-import AuthService from '@/services/AuthService';
-import { useUiStore } from '@/store/ui';
-import { useReportsStore } from '@/store/reports';
+import { createPinia,setActivePinia } from 'pinia';
+import { beforeEach,describe, expect, it, vi } from 'vitest';
+
 import router from '@/router';
+import AuthService from '@/services/AuthService';
+import { useAuthStore } from '@/store/auth';
+import { useReportsStore } from '@/store/reports';
+import { useUiStore } from '@/store/ui';
 
 // --- Mocks ---
 vi.mock('@/services/AuthService', () => ({

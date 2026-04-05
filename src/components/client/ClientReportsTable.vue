@@ -18,14 +18,18 @@
 
     <td class="text-center">
       <code class="text-monospace text-muted fw-bold font-monospace">
-        {{ report.sample_data?.blood_test_uid || "-" }}
+        {{ report.sample_data?.blood_test_uid || '-' }}
       </code>
     </td>
 
-    <td class="text-center text-muted small">{{ report.report_date || "-" }}</td>
+    <td class="text-center text-muted small">{{ report.report_date || '-' }}</td>
 
     <td class="text-center">
-      <DropDown :count="report.reports_issues?.length">
+      <div v-if="isLoading" class="spinner-border spinner-border-sm" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+
+      <DropDown v-if="!isLoading" :count="report.reports_issues?.length">
         <div class="dropdown-header">قائمة التقارير المصدرة</div>
 
         <a
@@ -53,13 +57,8 @@
             <rect x="7" y="13" width="10" height="8" rx="2" />
           </svg>
 
-          <span
-            :class="[
-              'badge badge-sm me-2',
-              issue.is_english ? 'bg-info-lt' : 'bg-success-lt',
-            ]"
-          >
-            {{ issue.is_english ? "EN" : "AR" }}
+          <span :class="['badge badge-sm me-2', issue.is_english ? 'bg-info-lt' : 'bg-success-lt']">
+            {{ issue.is_english ? 'EN' : 'AR' }}
           </span>
 
           <span class="flex-fill">تقرير {{ issue.created }}</span>
@@ -147,11 +146,7 @@
           </svg>
         </button>
 
-        <button
-          @click="handleEditReport(report)"
-          class="btn btn-white btn-icon"
-          title="تعديل"
-        >
+        <button @click="handleEditReport(report)" class="btn btn-white btn-icon" title="تعديل">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="icon"
@@ -164,110 +159,82 @@
           >
             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
             <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-            <path
-              d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-            />
+            <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
             <path d="M16 5l3 3" />
           </svg>
         </button>
       </div>
     </td>
   </tr>
-
-  <tr v-if="!report" class="text-center text-muted py-4">
-    لا توجد فحوصات للعرض
-  </tr>
 </template>
 
 <script setup>
-import DropDown from "@/components/ui/DropDown.vue";
-import { computed } from "vue";
-import { useRouter } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import { useAuthStore } from "@/store/auth";
-import { ROLES } from "@/constants.js";
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
 
-import api from "@/services/api";
+import DropDown from '@/components/ui/DropDown.vue';
+import { useApiAction } from '@/composables/useApiAction'; // 1. Import
+import { ROLES } from '@/constants.js';
+import { useAuthStore } from '@/store/auth';
 
 const router = useRouter();
-const ui = useUiStore();
 const auth = useAuthStore();
+const { performAction, isLoading } = useApiAction(); // 2. Initialize
+
 const role = computed(() => auth.user?.role);
 
 defineProps({
   report: {
     type: Object,
-    default: () => {},
+    default: () => ({}),
   },
-
-  showReportUid: {
-    type: Boolean,
-    default: true,
-  },
-
-  canCreateIssueAr: {
-    type: Boolean,
-    default: true,
-  },
-  canCreateIssueEn: {
-    type: Boolean,
-    default: true,
-  },
+  showReportUid: { type: Boolean, default: true },
+  canCreateIssueAr: { type: Boolean, default: true },
+  canCreateIssueEn: { type: Boolean, default: true },
 });
 
 // --- Actions ---
 const handleOpenReportIssue = (issue) => {
-  const routeName = issue.is_english
-    ? "report_issue_with_pin_en"
-    : "report_issue_with_pin";
-
+  const routeName = issue.is_english ? 'report_issue_with_pin_en' : 'report_issue_with_pin';
   const url = router.resolve({
     name: routeName,
     params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
   });
-  window.open(url.href, "_blank");
+  window.open(url.href, '_blank');
 };
 
 const handleCreateNewIssue = async (report, isEnglish = false) => {
-  if (
-    (await confirm(
-      "إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة."
-    )) !== true
-  )
-    return false;
-
-  ui.setLoading(true);
-
-  try {
-    const issueResponse = await api.post("/api/report-issue/", {
+  // 3. Use performAction to handle confirmation, POST, and notification
+  const result = await performAction('/api/report-issue/', {
+    method: 'post',
+    body: {
       report: report.id,
       is_english: isEnglish,
-    });
+    },
+    confirmMsg: 'إذا أصدرت تقرير جديد سيتم إلغاء التقرير السابق لهذا الفحص بدون عودة.',
+    successMsg: 'تم إصدار التقرير بنجاح',
+  });
 
-    report.reports_issues.forEach(function (issue) {
+  if (result && result.success) {
+    // 4. Update the local UI state
+    report.reports_issues.forEach((issue) => {
       issue.status = 0;
     });
-    ui.notify("تم إصدار التقرير بنجاح", "success");
-
-    report.reports_issues.unshift(issueResponse.data);
-  } catch (error) {
-    console.error("Error creating new issue:", error);
-  } finally {
-    ui.setLoading(false);
+    report.reports_issues.unshift(result.data);
   }
 };
 
 const handleModerationClick = (report) => {
   router.push({
-    name: "moderations_object",
+    name: 'moderations_object',
     params: { content_type_id: 7, object_id: report.id },
   });
 };
 
 const handleEditReport = (report) => {
   router.push({
-    name: "edit_report",
-    params: { id: report.report_uid },
+    name: 'edit_report',
+    params: { report_uid: report.report_uid },
   });
 };
 </script>

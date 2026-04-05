@@ -1,6 +1,6 @@
 {
   "name": "sabertests",
-  "version": "2.0.1",
+  "version": "2.2.1",
   "type": "module",
   "private": true,
   "scripts": {
@@ -41,30 +41,14 @@
     "@vue/eslint-config-prettier": "^10.2.0",
     "axios-mock-adapter": "^2.1.0",
     "eslint": "^10.1.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
     "eslint-plugin-vue": "^10.8.0",
     "globals": "^17.4.0",
     "jsdom": "^29.0.1",
+    "prettier": "^3.8.1",
     "vite": "^8.0.3",
     "vitest": "^4.1.2",
     "vue-eslint-parser": "^10.4.0"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true,
-      "browser": true,
-      "es2021": true
-    },
-    "extends": [
-      "plugin:vue/vue3-essential",
-      "eslint:recommended"
-    ],
-    "parserOptions": {
-      "ecmaVersion": "latest",
-      "sourceType": "module"
-    },
-    "rules": {
-      "vue/multi-word-component-names": "off"
-    }
   }
 }

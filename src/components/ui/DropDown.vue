@@ -49,8 +49,8 @@
 // props: ['count']
 </script>
 <script setup>
+import { autoUpdate,flip, offset, shift, useFloating } from "@floating-ui/vue";
 import { ref } from "vue";
-import { useFloating, offset, flip, shift, autoUpdate } from "@floating-ui/vue";
 
 defineProps({
   count: { required: false, type: Number },

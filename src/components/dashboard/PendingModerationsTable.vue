@@ -3,9 +3,7 @@
     <div class="card-header">
       <h3 class="card-title">طلبات الموافقة المعلقة</h3>
       <div class="card-actions">
-        <router-link to="/admin/moderations/" class="btn btn-sm btn-primary"
-          >عرض الكل</router-link
-        >
+        <router-link to="/admin/moderations/" class="btn btn-sm btn-primary">عرض الكل</router-link>
       </div>
     </div>
     <div class="table-responsive">
@@ -63,8 +61,8 @@
               </router-link>
             </td>
           </tr>
-          <tr v-if="!pending_moderations.length">
-            <td colspan="5" class="py-5">
+          <tr v-if="!pending_moderations.length && !isLoading">
+            <td colspan="100%" class="py-5">
               <div
                 class="empty d-flex flex-column align-items-center justify-content-center text-center"
               >
@@ -93,40 +91,30 @@
               </div>
             </td>
           </tr>
+          <tr v-if="isLoading">
+            <td colspan="100%" class="text-center">
+              <LoadingIndicator :active="isLoading" />
+            </td>
+          </tr>
         </tbody>
       </table>
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { RouterLink } from "vue-router";
-import api from "@/services/api";
-import { get_date } from "@/utils/utils.js";
+import { RouterLink } from 'vue-router';
 
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import { useList } from '@/composables/useList'; // 1. Import useList
+import { get_date } from '@/utils/utils.js';
 
-const pending_moderations = ref([]);
-const isLoading = ref(false);
-
-const fetchData = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await api.get("/api/moderations/pending_moderations/?limit=10");
-    pending_moderations.value = response?.data.results || [];
-  } catch (error) {
-    console.error("Error fetching pending moderations:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(fetchData);
+// 2. Initialize with the endpoint (including the limit)
+// items will automatically map to response.data.results
+const { items: pending_moderations, isLoading } = useList(
+  '/api/moderations/pending_moderations/?limit=10'
+);
 </script>
-
 <style scoped>
 .table-responsive {
   overflow: auto;

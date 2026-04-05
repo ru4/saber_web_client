@@ -12,10 +12,7 @@
             </div>
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
-              <div
-                v-if="role == ROLES.ADMIN || role == ROLES.RECEPTIONIST"
-                class="btn-list"
-              >
+              <div v-if="role == ROLES.ADMIN || role == ROLES.RECEPTIONIST" class="btn-list">
                 <router-link to="/client/add/" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -98,7 +95,7 @@
                           </span>
                           <div>
                             <div class="font-weight-medium">
-                              {{ client.name || client.name_en || "غير موجود" }}
+                              {{ client.name || client.name_en || 'غير موجود' }}
                             </div>
                             <div class="text-muted small">ID: #{{ client.id }}</div>
                           </div>
@@ -113,17 +110,14 @@
                         <div class="text-truncate" style="max-width: 150px">
                           {{ client.occupation_name }}
                         </div>
-                        <div
-                          class="text-muted small text-truncate"
-                          style="max-width: 150px"
-                        >
+                        <div class="text-muted small text-truncate" style="max-width: 150px">
                           {{ client.office_name }}
                         </div>
                       </td>
 
                       <td class="text-nowrap">
                         <div class="small">
-                          <strong>فحص:</strong> {{ client.last_report_date || "-" }}
+                          <strong>فحص:</strong> {{ client.last_report_date || '-' }}
                         </div>
                         <div class="text-muted small">
                           <strong>إنشاء:</strong> {{ get_date(client.created) }}
@@ -198,9 +192,16 @@
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!clients.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -213,62 +214,23 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-import { useAuthStore } from "@/store/auth";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import { computed } from 'vue';
 
-import SearchBar from "@/components/ui/SearchBar.vue";
-import { get_date } from "@/utils/utils.js";
-import { ROLES } from "@/constants.js";
-import api from "@/services/api";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { usePagination } from '@/composables/usePagination';
+import { ROLES } from '@/constants.js';
+import { useAuthStore } from '@/store/auth';
+import { get_date } from '@/utils/utils.js';
 
 // --- State ---
 const auth = useAuthStore();
-const route = useRoute();
-const clients = ref([]);
-const dataUrl = "/api/client/";
-const pagination_data = ref(null);
-const urlArgs = ref("");
-const isLoading = ref(false);
+const dataUrl = '/api/client/';
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
 
-// --- Actions ---
-
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-    if (response && response.data) {
-      pagination_data.value = response.data;
-      clients.value = response.data.results;
-
-      // Update urlArgs to keep it in sync with the actual API request
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Error fetching clients:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-
-watch(
-  () => route.query,
-  (newQuery) => {
-    // When pagination or search changes the URL, re-run getData
-    const params = new URLSearchParams(newQuery).toString();
-    const finalUrl = dataUrl + (params ? `?${params}` : "");
-    getData(finalUrl);
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
+// ---- Composables -----
+const { items: clients, pagination_data, isLoading } = usePagination(dataUrl);
 </script>

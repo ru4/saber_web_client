@@ -1,18 +1,15 @@
-import { createApp } from 'vue';
-import { useUiStore } from '@/store/ui';
-import App from './App.vue';
-
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
-
+import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
-import ar from './locales/ar.json'
-
-
-// Plugins
-import router from './router';
 import VueClickAway from "vue3-click-away";
 
+import { useUiStore } from '@/store/ui';
+
+import App from './App.vue';
+import ar from './locales/ar.json'
+// Plugins
+import router from './router';
 // Service
 import api from './services/api';
 

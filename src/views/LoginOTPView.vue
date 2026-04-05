@@ -14,7 +14,7 @@
 
           <!-- Step 1: Username & Password -->
           <template v-if="!preAuthToken">
-            <fieldset :disabled="ui.isLoading">
+            <fieldset :disabled="isLoading">
               <div class="mb-3">
                 <label class="form-label">اسم المستخدم</label>
                 <input
@@ -26,7 +26,7 @@
                   placeholder="أدخل اسم المستخدم"
                   v-model="username"
                 />
-                <div v-if="form_errors.username" class="invalid-feedback" >
+                <div v-if="form_errors.username" class="invalid-feedback">
                   {{ form_errors.username?.[0] }}
                 </div>
               </div>
@@ -41,7 +41,7 @@
                   autocomplete="off"
                   v-model="password"
                 />
-                <div v-if="form_errors.password" class="invalid-feedback" >
+                <div v-if="form_errors.password" class="invalid-feedback">
                   {{ form_errors.password?.[0] }}
                 </div>
               </div>
@@ -50,7 +50,7 @@
 
           <!-- Step 2: OTP Input -->
           <div v-if="preAuthToken && !is_add_device" class="mb-3">
-            <fieldset :disabled="ui.isLoading">
+            <fieldset :disabled="isLoading">
               <label class="form-label">رمز OTP</label>
               <input
                 ref="otpInput"
@@ -60,7 +60,7 @@
                 :class="{ 'is-invalid': form_errors.otp }"
                 v-model="otp"
               />
-              <div v-if="form_errors.otp" class="invalid-feedback" >
+              <div v-if="form_errors.otp" class="invalid-feedback">
                 {{ form_errors.otp?.[0] }}
               </div>
             </fieldset>
@@ -78,7 +78,7 @@
               type="submit"
               @click="login"
               class="btn btn-primary w-100"
-              :disabled="ui.isLoading"
+              :disabled="isLoading"
             >
               دخول
             </button>
@@ -88,7 +88,7 @@
               type="submit"
               @click="verifyTotp"
               class="btn btn-primary w-100"
-              :disabled="ui.isLoading"
+              :disabled="isLoading"
             >
               تحقق
             </button>
@@ -98,7 +98,7 @@
               type="submit"
               @click="addDevice"
               class="btn btn-primary w-100"
-              :disabled="ui.isLoading"
+              :disabled="isLoading"
             >
               اضف جهاز+
             </button>
@@ -108,7 +108,7 @@
               type="submit"
               @click="confirmSetup"
               class="btn btn-success w-100"
-              :disabled="ui.isLoading"
+              :disabled="isLoading"
             >
               تأكيد الجهاز والدخول
             </button>
@@ -120,23 +120,28 @@
 </template>
 
 <script setup>
-import { ref, onMounted, nextTick } from "vue";
-import AuthService from "@/services/AuthService.js";
-import VueQrcode from "vue-qrcode";
-import { useAuthStore } from "@/store/auth";
-import { useUiStore } from "@/store/ui";
+import { nextTick, onMounted, ref } from 'vue';
+import VueQrcode from 'vue-qrcode';
+
+// 1. Import the composable
+import { useFormErrors } from '@/composables/useFormErrors';
+import AuthService from '@/services/AuthService.js';
+import { useAuthStore } from '@/store/auth';
 
 const auth = useAuthStore();
-const ui = useUiStore();
+
+// 2. Initialize the composable
+const { form_errors, setErrors, clearErrors } = useFormErrors();
 
 // --- State ---
-const username = ref("");
-const password = ref("");
-const otp = ref("");
-const form_errors = ref({});
-const preAuthToken = ref("");
+const username = ref('');
+const password = ref('');
+const otp = ref('');
+// const form_errors = ref({}); // <--- Removed this
+const preAuthToken = ref('');
 const is_add_device = ref(false);
-const qr = ref("");
+const qr = ref('');
+const isLoading = ref(false);
 
 // --- Element Refs ---
 const usernameInput = ref(null);
@@ -144,16 +149,12 @@ const otpInput = ref(null);
 
 onMounted(() => usernameInput.value?.focus());
 
-// --- Helpers ---
-const handleError = (error) => {
-  form_errors.value = error.response?.data?.fields ?? {};
-};
-
 // --- Actions ---
 const login = async () => {
   await auth.logoutAll();
-  form_errors.value = {};
-  ui.setLoading(true);
+  clearErrors();
+  isLoading.value = true;
+
   try {
     const response = await AuthService.login({
       username: username.value,
@@ -165,20 +166,21 @@ const login = async () => {
       is_add_device.value = response.data.setup_required;
 
       if (!is_add_device.value) {
-        ui.setLoading(false);
+        isLoading.value = false;
         await nextTick();
         otpInput.value?.focus();
       }
     }
   } catch (error) {
-    handleError(error);
+    setErrors(error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
 const verifyTotp = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
+  clearErrors();
   try {
     const response = await AuthService.verifyTotp({
       pre_auth_token: preAuthToken.value,
@@ -186,14 +188,15 @@ const verifyTotp = async () => {
     });
     await auth.finalizeLogin(response.data);
   } catch (error) {
-    handleError(error);
+    setErrors(error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
 const addDevice = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
+  clearErrors();
   try {
     const response = await AuthService.setupTotp(preAuthToken.value);
     qr.value = response.data.config_url;
@@ -202,14 +205,15 @@ const addDevice = async () => {
     await nextTick();
     otpInput.value?.focus();
   } catch (error) {
-    handleError(error);
+    setErrors(error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
 const confirmSetup = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
+  clearErrors();
   try {
     const response = await AuthService.confirmTotpSetup({
       pre_auth_token: preAuthToken.value,
@@ -217,9 +221,9 @@ const confirmSetup = async () => {
     });
     await auth.finalizeLogin(response.data);
   } catch (error) {
-    handleError(error);
+    setErrors(error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 </script>

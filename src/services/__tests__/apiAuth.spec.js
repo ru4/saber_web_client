@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach,describe, expect, it, vi } from 'vitest';
+
 import { handleTokenRefresh, isAuthEndpoint } from '@/services/apiAuth';
 import AuthService from '@/services/AuthService';
 import { useAuthStore } from '@/store/auth';

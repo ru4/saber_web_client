@@ -10,10 +10,7 @@
             </div>
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link
-                  to="/occupation/add/"
-                  class="btn btn-primary d-sm-inline-block"
-                >
+                <router-link to="/occupation/add/" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"
@@ -113,7 +110,7 @@
                               occupation.status == 1 ? 'text-success' : 'text-danger',
                             ]"
                           >
-                            {{ occupation.status == 1 ? "نشط" : "موقف" }}
+                            {{ occupation.status == 1 ? 'نشط' : 'موقف' }}
                           </span>
                         </div>
                       </td>
@@ -150,7 +147,7 @@
 
                           <button
                             v-if="occupation.status == 1"
-                            @click="change_status(occupation.id, occupation.status)"
+                            @click="change_status(occupation)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
                           >
@@ -171,7 +168,7 @@
 
                           <button
                             v-else
-                            @click="change_status(occupation.id, occupation.status)"
+                            @click="change_status(occupation)"
                             class="btn btn-icon btn-outline-success"
                             title="تفعيل"
                           >
@@ -191,9 +188,16 @@
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!occupations.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <PaginationBar :pagination_data="pagination_data" />
             </div>
@@ -205,72 +209,31 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
-
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { usePagination } from '@/composables/usePagination';
 // --- State ---
-const route = useRoute();
-const ui = useUiStore();
-const isLoading = ref(false);
 
-const occupations = ref([]);
-const dataUrl = "/api/occupation/";
-const pagination_data = ref(null);
-const form_errors = ref([]);
+const dataUrl = '/api/occupation/';
 
+// ---- Composables -----
+const { items: occupations, pagination_data, isLoading } = usePagination(dataUrl);
+const { performAction } = useApiAction();
 // --- Actions ---
-const change_status = async (id, status) => {
-  if ((await confirm("تغيير حالة المهنة؟")) !== true) return false;
+const change_status = async (occupation) => {
+  const newStatus = !occupation.status;
 
-  const url = dataUrl + id + "/change_status/";
-  ui.setLoading(true);
-  try {
-    await api.post(url, { status: !status });
+  const result = await performAction(`${dataUrl}${occupation.id}/change_status/`, {
+    confirmMsg: 'هل أنت متأكد من تغيير حالة المهنة؟',
+    successMsg: newStatus == 1 ? 'تم تفعيل المهنة بنجاح' : 'تم تعطيل المهنة بنجاح',
+    method: 'post',
+    body: { status: newStatus },
+  });
 
-    const index = occupations.value.findIndex((item) => item.id === id);
-    if (index !== -1) {
-      occupations.value[index].status = !status;
-    }
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
-  } finally {
-    ui.setLoading(false);
+  if (result && result.success) {
+    occupation.status = newStatus;
   }
 };
-
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-    if (response && response.data) {
-      occupations.value = response.data.results;
-      pagination_data.value = response.data;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Failed to fetch occupations:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-
-watch(
-  () => route.query,
-  (newQuery) => {
-    // Convert the query object { page: 2 } into a string "?page=2"
-    const searchParams = new URLSearchParams(newQuery).toString();
-    const finalUrl = dataUrl + (searchParams ? `?${searchParams}` : "");
-
-    getData(finalUrl);
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
 </script>

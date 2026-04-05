@@ -86,10 +86,8 @@
                               'me-2',
                             ]"
                           ></span>
-                          <span
-                            :class="agent.status == 1 ? 'text-success' : 'text-danger'"
-                          >
-                            {{ agent.status == 1 ? "نشط" : "معطل" }}
+                          <span :class="agent.status == 1 ? 'text-success' : 'text-danger'">
+                            {{ agent.status == 1 ? 'نشط' : 'معطل' }}
                           </span>
                         </div>
                       </td>
@@ -126,13 +124,13 @@
 
                           <button
                             v-if="agent.status == 1"
-                            @click="change_status(agent.id, agent.status)"
+                            @click="change_status(agent)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler-player-pause"
+                              class="icon icon-tabler-ban"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
@@ -140,24 +138,20 @@
                               stroke="currentColor"
                               fill="none"
                             >
-                              <path
-                                d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"
-                              />
-                              <path
-                                d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z"
-                              />
+                              <circle cx="12" cy="12" r="9" />
+                              <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
                             </svg>
                           </button>
 
                           <button
                             v-else
-                            @click="change_status(agent.id, agent.status)"
+                            @click="change_status(agent)"
                             class="btn btn-icon btn-outline-info"
                             title="تفعيل"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              class="icon icon-tabler-player-play"
+                              class="icon icon-tabler-check"
                               width="24"
                               height="24"
                               viewBox="0 0 24 24"
@@ -165,15 +159,22 @@
                               stroke="currentColor"
                               fill="none"
                             >
-                              <path d="M7 4v16l13 -8z" />
+                              <path d="M5 12l5 5l10 -10" />
                             </svg>
                           </button>
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!agents.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -186,72 +187,34 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { usePagination } from '@/composables/usePagination';
 
 // --- State ---
-const route = useRoute();
-const ui = useUiStore();
-const isLoading = ref(false);
+const dataUrl = '/api/agent/';
 
-const agents = ref([]);
-const dataUrl = "/api/agent/";
-const pagination_data = ref(null);
-const form_errors = ref([]);
+// ---- Composables -----
+const { items: agents, pagination_data, isLoading } = usePagination(dataUrl);
+const { performAction } = useApiAction();
 
-// --- Actions ---
+/**
+ * Toggles the agent's status (Active/Inactive)
+ */
+const change_status = async (agent) => {
+  const newStatus = !agent.status;
 
-const getData = async () => {
-  isLoading.value = true;
-  const queryString = new URLSearchParams(route.query).toString();
-  const finalUrl = dataUrl + (queryString ? `?${queryString}` : "");
+  const result = await performAction(`${dataUrl}${agent.id}/change_status/`, {
+    confirmMsg: 'هل أنت متأكد من تغيير حالة المندوب؟',
+    successMsg: newStatus == 1 ? 'تم تفعيل المندوب بنجاح' : 'تم تعطيل المندوب بنجاح',
+    method: 'post',
+    body: { status: newStatus },
+  });
 
-  try {
-    const response = await api.get(finalUrl);
-    if (response?.data) {
-      agents.value = response.data.results;
-      pagination_data.value = response.data;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Failed to fetch agents:", error);
-  } finally {
-    isLoading.value = false;
+  if (result && result.success) {
+    agent.status = newStatus;
   }
 };
-
-const change_status = async (id, status) => {
-  // Uses the Tauri-friendly confirm override from App.vue
-  if ((await confirm("تغيير حالة المندوب؟")) !== true) return false;
-
-  const url = `${dataUrl}${id}/change_status/`;
-  ui.setLoading(true);
-  try {
-    await api.post(url, { status: !status });
-    const index = agents.value.findIndex((item) => item.id === id);
-    if (index !== -1) {
-      agents.value[index].status = !status;
-    }
-  } catch (error) {
-    form_errors.value = error.response?.data || "Error updating status";
-  } finally {
-    ui.setLoading(false);
-  }
-};
-
-// --- The Watcher  ---
-
-watch(
-  () => route.query,
-  () => {
-    getData();
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
 </script>

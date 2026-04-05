@@ -79,26 +79,32 @@
   </div>
 </template>
 <script setup>
-import api from "@/services/api";
-import { formate_datetime } from "@/utils/utils.js";
+import { useApiAction } from '@/composables/useApiAction';
+import { formate_datetime } from '@/utils/utils.js';
 
+const { performAction } = useApiAction();
 const props = defineProps({
   internalnote: Object,
 });
-const emit = defineEmits(["status-updated"]);
+const emit = defineEmits(['status-updated']);
 
 // --- State ---
 
 // --- Methods ---
-const change_status = async () => {
-  const note_status = props.internalnote.status === 1 ? 0 : 1;
-  const url = `/api/internal-note/${props.internalnote.id}/toggle_note_status/`;
 
-  try {
-    await api.post(url, { status: note_status });
-    emit("status-updated", { ...props.internalnote, status: note_status }); // pass updated note
-  } catch (error) {
-    console.error("Error changing status:", error);
+const change_status = async () => {
+  const newStatus = props.internalnote.status === 1 ? 0 : 1;
+  const result = await performAction(
+    `/api/internal-note/${props.internalnote.id}/toggle_note_status/`,
+    {
+      successMsg: newStatus == 1 ? 'تم تنشيط الملاحظة' : 'تم انهاء الملاحظة ',
+      method: 'post',
+      body: { status: newStatus },
+    }
+  );
+
+  if (result && result.success) {
+    emit('status-updated', { ...props.internalnote, status: newStatus }); // pass updated note
   }
 };
 </script>

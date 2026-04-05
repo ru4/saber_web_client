@@ -20,16 +20,18 @@
               <div class="card">
                 <div class="card-header">
                   <h4 class="card-title">نظرة عامة حول العميل</h4>
+                  <span
+                    v-if="isLoading"
+                    class="spinner-border spinner-border-sm ms-auto"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
                   <div class="btn-list flex-nowrap card-actions">
                     <button
                       v-if="
-                        role == ROLES.ADMIN ||
-                        role == ROLES.RECEPTIONIST ||
-                        role == ROLES.DOCTOR
+                        role == ROLES.ADMIN || role == ROLES.RECEPTIONIST || role == ROLES.DOCTOR
                       "
-                      @click="
-                        $router.push({ name: 'edit_client', params: { id: client.id } })
-                      "
+                      @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
                       class="btn d-sm-inline-block"
                     >
                       <svg
@@ -45,9 +47,7 @@
                         stroke-linejoin="round"
                       >
                         <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                        <path
-                          d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"
-                        ></path>
+                        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"></path>
                         <path
                           d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
                         ></path>
@@ -138,10 +138,7 @@
                       <div class="row">
                         <div class="card-body p-1 text-center">
                           <span class="avatar avatar-xl mb-3">
-                            <img
-                              :src="client.photo"
-                              style="max-width: 2.5cm; max-height: 2.5cm"
-                            />
+                            <img :src="client.photo" style="max-width: 2.5cm; max-height: 2.5cm" />
                           </span>
                           <h3 v-if="client.name" class="m-0 mb-3">{{ client.name }}</h3>
                           <h3 v-else-if="client.name_en" class="m-0 mb-3">
@@ -222,16 +219,14 @@
                         <div class="col-4">
                           <label class="form-label"> طول العميل </label>
                           <div class="form-control-plaintext">
-                            <template v-if="client.height"
-                              >{{ client.height }} سم</template
-                            >
+                            <template v-if="client.height">{{ client.height }} سم</template>
                             <template v-else>-</template>
                           </div>
                         </div>
                         <div class="col-8">
                           <label class="form-label">تاريخ آخر فحص</label>
                           <div class="form-control-plaintext">
-                            {{ get_last_date_tests() || "-" }}
+                            {{ get_last_date_tests() || '-' }}
                           </div>
                         </div>
                       </div>
@@ -243,7 +238,7 @@
                         <div class="col-12">
                           <label class="form-label"> ملاحظات</label>
                           <div class="form-control-plaintext">
-                            {{ client.notes || "-" }}
+                            {{ client.notes || '-' }}
                           </div>
                         </div>
                       </div>
@@ -264,19 +259,19 @@
                         <div class="col-4">
                           <label class="form-label">رقم الطلب</label>
                           <div class="form-control-plaintext">
-                            {{ client.application_no || "-" }}
+                            {{ client.application_no || '-' }}
                           </div>
                         </div>
                         <div class="col-4">
                           <label class="form-label">رقم الخطاب</label>
                           <div class="form-control-plaintext">
-                            {{ client.letter_no || "-" }}
+                            {{ client.letter_no || '-' }}
                           </div>
                         </div>
                         <div class="col-4">
                           <label class="form-label">تاريخ الخطاب</label>
                           <div class="form-control-plaintext">
-                            {{ get_letter_date() || "-" }}
+                            {{ get_letter_date() || '-' }}
                           </div>
                         </div>
                       </div>
@@ -288,13 +283,13 @@
                         <div class="col-6">
                           <label class="form-label"> اسم المكتب</label>
                           <div class="form-control-plaintext">
-                            {{ client.office_name || "-" }}
+                            {{ client.office_name || '-' }}
                           </div>
                         </div>
                         <div class="col-6">
                           <label class="form-label"> اسم المندوب</label>
                           <div class="form-control-plaintext">
-                            {{ client.agent_name || "-" }}
+                            {{ client.agent_name || '-' }}
                           </div>
                         </div>
                       </div>
@@ -349,7 +344,8 @@
                       <div class="col-12">
                         <div class="table-responsive">
                           <ClientSamplesTable
-                            :api-endpoint="`/api/sample/?client=${clientID}`"
+                            :samples="clientSamples"
+                            :loading="isSamplesLoading"
                           />
                         </div>
                       </div>
@@ -370,9 +366,7 @@
                           class="client-logs-table table-responsive"
                           ref="reportsScrollContainer"
                         >
-                          <table
-                            class="table card-table table-vcenter table-striped table-hover"
-                          >
+                          <table class="table card-table table-vcenter table-striped table-hover">
                             <thead>
                               <tr>
                                 <th class="w-1 text-center">الحالة</th>
@@ -415,13 +409,8 @@
                   <div class="card-body p-0">
                     <div class="row">
                       <div class="col-12">
-                        <div
-                          class="client-logs-table table-responsive"
-                          ref="scrollContainer"
-                        >
-                          <table
-                            class="table card-table table-vcenter table-striped table-hover"
-                          >
+                        <div class="client-logs-table table-responsive" ref="scrollContainer">
+                          <table class="table card-table table-vcenter table-striped table-hover">
                             <thead>
                               <tr>
                                 <th>المستخدم</th>
@@ -439,7 +428,7 @@
                                     <td class="text-nowrap">
                                       <div class="d-flex align-items-center">
                                         <span class="avatar avatar-xs me-2 bg-muted-lt">
-                                          {{ item.actor?.charAt(0) || "U" }}
+                                          {{ item.actor?.charAt(0) || 'U' }}
                                         </span>
                                         <div class="font-weight-medium">
                                           {{ item.actor }}
@@ -449,9 +438,7 @@
 
                                     <td>
                                       <div class="text-dark">
-                                        <span class="fw-bold text-muted">{{
-                                          item.verb
-                                        }}</span>
+                                        <span class="fw-bold text-muted">{{ item.verb }}</span>
                                       </div>
                                       <div class="text-muted small mt-1">
                                         <svg
@@ -506,96 +493,107 @@
       <div class="modal-body">
         <div class="mb-3">
           <label for="noteText" class="form-label">ملاحظة</label>
-          <textarea v-model="note" class="form-control" id="noteText" rows="3"></textarea>
+          <textarea
+            v-model="note"
+            class="form-control"
+            :class="form_errors.note ? 'is-invalid' : ''"
+            id="noteText"
+            rows="3"
+          ></textarea>
+          <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-primary ms-auto" @click="confirmBlock">تأكيد</button>
+        <button class="btn btn-primary ms-auto" @click="block_client">تأكيد</button>
         <button class="btn" @click="showModal = false">إلغاء</button>
       </div>
     </div>
   </ModalWindow>
 </template>
-
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { useRoute } from "vue-router";
-import { useAuthStore } from "@/store/auth";
+import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
-import ClientReportsTable from "@/components/client/ClientReportsTable.vue";
-import ClientSamplesTable from "@/components/client/ClientSamplesTable.vue";
-import InternalNote from "@/components/client/InternalNote.vue";
-import ModalWindow from "@/components/ui/ModalWindow.vue";
-import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
-import { formate_datetime } from "@/utils/utils.js";
-import { ROLES } from "@/constants.js";
-import api from "@/services/api";
+import ClientReportsTable from '@/components/client/ClientReportsTable.vue';
+import ClientSamplesTable from '@/components/client/ClientSamplesTable.vue';
+import InternalNote from '@/components/client/InternalNote.vue';
+import InfiniteScroll from '@/components/ui/InfiniteScroll.vue';
+import ModalWindow from '@/components/ui/ModalWindow.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { useDetail } from '@/composables/useDetail'; // 1. Import useDetail
+import { useFormErrors } from '@/composables/useFormErrors';
+import { useList } from '@/composables/useList';
+import { ROLES } from '@/constants.js';
+import { useAuthStore } from '@/store/auth';
+import { formate_datetime } from '@/utils/utils';
 
-// --- State ---
+// --- Composables ---
 const route = useRoute();
 const auth = useAuthStore();
-const client = ref({});
+const { performAction } = useApiAction();
+const { form_errors, setErrors, clearErrors } = useFormErrors();
 
+// --- State ---
 const showModal = ref(false);
-const selectedClientId = ref(null);
-const note = ref("");
-const form_errors = ref([]);
+const note = ref('');
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
-
 const clientID = computed(() => route.params.id);
+
+// --- Composables ---
+const { form: client, isLoading } = useDetail(
+  '/api/client/',
+  {},
+  {
+    // We can pass an onSuccess if we need to do something extra after fetch
+    onSuccess: (data) => {
+      console.log('Client data loaded:', data.name);
+    },
+  }
+);
+
+const { items: clientSamples, isLoading: isSamplesLoading } = useList(
+  `/api/sample/?client=${clientID.value}`
+);
 
 // --- Actions ---
 
-const getData = async () => {
-  try {
-    const response = await api.get(`/api/client/${client.value.id}/`);
-
-    if (response) client.value = response.data;
-  } catch (error) {
-    console.error("Error fetching data:", error);
-  }
-};
-
-const openModal = (id) => {
-  selectedClientId.value = id;
+const openModal = () => {
   showModal.value = true;
 };
 
-const confirmBlock = async () => {
+const block_client = async () => {
   if (!note.value) {
-    alert("يجب عليك تقديم ملاحظة قبل حظر العميل.");
+    alert('يجب عليك تقديم ملاحظة قبل حظر العميل.');
+    return;
+  }
+  clearErrors();
+
+  const result = await performAction(`/api/client/${client.value.id}/block/`, {
+    method: 'post',
+    body: { note: note.value },
+    confirmMsg: 'هل أنت متأكد من حظر العميل؟',
+    successMsg: 'تم حظر العميل بنجاح',
+  });
+
+  if (result === null) {
+    // User cancelled
     return;
   }
 
-  showModal.value = false;
-
-  try {
-    const url = `/api/client/${selectedClientId.value}/block/`;
-    await api.post(url, {
-      status: 0,
-      note: note.value,
-    });
-    client.value.status = 0;
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
+  if (result.success) {
+    client.value.status = 0; // Update local state
+    showModal.value = false;
+    note.value = '';
+  } else {
+    setErrors(result.error);
   }
 };
 
-const get_last_date_tests = () => {
-  return client.value.last_report_date;
-};
-
-const get_letter_date = () => {
-  return client.value.letter_date;
-};
-
-// --- Lifecycle ---
-onMounted(() => {
-  client.value.id = route.params.id;
-  getData();
-});
+// These can now access client.value directly from useDetail
+const get_last_date_tests = () => client.value.last_report_date;
+const get_letter_date = () => client.value.letter_date;
 </script>
 
 <style scoped>

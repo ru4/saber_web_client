@@ -49,41 +49,29 @@
               </router-link>
             </td>
           </tr>
-          <tr v-if="!active_notes.length">
-            <td colspan="3" class="py-4 text-center text-muted">لا توجد ملاحظات نشطة</td>
+          <tr v-if="!active_notes.length && !isLoading">
+            <td colspan="100%" class="py-4 text-center text-muted">لا توجد ملاحظات نشطة</td>
+          </tr>
+          <tr v-if="isLoading">
+            <td colspan="100%" class="text-center">
+              <LoadingIndicator :active="isLoading" />
+            </td>
           </tr>
         </tbody>
       </table>
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { RouterLink } from "vue-router";
-import api from "@/services/api";
+import { RouterLink } from 'vue-router';
 
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import { useList } from '@/composables/useList'; // 1. Import the composable
 
-const active_notes = ref([]);
-const isLoading = ref(false);
-
-const fetchData = async () => {
-  isLoading.value = true;
-  try {
-    const response = await api.get("/api/active-notes/");
-    active_notes.value = response?.data || [];
-  } catch (error) {
-    console.error("Error fetching active notes:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(fetchData);
+// 2. Initialize useList with the endpoint
+const { items: active_notes, isLoading } = useList('/api/active-notes/');
 </script>
-
 <style scoped>
 .table-responsive {
   overflow: auto;

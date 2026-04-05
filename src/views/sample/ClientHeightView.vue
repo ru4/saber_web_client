@@ -34,10 +34,7 @@
                   <div class="row">
                     <div class="col-12 col-lg-6">
                       <label class="form-label">{{ form.name }}</label>
-                      <fieldset
-                        :disabled="ui.isLoading"
-                        class="form-fieldset col-12 mb-4"
-                      >
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">طول العميل</label>
@@ -65,7 +62,7 @@
                   <div class="d-flex order-reversed">
                     <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                     <button
-                      :disabled="!isFormChanged || ui.isLoading"
+                      :disabled="!isFormChanged || isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
@@ -83,78 +80,58 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
+import { useRoute, useRouter } from 'vue-router';
 
-// --- State ---
-const route = useRoute();
+import { useDetail } from '@/composables/useDetail';
+import { useUiStore } from '@/store/ui';
+
 const router = useRouter();
+const route = useRoute();
 const ui = useUiStore();
-const isLoading = ref(false);
 
-const form = ref({
-  blood_test_uid: "",
-  height: "",
-  client: "",
+// --- Initial State ---
+const sampleDefaults = {
+  blood_test_uid: '', // This is the ID for the Sample
+  height: '',
+  client: '', // This is the ID for the Client
   has_report: false,
-});
-
-const form_errors = ref([]);
-const initialForm = ref(null);
-
-// --- Helpers ---
-const isFormChanged = computed(() => {
-  return JSON.stringify(form.value) !== JSON.stringify(initialForm.value);
-});
-
-// --- Actions ---
-const submitForm = async () => {
-  ui.setLoading(true);
-  let post_method = api.post;
-  let url = `/api/sample/`;
-  if (form.value.blood_test_uid) {
-    post_method = api.put;
-    url = `/api/sample/${form.value.blood_test_uid}/`;
-  }
-
-  try {
-    const response = await post_method(url, form.value);
-    ui.notify({
-      message: form.value.id ? "تم تحديث البيانات" : "تمت اخذ عينة جديدة",
-      type: "success",
-    });
-
-    router.replace({
-      name: "examination_label",
-      params: { height_blood_sample_uid: response.data.blood_test_uid },
-    });
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
-  } finally {
-    ui.setLoading(false);
-  }
 };
 
-const getData = async () => {
-  isLoading.value = true;
-  if (form.value.blood_test_uid) {
-    const response = await api.get(`/api/sample/${form.value.blood_test_uid}/`);
-    if (response) {
-      form.value.height = response.data.height;
-      form.value.moderation_status = response.data.moderation_status;
-      form.value.has_report = response.data.has_report;
+// --- Using the Composable ---
+const {
+  form,
+  errors: form_errors,
+  isLoading,
+  isFormChanged,
+  save,
+} = useDetail('/api/sample/', sampleDefaults, {
+  // 1. Tell it to look specifically for blood_test_uid in the route/form
+  idKey: 'blood_test_uid',
+
+  // 2. This runs before any data is fetched
+  onLoadDefault: () => {
+    // If we have a blood_test_uid in the URL, the composable handles it.
+    // IF NOT, we are adding a NEW sample for a specific CLIENT.
+    if (!route.params.blood_test_uid && route.params.id) {
+      form.value.client = route.params.id;
     }
-  }
-  isLoading.value = false;
-};
+  },
 
-// --- Lifecycle ---
-onMounted(async () => {
-  form.value.blood_test_uid = route.params.blood_test_uid;
-  form.value.client = route.params.id;
-  await getData();
-  initialForm.value = { ...form.value };
+  onSaveSuccess: (data, isEdit) => {
+    ui.notify({
+      message: isEdit ? 'تم تحديث البيانات' : 'تمت اخذ عينة جديدة',
+      type: 'success',
+    });
+
+    // Redirect to the label using the Sample's UID
+    router.replace({
+      name: 'examination_label',
+      params: { height_blood_sample_uid: data.blood_test_uid },
+    });
+  },
 });
+
+const submitForm = async () => {
+  await save();
+};
 </script>

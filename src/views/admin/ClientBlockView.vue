@@ -54,12 +54,8 @@
                         <code class="text-muted">{{ client.passport_no }}</code>
                       </td>
                       <td class="text-muted small">
-                        <div
-                          class="text-truncate"
-                          style="max-width: 250px"
-                          :title="client.notes"
-                        >
-                          {{ client.notes || "—" }}
+                        <div class="text-truncate" style="max-width: 250px" :title="client.notes">
+                          {{ client.notes || '—' }}
                         </div>
                       </td>
                       <td class="text-muted small">
@@ -122,9 +118,16 @@
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!clients.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -139,84 +142,35 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import { formate_datetime } from "@/utils/utils.js";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-
-import api from "@/services/api";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { usePagination } from '@/composables/usePagination';
+import { formate_datetime } from '@/utils/utils.js';
 
 // --- State ---
-const route = useRoute();
-const ui = useUiStore();
-const clients = ref([]);
-const dataUrl = "/api/client/blocked_clients/";
-const searchUrl = "/admin/block-list/";
-const pagination_data = ref(null);
-const msg = ref(""); // Define msg as a reactive variable
-const form_errors = ref({}); // Define form_errors as a reactive variable
-const isLoading = ref(false);
-// --- Actions ---
+const dataUrl = '/api/client/blocked_clients/';
+const searchUrl = '/admin/block-list/';
+const { performAction } = useApiAction();
 
-/**
- * Fetches the list of blocked clients
- */
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-    clients.value = response.data.results;
-    pagination_data.value = response.data;
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Fetch Data Error:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
+// ---- Composables -----
+const { items: clients, pagination_data, isLoading } = usePagination(dataUrl);
+
+// --- Actions ---
 
 /**
  * Unblocks a client and removes them from the current view
  */
 const unblock_client = async (id) => {
-  const isConfirmed = await confirm("هل أنت متأكد من إلغاء حظر العميل؟");
-  if (!isConfirmed) return false;
+  const result = await performAction(`/api/client/${id}/unblock/`, {
+    confirmMsg: 'هل أنت متأكد من إلغاء حظر العميل؟',
+    successMsg: 'تم إلغاء حظر العميل بنجاح',
+  });
 
-  const url = `/api/client/${id}/unblock/`;
-  ui.setLoading(true);
-  try {
-    // Use await directly instead of .then()
-    await api.post(url, { status: 1 });
-
-    // SUCCESS: Remove the client from the local array immediately
-    // This provides a fast, "snappy" UI experience
+  if (result && result.success) {
+    // remove the client from the list
     clients.value = clients.value.filter((client) => client.id !== id);
-
-    // Optional: notify success
-    ui.notify("تم إلغاء حظر العميل بنجاح");
-  } catch (error) {
-    // If the request fails, the code jumps here
-    if (error.response?.data) {
-      form_errors.value = error.response.data.fields;
-      msg.value = error.response.data.detail || "فشل إلغاء الحظر";
-    }
-    console.error("Unblock Error:", error);
-  } finally {
-    ui.setLoading(false);
   }
 };
-
-watch(
-  () => route.query,
-  (newQuery) => {
-    // Convert the query object { page: 2 } into a string "?page=2"
-    const searchParams = new URLSearchParams(newQuery).toString();
-    getData(dataUrl + (searchParams ? `?${searchParams}` : ""));
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
 </script>

@@ -118,9 +118,10 @@ td {
 }
 </style>
 <script setup>
-import { ref, onMounted, computed } from "vue";
-import { useRoute } from "vue-router";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { computed,onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
+
 import api from "@/services/api";
 import { get_issue_uid } from "@/utils/utils.js";
 

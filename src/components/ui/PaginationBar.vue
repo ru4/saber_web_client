@@ -63,7 +63,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRoute,useRouter } from "vue-router";
 
 // --- Props & Setup ---
 const props = defineProps({

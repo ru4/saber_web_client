@@ -5,9 +5,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { check } from "@tauri-apps/plugin-updater";
+import { onMounted,ref } from "vue";
 
 // --- State ---
 const downloading = ref(false);

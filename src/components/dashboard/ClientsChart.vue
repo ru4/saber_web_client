@@ -36,34 +36,47 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive } from "vue";
-import api from "@/services/api";
-import { Bar } from "vue-chartjs";
 import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
   BarElement,
   CategoryScale,
+  Chart as ChartJS,
+  Legend,
   LinearScale,
-} from "chart.js";
+  Title,
+  Tooltip,
+} from 'chart.js';
+import { computed, reactive } from 'vue';
+import { Bar } from 'vue-chartjs';
 
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import { useFetch } from '@/composables/useFetch'; // Our lightweight helper
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
-const isLoading = ref(false);
-const COLORS = ["#40A0FC", "#50E7A6", "#FEBC4B"];
-const chartData = ref(null);
+const COLORS = ['#40A0FC', '#50E7A6', '#FEBC4B'];
 const seriesMeta = reactive([]);
+
+// 1. Fetch data using our simple composable
+const { data: chartData, isLoading } = useFetch('/api/count-per-day/', null, {
+  onSuccess: (data) => {
+    // 2. Initialize visibility metadata when data arrives
+    seriesMeta.splice(
+      0,
+      seriesMeta.length,
+      ...data.series.map((s) => ({
+        name: s.name,
+        visible: true,
+      }))
+    );
+  },
+});
 
 const formattedData = computed(() => {
   if (!chartData.value) return { labels: [], datasets: [] };
 
   return {
     labels: chartData.value.xaxis.categories.map((date) =>
-      new Date(date).toLocaleDateString("en-US", { month: "short", day: "2-digit" })
+      new Date(date).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })
     ),
     datasets: chartData.value.series
       .filter((_, i) => seriesMeta[i]?.visible)
@@ -76,49 +89,20 @@ const formattedData = computed(() => {
   };
 });
 
+// Chart options remain unchanged...
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
-  // Crucial for Safari/WebKit: Waits for the container to settle
   resizeDelay: 50,
   plugins: {
     legend: { display: false },
-    tooltip: { mode: "index", intersect: false },
+    tooltip: { mode: 'index', intersect: false },
   },
   scales: {
-    x: {
-      title: { display: true, text: "التواريخ" },
-      // Ensures the scale takes up full width
-      display: true,
-    },
-    y: {
-      title: { display: true, text: "القيم" },
-      beginAtZero: true,
-    },
+    x: { title: { display: true, text: 'التواريخ' }, display: true },
+    y: { title: { display: true, text: 'القيم' }, beginAtZero: true },
   },
 };
-
-const fetchChartData = async () => {
-  isLoading.value = true;
-  try {
-    const response = await api.get("/api/count-per-day/");
-    chartData.value = response.data;
-    seriesMeta.splice(
-      0,
-      seriesMeta.length,
-      ...response.data.series.map((s) => ({
-        name: s.name,
-        visible: true,
-      }))
-    );
-  } catch (error) {
-    console.error("Error fetching chart data:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(fetchChartData);
 </script>
 
 <style scoped>

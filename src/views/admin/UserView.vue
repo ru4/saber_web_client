@@ -13,10 +13,7 @@
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link
-                  to="/admin/users/add/"
-                  class="btn btn-primary d-sm-inline-block"
-                >
+                <router-link to="/admin/users/add/" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"
@@ -83,24 +80,17 @@
                               'me-2',
                             ]"
                           ></span>
-                          {{ user.is_active ? "نشط" : "موقف" }}
+                          {{ user.is_active ? 'نشط' : 'موقف' }}
                         </div>
                       </td>
 
                       <td>
-                        <span class="badge badge-outline text-muted">{{
-                          user.role_display
-                        }}</span>
+                        <span class="badge badge-outline text-muted">{{ user.role_display }}</span>
                       </td>
 
                       <td>
-                        <span
-                          :class="[
-                            'badge',
-                            user.two_step_ver ? 'bg-green-lt' : 'bg-red-lt',
-                          ]"
-                        >
-                          {{ user.two_step_ver ? "مفعل" : "معطل" }}
+                        <span :class="['badge', user.two_step_ver ? 'bg-green-lt' : 'bg-red-lt']">
+                          {{ user.two_step_ver ? 'مفعل' : 'معطل' }}
                         </span>
                       </td>
 
@@ -122,9 +112,7 @@
                           <button
                             class="btn btn-white btn-icon"
                             title="تعديل"
-                            @click="
-                              $router.push({ name: 'edit_user', params: { id: user.id } })
-                            "
+                            @click="$router.push({ name: 'edit_user', params: { id: user.id } })"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -190,9 +178,7 @@
                               >
                                 <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
 
-                                <path
-                                  d="M7 16h-4l3.47 -4.66a2 2 0 1 0 -3.47 -1.54"
-                                ></path>
+                                <path d="M7 16h-4l3.47 -4.66a2 2 0 1 0 -3.47 -1.54"></path>
 
                                 <path d="M10 16v-8h4"></path>
 
@@ -237,8 +223,8 @@
                               <span class="ms-2">
                                 {{
                                   user.must_change_password
-                                    ? "تغيير المرور مفعل"
-                                    : "إجبار تغيير المرور"
+                                    ? 'تغيير المرور مفعل'
+                                    : 'إجبار تغيير المرور'
                                 }}</span
                               >
                             </button>
@@ -246,9 +232,16 @@
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!users.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -261,43 +254,32 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useUiStore } from "@/store/ui";
-import { useRoute } from "vue-router";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import DropDown from "@/components/ui/DropDown.vue";
-import { formate_datetime } from "@/utils/utils.js";
-import api from "@/services/api";
+import DropDown from '@/components/ui/DropDown.vue';
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { usePagination } from '@/composables/usePagination';
+import { formate_datetime } from '@/utils/utils.js';
 
 // --- State ---
-const ui = useUiStore();
-const route = useRoute();
-const users = ref([]);
-const dataUrl = "/api/user/"; // The dataUrl should be a constant or reactive
-const pagination_data = ref(null);
+const dataUrl = '/api/user/';
+// --- Actions ---
 
-const isLoading = ref(false);
+// ---- Composables -----
+const { items: users, pagination_data, isLoading } = usePagination(dataUrl);
+const { performAction } = useApiAction();
 
 // --- Actions ---
 const force_change_password = async (user) => {
-  const isConfirmed = await confirm(
-    "سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!"
-  );
+  const result = await performAction(`${dataUrl}${user.id}/force_password_change/`, {
+    confirmMsg: 'سيتم إجبار المستخدم على تغيير كلمة المرور عند الدخول التالي!',
+    successMsg: 'تم تحديث حالة المستخدم بنجاح',
+    method: 'post',
+  });
 
-  if (isConfirmed !== true) return false;
-  ui.setLoading(true);
-
-  try {
-    await api.post(`${dataUrl}${user.id}/force_password_change/`);
-
+  if (result && result.success) {
     user.must_change_password = true;
-    ui.notify("تم تحديث حالة المستخدم بنجاح");
-  } catch (error) {
-    console.error("Password Reset Error:", error);
-  } finally {
-    ui.setLoading(false);
   }
 };
 
@@ -305,52 +287,14 @@ const force_change_password = async (user) => {
  * Resets 2FA for a specific user
  */
 const reset2fa = async (user) => {
-  const isConfirmed = await confirm("سيتم اعادة ضبط جهاز التحقق بخطوتين!");
-  if (!isConfirmed) return false;
-  ui.setLoading(true);
+  const result = await performAction(`${dataUrl}${user.id}/reset_2fa/`, {
+    confirmMsg: 'سيتم اعادة ضبط جهاز التحقق بخطوتين!',
+    successMsg: 'تم إعادة ضبط التحقق بخطوتين بنجاح',
+    method: 'post',
+  });
 
-  try {
-    await api.post(`${dataUrl}${user.id}/reset_2fa/`);
-
+  if (result && result.success) {
     user.two_step_ver = false;
-
-    ui.notify("تم إعادة ضبط التحقق بخطوتين بنجاح");
-  } catch (error) {
-    console.error("2FA Reset Error:", error);
-  } finally {
-    ui.setLoading(false);
   }
 };
-
-/**
- * Fetches user list with pagination/search support
- */
-
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-    if (response && response.data) {
-      users.value = response.data.results;
-      pagination_data.value = response.data;
-
-      await nextTick();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  } catch (error) {
-    console.error("Failed to fetch users:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-// --- Lifecycle ---
-watch(
-  () => route.query,
-  (newQuery) => {
-    const searchParams = new URLSearchParams(newQuery).toString();
-    const finalUrl = dataUrl + (searchParams ? `?${searchParams}` : "");
-    getData(finalUrl);
-  },
-  { deep: true, immediate: true } // handles initial load too
-);
 </script>

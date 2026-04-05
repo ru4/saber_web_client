@@ -47,38 +47,27 @@
               </div>
             </td>
           </tr>
-          <tr v-if="!top_occupations.length">
-            <td colspan="3" class="py-4 text-center text-muted">لا توجد بيانات متاحة</td>
+          <tr v-if="!top_occupations.length && !isLoading">
+            <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات متاحة</td>
+          </tr>
+          <tr v-if="isLoading">
+            <td colspan="100%" class="text-center">
+              <LoadingIndicator :active="isLoading" />
+            </td>
           </tr>
         </tbody>
       </table>
-      <LoadingIndicator :active="isLoading" :fullScreen="false" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import api from "@/services/api";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import { useList } from '@/composables/useList'; // 1. Import useList
 
-const top_occupations = ref([]);
-const isLoading = ref(false);
-
-const fetchData = async () => {
-  isLoading.value = true;
-
-  try {
-    const response = await api.get("/api/top-occupations/");
-    top_occupations.value = response?.data || [];
-  } catch (error) {
-    console.error("Error fetching top occupations:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-onMounted(fetchData);
+// 2. Initialize useList
+// items will automatically map to response.data (or response.data.results)
+const { items: top_occupations, isLoading } = useList('/api/top-occupations/');
 </script>
 
 <style scoped>

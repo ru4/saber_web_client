@@ -1,7 +1,8 @@
 import js from "@eslint/js";
-import pluginVue from "eslint-plugin-vue";
 import skipFormatting from "@vue/eslint-config-prettier/skip-formatting";
-import globals from "globals"; // 1. Import globals
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import pluginVue from "eslint-plugin-vue";
+import globals from "globals";
 
 export default [
     {
@@ -11,10 +12,12 @@ export default [
     ...pluginVue.configs["flat/essential"],
     {
         files: ["**/*.vue", "**/*.js"],
+        plugins: {
+            "simple-import-sort": simpleImportSort,
+        },
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
-            // 2. Tell ESLint to allow browser globals like window and console
             globals: {
                 ...globals.browser,
                 ...globals.node,
@@ -23,6 +26,8 @@ export default [
         rules: {
             "vue/multi-word-component-names": "off",
             "no-undef": "error",
+            "simple-import-sort/imports": "error",
+            "simple-import-sort/exports": "error",
         },
     },
     skipFormatting,

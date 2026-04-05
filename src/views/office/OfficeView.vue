@@ -107,12 +107,9 @@
                             ]"
                           ></span>
                           <span
-                            :class="[
-                              'small',
-                              office.status == 1 ? 'text-success' : 'text-danger',
-                            ]"
+                            :class="['small', office.status == 1 ? 'text-success' : 'text-danger']"
                           >
-                            {{ office.status == 1 ? "نشط" : "موقف" }}
+                            {{ office.status == 1 ? 'نشط' : 'موقف' }}
                           </span>
                         </div>
                       </td>
@@ -149,7 +146,7 @@
 
                           <button
                             v-if="office.status == 1"
-                            @click="change_status(office.id, office.status)"
+                            @click="change_status(office)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
                           >
@@ -170,7 +167,7 @@
 
                           <button
                             v-else
-                            @click="change_status(office.id, office.status)"
+                            @click="change_status(office)"
                             class="btn btn-icon btn-outline-success"
                             title="تفعيل"
                           >
@@ -190,8 +187,15 @@
                         </div>
                       </td>
                     </tr>
+                    <tr v-if="!offices.length && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
-                  <LoadingIndicator :active="isLoading" />
                 </table>
               </div>
               <!-- pagination -->
@@ -205,79 +209,32 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import api from "@/services/api";
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { useApiAction } from '@/composables/useApiAction';
+import { usePagination } from '@/composables/usePagination';
 
+// ---- Composables -----
+const { items: offices, pagination_data, isLoading } = usePagination(dataUrl);
+const { performAction } = useApiAction();
 // --- State ---
-const route = useRoute();
-const ui = useUiStore();
 
-const offices = ref([]);
-const dataUrl = "/api/office/";
-const pagination_data = ref(null);
-const urlArgs = ref("");
-const form_errors = ref([]);
-const isLoading = ref(false);
+const dataUrl = '/api/office/';
 
 // --- Actions ---
-const change_status = async (id, status) => {
-  if ((await confirm("تغيير حالة المكتب؟")) !== true) return false;
+const change_status = async (office) => {
+  const newStatus = !office.status;
 
-  const url = dataUrl + id + "/change_status/";
-  ui.setLoading(true);
+  const result = await performAction(`${dataUrl}${office.id}/change_status/`, {
+    confirmMsg: 'هل أنت متأكد من تغيير حالة المكتب',
+    successMsg: newStatus == 1 ? 'تم تفعيل المكتب بنجاح' : 'تم تعطيل المكتب بنجاح',
+    method: 'post',
+    body: { status: newStatus },
+  });
 
-  try {
-    await api.post(url, { status: !status });
-
-    const index = offices.value.findIndex((item) => item.id === id);
-    if (index !== -1) {
-      offices.value[index].status = !status; // Update the specific item
-    }
-  } catch (error) {
-    form_errors.value = error.response.data.fields;
-  } finally {
-    ui.setLoading(false);
+  if (result && result.success) {
+    office.status = newStatus;
   }
 };
-
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-
-    if (response && response.data) {
-      offices.value = response.data.results;
-      pagination_data.value = response.data;
-
-      // Sync urlArgs with what the API actually returned
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Failed to fetch offices:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-
-watch(
-  () => route.query,
-  (newQuery) => {
-    // Build search string from the current route state
-    const params = new URLSearchParams(newQuery).toString();
-    const finalUrl = dataUrl + (params ? `?${params}` : "");
-
-    getData(finalUrl);
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
 </script>

@@ -520,26 +520,25 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { computed, onMounted,ref } from "vue";
 import { useRouter } from "vue-router";
-import { useAuthStore } from "@/store/auth";
-import api from "@/services/api";
-import { ROLES } from "@/constants.js";
 
+import ActiveNotesTable from "@/components/dashboard/ActiveNotesTable.vue";
+import BloodTestChart from "@/components/dashboard/BloodTestChart.vue";
+import ClientsByPlaceOfIssueMap from "@/components/dashboard/ClientsByPlaceOfIssueMap.vue";
 // Charts
 import ClientsChart from "@/components/dashboard/ClientsChart.vue";
 import FitUnfitChart from "@/components/dashboard/FitUnfitChart.vue";
-import ReportsByOfficeChart from "@/components/dashboard/ReportsByOfficeChart.vue";
-import BloodTestChart from "@/components/dashboard/BloodTestChart.vue";
-import ClientsByPlaceOfIssueMap from "@/components/dashboard/ClientsByPlaceOfIssueMap.vue";
-
 // Tables
 import PendingModerationsTable from "@/components/dashboard/PendingModerationsTable.vue";
-import ActiveNotesTable from "@/components/dashboard/ActiveNotesTable.vue";
-import TopOfficesTable from "@/components/dashboard/TopOfficesTable.vue";
+import ReportsByOfficeChart from "@/components/dashboard/ReportsByOfficeChart.vue";
 import TopOccupationsTable from "@/components/dashboard/TopOccupationsTable.vue";
-import WaitingForTestReportTable from "@/components/dashboard/WaitingForTestReportTable.vue";
+import TopOfficesTable from "@/components/dashboard/TopOfficesTable.vue";
 import WaitingForBloodTestTable from "@/components/dashboard/WaitingForBloodTestTable.vue";
+import WaitingForTestReportTable from "@/components/dashboard/WaitingForTestReportTable.vue";
+import { ROLES } from "@/constants.js";
+import api from "@/services/api";
+import { useAuthStore } from "@/store/auth";
 const auth = useAuthStore();
 const router = useRouter();
 
@@ -594,15 +593,13 @@ const getData = async () => {
   sample_count.value = all_counts_response?.data.blood_samples;
 
   // Admin-only data
-  if (role.value == ROLES.ADMIN) {
-    const [extra_counts_res] = await Promise.all([api.get("/api/extra-counts/")]);
+  const [extra_counts_res] = await Promise.all([api.get("/api/extra-counts/")]);
 
-    pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
-    active_notes_count.value = extra_counts_res?.data.active_notes;
-    blocked_count.value = extra_counts_res?.data.blocked_clients;
-    unfit_count.value = extra_counts_res?.data.unfit;
-    fit_count.value = extra_counts_res?.data.fit;
-  }
+  pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
+  active_notes_count.value = extra_counts_res?.data.active_notes;
+  blocked_count.value = extra_counts_res?.data.blocked_clients;
+  unfit_count.value = extra_counts_res?.data.unfit;
+  fit_count.value = extra_counts_res?.data.fit;
 };
 
 // --- Lifecycle ---

@@ -40,9 +40,16 @@
                       :can-create-issue-ar="true"
                       :can-create-issue-en="true"
                     />
+                    <tr v-if="reports.length === 0 && !isLoading">
+                      <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
+                    </tr>
+                    <tr v-if="isLoading">
+                      <td colspan="100%" class="text-center">
+                        <LoadingIndicator :active="isLoading" />
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
-                <LoadingIndicator :active="isLoading" />
               </div>
               <!-- pagination -->
               <PaginationBar :pagination_data="pagination_data" />
@@ -55,56 +62,15 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from "vue";
-import { useRoute } from "vue-router";
-
-import PaginationBar from "@/components/ui/PaginationBar.vue";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
-import SearchBar from "@/components/ui/SearchBar.vue";
-
-import ClientReportsTable from "@/components/client/ClientReportsTable.vue";
-import api from "@/services/api";
+import ClientReportsTable from '@/components/client/ClientReportsTable.vue';
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import PaginationBar from '@/components/ui/PaginationBar.vue';
+import SearchBar from '@/components/ui/SearchBar.vue';
+import { usePagination } from '@/composables/usePagination';
 
 // --- State ---
-const route = useRoute();
-const reports = ref([]);
-const dataUrl = "/api/report/";
-const pagination_data = ref(null);
-const urlArgs = ref("");
-const isLoading = ref(false);
+const dataUrl = '/api/report/';
 
-// --- Helpers ---
-
-// --- Actions ---
-const getData = async (url) => {
-  isLoading.value = true;
-  try {
-    const response = await api.get(url);
-    if (response && response.data) {
-      reports.value = response.data.results;
-      pagination_data.value = response.data;
-
-      const urlParams = new URL(response.request.responseURL);
-      urlArgs.value = urlParams.search;
-    }
-    await nextTick();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (error) {
-    console.error("Error fetching reports:", error);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-// --- Lifecycle ---
-
-watch(
-  () => route.query,
-  (newQuery) => {
-    const params = new URLSearchParams(newQuery).toString();
-    const finalUrl = dataUrl + (params ? `?${params}` : "");
-    getData(finalUrl);
-  },
-  { deep: true, immediate: true } // immediate: true ensures it runs on initial load
-);
+// ---- Composables -----
+const { items: reports, pagination_data, isLoading } = usePagination(dataUrl);
 </script>

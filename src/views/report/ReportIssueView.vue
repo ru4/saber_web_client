@@ -19,7 +19,7 @@
     </div>
     <!-- "padding-**mm" is optional: you can set 10, 15, 20 or 25 -->
     <section class="sheet padding-10mm">
-      <article style="padding-top: 35mm" v-if="!ui.isLoading">
+      <article style="padding-top: 35mm" v-if="!isLoading">
         <h2 style="font-size: 20pt; margin: 0; text-align: center">تقرير طبي</h2>
         <hr />
         <table style="width: 100%">
@@ -30,9 +30,7 @@
                 <br />
                 <span class="font-13">تاريخ الميلاد: {{ issue.client_data?.dob }}</span>
                 <br />
-                <span class="font-13"
-                  >تاريخ الفحص: {{ issue.report_data.report_date }}</span
-                >
+                <span class="font-13">تاريخ الفحص: {{ issue.report_data.report_date }}</span>
               </td>
 
               <td style="padding: 0px; direction: ltr" rowspan="4">
@@ -76,9 +74,7 @@
                     </tr>
                     <tr>
                       <td style="padding: 0">
-                        <p style="margin: 0" class="nowrap dir-ltr text-bold">
-                          PIN: {{ pin }}
-                        </p>
+                        <p style="margin: 0" class="nowrap dir-ltr text-bold">PIN: {{ pin }}</p>
                       </td>
                     </tr>
                     <tr>
@@ -181,46 +177,33 @@
               <td colspan="3" style="width: 45%" class="subtitle center-text">
                 الفحـص الطــبي الـعـام
               </td>
-              <td colspan="4" style="" class="subtitle center-text">
-                الفحوصات المخبـريـة
-              </td>
+              <td colspan="4" style="" class="subtitle center-text">الفحوصات المخبـريـة</td>
             </tr>
             <tr>
               <td rowspan="2" class="center-text">قـوة الإبـــصـار</td>
               <td colspan="2" class="nowrap">
                 العين اليمنى: <br />
-                {{ choices.normality[issue.report_data.right_eye] }}
+                {{ choices.normality[issue.report_data.right_eye]['display_name'] }}
               </td>
 
-              <td
-                colspan="4"
-                rowspan="2"
-                class="br-0 left-text nowrap align-top"
-                style=""
-              >
+              <td colspan="4" rowspan="2" class="br-0 left-text nowrap align-top" style="">
                 <span class="english-font"
                   >General urine examination:
-                  {{
-                    get_normality_en(issue.report_data.general_urine_examination)
-                  }}</span
+                  {{ get_normality_en(issue.report_data.general_urine_examination) }}</span
                 >
                 <br />
-                <span class="english-font"
-                  >Sugar: {{ issue.report_data.sugar || "nil" }}</span
-                >
+                <span class="english-font">Sugar: {{ issue.report_data.sugar || 'nil' }}</span>
                 <br />
-                <span class="english-font"
-                  >Albumin: {{ issue.report_data.albumin || "nil" }}</span
-                >
+                <span class="english-font">Albumin: {{ issue.report_data.albumin || 'nil' }}</span>
                 <br />
                 فحص البول العام:
-                {{ choices.normality[issue.report_data.general_urine_examination] }}
+                {{ choices.normality[issue.report_data.general_urine_examination]['display_name'] }}
               </td>
             </tr>
             <tr>
               <td colspan="2" class="nowrap">
                 العين اليسرى: <br />
-                {{ choices.normality[issue.report_data.left_eye] }}
+                {{ choices.normality[issue.report_data.left_eye]['display_name'] }}
               </td>
             </tr>
             <tr>
@@ -230,25 +213,21 @@
               <td colspan="4" rowspan="3" class="br-0 align-top left-text nowrap">
                 <span class="english-font"
                   >General stool examination:
-                  {{
-                    get_normality_en(issue.report_data.general_stool_examination)
-                  }}</span
+                  {{ get_normality_en(issue.report_data.general_stool_examination) }}</span
+                >
+                <br />
+                <span class="english-font">Worms: {{ issue.report_data.worms || 'nil' }}</span>
+                <br />
+                <span class="english-font"
+                  >Bacteria: {{ issue.report_data.bacteria || 'nil' }}</span
                 >
                 <br />
                 <span class="english-font"
-                  >Worms: {{ issue.report_data.worms || "nil" }}</span
-                >
-                <br />
-                <span class="english-font"
-                  >Bacteria: {{ issue.report_data.bacteria || "nil" }}</span
-                >
-                <br />
-                <span class="english-font"
-                  >V.Cholera: {{ issue.report_data.v_cholera || "nil" }}</span
+                  >V.Cholera: {{ issue.report_data.v_cholera || 'nil' }}</span
                 >
                 <br />
                 فحص البراز العام:
-                {{ choices.normality[issue.report_data.general_stool_examination] }}
+                {{ choices.normality[issue.report_data.general_stool_examination]['display_name'] }}
               </td>
             </tr>
             <tr>
@@ -309,9 +288,7 @@
                 >
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_lungs"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_lungs">&#10004;</template>
               </td>
               <td class="nowrap right-text">التهاب الكبد <br />الفيروسي ب</td>
               <td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
@@ -362,9 +339,7 @@
                 >
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_limbs"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_limbs">&#10004;</template>
               </td>
               <td class="nowrap right-text">
                 الالتهابات التناسلية/<br />
@@ -385,14 +360,10 @@
             <tr>
               <td class="nowrap right-text">الفحص السريري للجلد</td>
               <td>
-                <template v-if="!issue.report_data.clinical_examination_of_skin"
-                  >&#10004;</template
-                >
+                <template v-if="!issue.report_data.clinical_examination_of_skin">&#10004;</template>
               </td>
               <td>
-                <template v-if="issue.report_data.clinical_examination_of_skin"
-                  >&#10004;</template
-                >
+                <template v-if="issue.report_data.clinical_examination_of_skin">&#10004;</template>
               </td>
               <td>فحص الملاريا</td>
               <td class="nowrap center-text dir-ltr english-font" style="width: 20pt">
@@ -427,9 +398,7 @@
               <td colspan="1" class="left-text br-0 dir-ltr english-font">B. Urea:</td>
             </tr>
             <tr>
-              <td colspan="3">
-                ضـغط الـدم: {{ issue.report_data.blood_pressure }} ملم زئبقي
-              </td>
+              <td colspan="3">ضـغط الـدم: {{ issue.report_data.blood_pressure }} ملم زئبقي</td>
               <td colspan="1" class="bl-0">نسبة الصفراء في الدم</td>
               <td colspan="2" class="bl-0 br-0 dir-ltr english-font center-text">
                 {{ issue.report_data.tbs }} mg/dl
@@ -487,7 +456,7 @@
           </tbody>
         </table>
       </article>
-      <LoadingIndicator :active="ui.isLoading" />
+      <LoadingIndicator :active="isLoading" />
     </section>
   </body>
 </template>
@@ -513,7 +482,7 @@ body.A4 .sheet {
 .A4 {
   /* display: flex; */
   justify-content: center;
-  font-family: "Traditional Arabic";
+  font-family: 'Traditional Arabic';
   font-weight: bold;
 }
 
@@ -594,51 +563,49 @@ td {
 }
 </style>
 <script setup>
-import { ref, reactive, onMounted } from "vue";
-import { useRoute } from "vue-router";
-import { useUiStore } from "@/store/ui";
-import VueQrcode from "vue-qrcode";
-import { get_issue_uid } from "@/utils/utils.js";
-import api from "@/services/api";
-import LoadingIndicator from "@/components/ui/LoadingIndicator.vue";
+import { onMounted, reactive, ref } from 'vue';
+import VueQrcode from 'vue-qrcode';
+import { useRoute } from 'vue-router';
+
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
+import api from '@/services/api';
+import { get_issue_uid } from '@/utils/utils.js';
 
 // --- State ---
 const route = useRoute();
-const ui = useUiStore();
 
 // Reactive state
 const issue = reactive({
-  id: "",
-  issue_uid: "",
-  random_pin: "",
-  qr_code: "",
+  id: '',
+  issue_uid: '',
+  random_pin: '',
+  qr_code: '',
   report_data: {},
   doctor: {},
-  created: "",
+  created: '',
   status: 1,
 });
 
 const choices = reactive({
-  nationality: "",
-  marital_status: "",
-  fittness: "",
-  positivity: "",
-  normality: "",
-  status: "",
+  nationality: '',
+  marital_status: '',
+  fittness: '',
+  positivity: '',
+  normality: '',
+  status: '',
 });
 
 const issue_uid = ref(0);
 const pin = ref(0);
 const allow_photo = ref(true);
+const isLoading = ref(false);
 
 // --- Actions ---
 const getData = async () => {
-  ui.setLoading(true);
+  isLoading.value = true;
   try {
-    const response = await api.get(
-      `/api/report-issue/${issue_uid.value}/?pin=${pin.value}`
-    );
-    const options_response = await api.get("/api/choices/");
+    const response = await api.get(`/api/report-issue/${issue_uid.value}/?pin=${pin.value}`);
+    const options_response = await api.get('/api/choices/');
 
     if (options_response) {
       Object.assign(choices, options_response.data);
@@ -648,14 +615,14 @@ const getData = async () => {
       Object.assign(issue, response.data);
     }
   } catch (error) {
-    console.error("Failed to fetch the report:", error);
+    console.error('Failed to fetch the report:', error);
   } finally {
-    ui.setLoading(false);
+    isLoading.value = false;
   }
 };
 
 const get_normality_en = (value) => {
-  return value ? "Abnormal" : "Normal";
+  return value ? 'Abnormal' : 'Normal';
 };
 
 // --- Lifecycle ---

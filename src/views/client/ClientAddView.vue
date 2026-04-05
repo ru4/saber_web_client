@@ -38,7 +38,7 @@
                         <div class="col-12">
                           <label class="form-label">بيانات المكتب</label>
                           <fieldset
-                            :disabled="ui.isLoading"
+                            :disabled="isLoading"
                             class="office-details form-fieldset col-12 mb-4"
                           >
                             <div class="row divide-y">
@@ -81,7 +81,7 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المكتب</label>
                                 <v-select
-                                  :disabled="ui.isLoading"
+                                  :disabled="isLoading"
                                   dir="rtl"
                                   :class="[
                                     'v-select-bootstrap',
@@ -93,10 +93,8 @@
                                   label="name"
                                   :filterable="false"
                                   :internal-search="false"
-                                  :loading="searchLoading.offices"
                                   @search="
-                                    (q) =>
-                                      handleSearch(q, '/api/office/active/', 'offices')
+                                    (query, loading) => fetchOptions(query, loading, 'offices')
                                   "
                                   ><template #no-options="{ search, searching }">
                                     <div v-if="searching" class="p-2">
@@ -112,7 +110,7 @@
                               <div class="col-12 mb-3">
                                 <label class="form-label">اسم المندوب</label>
                                 <v-select
-                                  :disabled="ui.isLoading"
+                                  :disabled="isLoading"
                                   dir="rtl"
                                   :class="[
                                     'v-select-bootstrap',
@@ -124,9 +122,8 @@
                                   label="name"
                                   :filterable="false"
                                   :internal-search="false"
-                                  :loading="searchLoading.agents"
                                   @search="
-                                    (q) => handleSearch(q, '/api/agent/active/', 'agents')
+                                    (query, loading) => fetchOptions(query, loading, 'agents')
                                   "
                                   ><template #no-options="{ search, searching }">
                                     <div v-if="searching" class="p-2">
@@ -146,10 +143,7 @@
                       <div class="row">
                         <div class="col-12">
                           <label class="form-label">ملاحظات</label>
-                          <fieldset
-                            :disabled="ui.isLoading"
-                            class="form-fieldset col-12 mb-4"
-                          >
+                          <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                             <textarea
                               v-model="form.notes"
                               class="form-control"
@@ -165,10 +159,7 @@
 
                     <div class="col-12 col-lg-6">
                       <label class="form-label">البيانات الأساسية</label>
-                      <fieldset
-                        :disabled="ui.isLoading"
-                        class="form-fieldset col-12 mb-4"
-                      >
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                         <div class="row divide-y">
                           <div class="col-12 mb-3">
                             <label class="form-label">الاسم</label>
@@ -211,9 +202,7 @@
                               class="form-select"
                               :class="{ 'is-invalid': form_errors.marital_status }"
                             >
-                              <option value="" disabled hidden>
-                                الحالة الإجتماعية ..
-                              </option>
+                              <option value="" disabled hidden>الحالة الإجتماعية ..</option>
                               <option
                                 v-for="choice in marital_status_choices"
                                 :key="choice.value"
@@ -249,7 +238,7 @@
                           <div class="col-6 mb-3">
                             <label class="form-label">المهنة</label>
                             <v-select
-                              :disabled="ui.isLoading"
+                              :disabled="isLoading"
                               dir="rtl"
                               :class="[
                                 'v-select-bootstrap',
@@ -261,14 +250,8 @@
                               label="name"
                               :filterable="false"
                               :internal-search="false"
-                              :loading="searchLoading.occupations"
                               @search="
-                                (q) =>
-                                  handleSearch(
-                                    q,
-                                    '/api/occupation/active/',
-                                    'occupations'
-                                  )
+                                (query, loading) => fetchOptions(query, loading, 'occupations')
                               "
                               ><template #no-options="{ search, searching }">
                                 <div v-if="searching" class="p-2">
@@ -295,10 +278,7 @@
                           </div>
                           <div class="col-12">
                             <label class="form-label">الصورة الشخصية للعميل</label>
-                            <ImageUpload
-                              v-model="form.photo"
-                              :has-error="!!form_errors.photo"
-                            />
+                            <ImageUpload v-model="form.photo" :has-error="!!form_errors.photo" />
                             <div class="invalid-feedback">
                               {{ form_errors.photo?.[0] }}
                             </div>
@@ -307,10 +287,7 @@
                       </fieldset>
 
                       <label class="form-label">جواز العميل</label>
-                      <fieldset
-                        :disabled="ui.isLoading"
-                        class="form-fieldset col-12 mb-4"
-                      >
+                      <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                         <div class="row">
                           <div class="col-12 col-lg-6 mb-3">
                             <label class="form-label">رقم الجواز</label>
@@ -332,11 +309,11 @@
                               :class="{ 'is-invalid': form_errors.place_of_issue }"
                             >
                               <option
-                                v-for="(option, index) in placeOfIssueOptions"
-                                :key="index"
-                                :value="option.value"
+                                v-for="choice in placeOfIssueOptions"
+                                :key="choice.value"
+                                :value="choice.value"
                               >
-                                {{ option.label }}
+                                {{ choice.display_name }}
                               </option>
                               <option value="other">أضف مكان اخر</option>
                             </select>
@@ -385,21 +362,16 @@
 
                 <div class="card-footer text-end">
                   <div class="d-flex order-reversed">
-                    <button
-                      type="button"
-                      @click="router.back()"
-                      :disabled="ui.isLoading"
-                      class="btn"
-                    >
+                    <button type="button" @click="router.back()" :disabled="isLoading" class="btn">
                       إلغاء
                     </button>
                     <button
-                      :disabled="!isDirty || ui.isLoading"
+                      :disabled="!isFormChanged || isLoading"
                       type="submit"
                       class="btn btn-primary ms-auto"
                     >
                       <span
-                        v-if="ui.isLoading"
+                        v-if="isLoading"
                         class="spinner-border spinner-border-sm me-2"
                         role="status"
                         aria-hidden="true"
@@ -418,126 +390,146 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { storeToRefs } from "pinia";
-import { useUiStore } from "@/store/ui";
-import { useClientFormStore } from "@/store/clientForm";
-import { debounce } from "@/utils/utils";
-import vSelect from "vue3-select";
-import "vue3-select/dist/vue3-select.css";
-import ImageUpload from "@/components/common/ImageUpload.vue";
+import 'vue3-select/dist/vue3-select.css';
 
-const route = useRoute();
+import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import vSelect from 'vue3-select';
+
+import ImageUpload from '@/components/common/ImageUpload.vue';
+import { useDetail } from '@/composables/useDetail';
+import api from '@/services/api';
+import { useUiStore } from '@/store/ui';
+import { debounce } from '@/utils/utils';
+
 const router = useRouter();
 const ui = useUiStore();
-const clientStore = useClientFormStore();
-const isLoading = ref(false);
-// This is used when adding a new client, to set the default agent to المركز الرئيسي
-const DEFAULT_AGENT = { id: 1, name: "المركز الرئيسي" };
 
-// Destructuring while keeping reactivity
-const {
-  form,
-  form_errors,
-  nationality_choices,
-  marital_status_choices,
-  placeOfIssueOptions,
-  isDirty,
-  searchLoading,
-  offices,
-  agents,
-  occupations,
-} = storeToRefs(clientStore);
+// --- Metadata State ---
+const nationality_choices = ref([]);
+const marital_status_choices = ref([]);
+const placeOfIssueOptions = ref([]);
 
-const customPlace = ref("");
+// --- Search Dropdown State ---
+const offices = ref([]);
+const agents = ref([]);
+const occupations = ref([]);
+const customPlace = ref('');
 
-const currentOfficeObj = ref(null);
-const currentAgentObj = ref(null);
-const currentOccupationObj = ref(null);
-
-// This function handles both "Fresh enters" and "Switching while inside"
-const syncPageData = async () => {
-  const id = route.params.id;
-  await clientStore.fetchMetadata();
-  isLoading.value = true;
-  if (id) {
-    // We are on an Edit route: Load the client
-    await clientStore.fetchClient(id);
-    syncLabels(); // Your function to set v-select labels
-  } else {
-    // We are on the Add route: Wipe everything clean
-    clientStore.$reset();
-
-    // Set defaults if needed (like agent=1)
-    currentAgentObj.value = { ...DEFAULT_AGENT };
-    clientStore.form.agent = DEFAULT_AGENT.id;
-    agents.value = [{ ...DEFAULT_AGENT }];
-
-    // Also clear your local UI refs
-    currentOfficeObj.value = null;
-    currentAgentObj.value = null;
-    currentOccupationObj.value = null;
-    customPlace.value = "";
-  }
-  isLoading.value = false;
+// --- Form Defaults ---
+const clientDefaults = {
+  application_no: '',
+  letter_no: '',
+  letter_date: '',
+  office: null,
+  agent: 1,
+  notes: '',
+  name: '',
+  name_en: '',
+  dob: '',
+  marital_status: '0',
+  nationality: 'YE',
+  occupation_ref: null,
+  mobile: '',
+  photo: null,
+  passport_no: '',
+  place_of_issue: 'عدن',
+  date_of_issue: '',
+  passport: null,
 };
 
-onMounted(() => {
-  syncPageData();
+// --- Composable ---
+const {
+  form,
+  errors: form_errors,
+  isLoading,
+  isFormChanged,
+  save,
+} = useDetail('/api/client/', clientDefaults, {
+  onSuccess: (data) => {
+    // 1. Pre-fill the v-select lists so the selected names show up immediately
+    if (data.office) offices.value = [{ id: data.office, name: data.office_name }];
+    if (data.agent) agents.value = [{ id: data.agent, name: data.agent_name }];
+    if (data.occupation_ref)
+      occupations.value = [{ id: data.occupation_ref, name: data.occupation_name }];
+
+    // 2. Handle Custom Place logic
+    if (data.place_of_issue) {
+      const exists = placeOfIssueOptions.value.some((opt) => opt.value === data.place_of_issue);
+      if (!exists && data.place_of_issue !== 'other') {
+        placeOfIssueOptions.value.push({
+          value: data.place_of_issue,
+          display_name: data.place_of_issue,
+        });
+      }
+    }
+  },
+  onSaveSuccess: (data, isEdit) => {
+    ui.notify({
+      message: isEdit ? 'تم تحديث بيانات العميل' : 'تمت اضافة عميل جديد',
+      type: 'success',
+    });
+    router.replace({ name: 'detail_client', params: { id: data.id } });
+  },
 });
 
-/**
- * Syncs the v-select labels when data is loaded from API
- */
-const syncLabels = () => {
-  customPlace.value = "";
+// --- Generic Search Logic ---
+const fetchOptions = debounce(async (search, loading, type) => {
+  if (search.length < 2) return;
+  loading(true);
+  const endpoints = {
+    offices: '/api/office/active/',
+    agents: '/api/agent/active/',
+    occupations: '/api/occupation/',
+  };
 
-  if (form.value.office_name) {
-    currentOfficeObj.value = { id: form.value.office, name: form.value.office_name };
-    offices.value = [currentOfficeObj.value];
-  }
-  if (form.value.agent_name) {
-    currentAgentObj.value = { id: form.value.agent, name: form.value.agent_name };
-    agents.value = [currentAgentObj.value];
-  }
-  if (form.value.occupation_name) {
-    currentOccupationObj.value = {
-      id: form.value.occupation_ref,
-      name: form.value.occupation_name,
-    };
-    occupations.value = [currentOccupationObj.value];
+  const { data } = await api.get(endpoints[type], { params: { search } });
+  const collections = { offices, agents, occupations };
+  collections[type].value = data.results;
+  loading(false);
+}, 300);
+
+// --- Metadata Fetching ---
+const fetchMetadata = async () => {
+  try {
+    const { data } = await api.get('/api/choices/');
+    nationality_choices.value = data.nationality;
+    marital_status_choices.value = data.marital_status;
+    placeOfIssueOptions.value = data.place_of_issue;
+
+    // Set default agent name for new clients
+    if (!form.value.id) {
+      agents.value = [{ id: 1, name: 'المركز الرئيسي' }];
+    }
+  } catch (e) {
+    console.error('Failed to load metadata', e);
   }
 };
 
 const handleSubmit = async () => {
-  ui.setLoading(true);
-  try {
-    const result = await clientStore.submit(customPlace.value);
-    if (result.success) {
-      ui.notify({
-        message: result.isUpdate ? "تم تحديث بيانات العميل" : "تمت اضافة عميل جديد",
-        type: "success",
-      });
-      router.replace({ name: "client" });
-    }
-  } catch (error) {
-    console.error("Error submitting client form:", error);
-  } finally {
-    ui.setLoading(false);
+  // Create a copy of the form to avoid mutating the UI state if the save fails
+  const payload = { ...form.value };
+
+  if (payload.place_of_issue === 'other') {
+    payload.place_of_issue = customPlace.value;
+  }
+
+  // We pass the payload directly to save if your useDetail supports it,
+  // otherwise, temporarily update form.value
+  const originalPlace = form.value.place_of_issue;
+  if (form.value.place_of_issue === 'other') {
+    form.value.place_of_issue = customPlace.value;
+  }
+
+  const result = await save();
+
+  // If save failed, revert the "other" value so the text input doesn't disappear
+  if (!result.success) {
+    form.value.place_of_issue = originalPlace;
   }
 };
 
-const handleSearch = (query, endpoint, stateKey) => {
-  debounce(clientStore.searchData(query, endpoint, stateKey), 300);
-};
-
-watch(
-  () => route.path,
-  () => {
-    syncPageData();
-  }
-);
+onMounted(fetchMetadata);
 </script>
 <style scoped>
 /* Custom styling to make v-select look like a Bootstrap form-control */
