@@ -85,7 +85,7 @@
             </button>
           </template>
 
-          <button v-else :disabled="true" class="btn btn-icon btn-outline">
+          <button v-else-if="isLoading" :disabled="true" class="btn btn-icon btn-outline">
             <span
               class="spinner-border spinner-border-sm ms-auto"
               role="status"
@@ -299,5 +299,8 @@ const toggleDropdown = () => (isDropActive.value = !isDropActive.value);
 .rotate-180 {
   transform: rotate(180deg);
   transition: transform 0.3s ease;
+}
+.avatar {
+  object-fit: contain;
 }
 </style>
