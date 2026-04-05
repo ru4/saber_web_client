@@ -126,7 +126,7 @@
                         {{ formate_datetime(client.created) }}
                       </td>
                     </tr>
-                    <tr v-if="!clients.length && !isLoading">
+                    <tr v-if="!clients?.length && !isLoading">
                       <td colspan="100%" class="py-4 text-center text-muted">لا توجد بيانات</td>
                     </tr>
                     <tr v-if="isLoading">
