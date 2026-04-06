@@ -34,42 +34,46 @@
       </div>
       <div class="list-group list-group-flush list-group-hoverable">
         <div class="list-group-header">النشطة</div>
-        <TransitionGroup name="note">
-          <div
-            v-for="internalnote in active_internalnotes"
-            class="list-group-item"
-            :key="internalnote.id"
-          >
-            <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
-          </div>
-        </TransitionGroup>
+        <div id="active-notes">
+          <TransitionGroup name="note">
+            <div
+              v-for="internalnote in active_internalnotes"
+              class="list-group-item"
+              :key="internalnote.id"
+            >
+              <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
+            </div>
+          </TransitionGroup>
+        </div>
 
         <div class="list-group-header">المنتهية</div>
-        <TransitionGroup name="note">
-          <div
-            v-for="internalnote in inactive_internalnotes"
-            class="list-group-item"
-            :key="internalnote.id"
-          >
-            <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
-          </div>
-        </TransitionGroup>
+        <div id="finished-notes">
+          <TransitionGroup name="note">
+            <div
+              v-for="internalnote in inactive_internalnotes"
+              class="list-group-item"
+              :key="internalnote.id"
+            >
+              <InternalNoteItem @status-updated="reloadInternalNote" :internalnote="internalnote" />
+            </div>
+          </TransitionGroup>
+        </div>
       </div>
     </div>
 
     <ModalWindow :visible="showModal" @close="showModal = false">
-      <form v-on:submit.prevent="addInternalNote">
+      <form id="internalNoteForm" v-on:submit.prevent="addInternalNote">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="internalNoteModalLabel">أضف ملاحظة</h5>
           </div>
           <div class="modal-body">
             <div class="mb-3">
-              <label for="noteText" class="form-label">الملاحضة</label>
+              <label for="internalNoteText" class="form-label">الملاحضة</label>
               <textarea
                 v-model="form.note"
                 class="form-control"
-                id="noteText"
+                id="internalNoteText"
                 rows="3"
                 :class="form_errors.note ? 'is-invalid' : ''"
               />

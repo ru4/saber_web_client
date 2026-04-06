@@ -106,7 +106,7 @@ const {
       message: isEdit ? 'تم تحديث الوكيل' : 'تم اضافة وكيل جديد',
       type: 'success',
     });
-    router.replace('/agent/');
+    router.replace({ name: 'agent' });
   },
 });
 

@@ -39,9 +39,7 @@
                       </div>
                     </td>
                     <td class="text-center">
-                      <code class="text-muted fw-bold font-monospace">{{
-                        item.passport_no
-                      }}</code>
+                      <code class="text-muted fw-bold font-monospace">{{ item.passport_no }}</code>
                     </td>
                     <td class="text-center">
                       <div class="text-muted small">
@@ -60,11 +58,11 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref } from 'vue';
 
-import InfiniteScroll from "@/components/ui/InfiniteScroll.vue";
-import { ROLES } from "@/constants.js";
-import { get_date } from "@/utils/utils.js";
+import InfiniteScroll from '@/components/ui/InfiniteScroll.vue';
+import { ROLES } from '@/constants.js';
+import { get_date } from '@/utils/utils.js';
 
 const scrollContainer = ref();
 

@@ -105,7 +105,7 @@ const {
       message: isEdit ? 'تم تحديث المكتب' : 'تم اضافة مكتب جديد',
       type: 'success',
     });
-    router.replace('/office/');
+    router.replace({ name: 'office' });
   },
 });
 

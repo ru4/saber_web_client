@@ -278,7 +278,11 @@
                           </div>
                           <div class="col-12">
                             <label class="form-label">الصورة الشخصية للعميل</label>
-                            <ImageUpload v-model="form.photo" :has-error="!!form_errors.photo" />
+                            <ImageUpload
+                              id="avatar-photo"
+                              v-model="form.photo"
+                              :has-error="!!form_errors.photo"
+                            />
                             <div class="invalid-feedback">
                               {{ form_errors.photo?.[0] }}
                             </div>
@@ -347,6 +351,7 @@
                           <div class="col-12">
                             <label class="form-label">صورة الجواز</label>
                             <ImageUpload
+                              id="passport-photo"
                               v-model="form.passport"
                               :has-error="!!form_errors.passport"
                             />
@@ -480,7 +485,7 @@ const fetchOptions = debounce(async (search, loading, type) => {
   const endpoints = {
     offices: '/api/office/active/',
     agents: '/api/agent/active/',
-    occupations: '/api/occupation/',
+    occupations: '/api/occupation/active/',
   };
 
   const { data } = await api.get(endpoints[type], { params: { search } });

@@ -11,28 +11,15 @@
       </button>
 
       <h1 class="navbar-brand navbar-brand-autodark">
-        <router-link to="/">
-          <img
-            src="@/assets/logo.png"
-            height="80"
-            alt="مستشفى صابر"
-            class="navbar-brand-image"
-          />
+        <router-link :to="{ name: 'home' }">
+          <img src="@/assets/logo.png" height="80" alt="مستشفى صابر" class="navbar-brand-image" />
         </router-link>
       </h1>
 
-      <div
-        class="collapse navbar-collapse"
-        :class="{ show: isMenuShowen }"
-        id="navbar-menu"
-      >
+      <div class="collapse navbar-collapse" :class="{ show: isMenuShowen }" id="navbar-menu">
         <ul class="navbar-nav pt-lg-3">
           <li class="nav-item dropdown">
-            <a
-              @click.prevent="dropdownToggle()"
-              class="nav-link dropdown-toggle"
-              href="#"
-            >
+            <a @click.prevent="dropdownToggle()" class="nav-link dropdown-toggle" href="#">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -49,9 +36,7 @@
                   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                   <circle cx="12" cy="12" r="9"></circle>
                   <circle cx="12" cy="10" r="3"></circle>
-                  <path
-                    d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"
-                  ></path>
+                  <path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path>
                 </svg>
               </span>
               <span class="nav-link-title">
@@ -87,7 +72,7 @@
           <div class="dropdown-divider"></div>
 
           <li class="nav-item" :class="{ active: $route.name === 'home' }">
-            <router-link to="/" class="nav-link">
+            <router-link :to="{ name: 'home' }" class="nav-link">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -116,7 +101,7 @@
             class="nav-item"
             :class="{ active: $route.name === 'sample' }"
           >
-            <router-link to="/sample/" class="nav-link">
+            <router-link :to="{ name: 'sample' }" class="nav-link">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -145,7 +130,7 @@
             class="nav-item"
             :class="{ active: $route.name === 'report' }"
           >
-            <router-link to="/report/" class="nav-link">
+            <router-link :to="{ name: 'report' }" class="nav-link">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -175,7 +160,7 @@
           </li>
 
           <li class="nav-item" :class="{ active: $route.name === 'client' }">
-            <router-link to="/client/" class="nav-link">
+            <router-link :to="{ name: 'client' }" class="nav-link">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -205,7 +190,7 @@
             class="nav-item"
             :class="{ active: $route.name === 'add_client' }"
           >
-            <router-link to="/client/add/" class="nav-link">
+            <router-link :to="{ name: 'add_client' }" class="nav-link">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -233,7 +218,7 @@
             <div class="hr-text text-muted">الإدارة</div>
 
             <li class="nav-item" :class="{ active: $route.path.includes('admin/users') }">
-              <router-link to="/admin/users/" class="nav-link">
+              <router-link :to="{ name: 'users' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -259,7 +244,7 @@
             </li>
 
             <li class="nav-item" :class="{ active: $route.name === 'logs' }">
-              <router-link to="/admin/logs/" class="nav-link">
+              <router-link :to="{ name: 'logs' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -285,7 +270,7 @@
             </li>
 
             <li class="nav-item" :class="{ active: $route.name === 'client_statistics' }">
-              <router-link to="/admin/client-statistics/" class="nav-link">
+              <router-link :to="{ name: 'client_statistics' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -310,11 +295,8 @@
               </router-link>
             </li>
 
-            <li
-              class="nav-item"
-              :class="{ active: $route.name?.includes('moderations') }"
-            >
-              <router-link to="/admin/moderations/" class="nav-link">
+            <li class="nav-item" :class="{ active: $route.name?.includes('moderations') }">
+              <router-link :to="{ name: 'moderations' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -343,7 +325,7 @@
             </li>
 
             <li class="nav-item" :class="{ active: $route.name?.includes('block_list') }">
-              <router-link to="/admin/block-list/" class="nav-link">
+              <router-link :to="{ name: 'block_list' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -374,7 +356,7 @@
             <div class="hr-text text-muted">إدارة البيانات</div>
 
             <li class="nav-item" :class="{ active: $route.name?.includes('office') }">
-              <router-link to="/office/" class="nav-link">
+              <router-link :to="{ name: 'office' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -399,7 +381,7 @@
             </li>
 
             <li class="nav-item" :class="{ active: $route.name?.includes('agent') }">
-              <router-link to="/agent/" class="nav-link">
+              <router-link :to="{ name: 'agent' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -425,7 +407,7 @@
             </li>
 
             <li class="nav-item" :class="{ active: $route.name?.includes('occupation') }">
-              <router-link to="/occupation/" class="nav-link">
+              <router-link :to="{ name: 'occupation' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -458,11 +440,11 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
-import { ROLES } from "@/constants.js";
-import { useAuthStore } from "@/store/auth";
+import { ROLES } from '@/constants.js';
+import { useAuthStore } from '@/store/auth';
 
 const isUserDropActive = ref(false);
 const isMenuShowen = ref(false);
@@ -475,15 +457,15 @@ const role = computed(() => auth.user?.role);
 const roleName = computed(() => {
   switch (role.value) {
     case ROLES.ADMIN:
-      return "مدير النظام";
+      return 'مدير النظام';
     case ROLES.RECEPTIONIST:
-      return "استقبال";
+      return 'استقبال';
     case ROLES.LAB:
-      return "مختبر";
+      return 'مختبر';
     case ROLES.DOCTOR:
-      return "دكتور";
+      return 'دكتور';
     default:
-      return "مستخدم";
+      return 'مستخدم';
   }
 });
 
@@ -492,7 +474,7 @@ const logout = async () => {
     // This triggers the logic we wrote above
     await auth.logoutAll();
   } catch (error) {
-    console.error("Logout navigation error:", error);
+    console.error('Logout navigation error:', error);
   }
 };
 
@@ -521,7 +503,7 @@ const sideToggle = () => (isMenuShowen.value = !isMenuShowen.value);
   opacity: 0.6;
 }
 .hr-text:after {
-  content: "";
+  content: '';
   flex: 1;
   height: 1px;
   background: currentColor;

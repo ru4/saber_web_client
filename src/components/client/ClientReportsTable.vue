@@ -1,11 +1,11 @@
 <template>
-  <tr>
+  <tr :id="`tr-${report.report_uid}`">
     <td>
       <div class="d-flex justify-content-center">
         <span
           :class="[
-            'status-dot status-dot-animated',
-            report.moderation_status == 0 ? 'bg-warning' : 'bg-success',
+            'status-dot',
+            report.moderation_status == 0 ? 'bg-warning status-dot-animated' : 'bg-success',
           ]"
           :title="report.moderation_status == 0 ? 'قيد المراجعة' : 'تم الاعتماد'"
         ></span>

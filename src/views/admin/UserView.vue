@@ -13,7 +13,7 @@
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link to="/admin/users/add/" class="btn btn-primary d-sm-inline-block">
+                <router-link :to="{ name: 'add_user' }" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"

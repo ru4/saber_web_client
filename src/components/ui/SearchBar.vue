@@ -7,11 +7,11 @@
           <span class="text-muted small">جاهز</span>
         </div>
         <div class="d-flex align-items-center me-3">
-          <span class="status-dot bg-warning status-dot-animated me-2"></span>
+          <span class="status-dot bg-warning me-2"></span>
           <span class="text-muted small">تحت الموافقة</span>
         </div>
         <div class="d-flex align-items-center me-3">
-          <span class="status-dot bg-danger status-dot-animated me-2"></span>
+          <span class="status-dot bg-danger me-2"></span>
           <span class="text-muted small">محظور</span>
         </div>
         <div class="d-flex align-items-center">
@@ -70,16 +70,16 @@
 }
 
 /* Ensure icons align correctly in RTL */
-[dir="rtl"] .input-icon-addon {
+[dir='rtl'] .input-icon-addon {
   right: auto;
   left: 0;
   padding-left: 0.5rem;
 }
 </style>
 <script setup>
-import { ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute,useRouter } from "vue-router";
+import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 
 // --- Props Definition ---
 // This tells Vue to expect 'legends' from the parent component
@@ -99,7 +99,7 @@ const router = useRouter();
 const route = useRoute();
 
 // --- State ---
-const searchTerm = ref("");
+const searchTerm = ref('');
 
 // --- Methods ---
 const searchForm = () => {
@@ -118,7 +118,7 @@ const searchForm = () => {
 watch(
   () => route.query.search,
   (search) => {
-    if (!search) searchTerm.value = "";
+    if (!search) searchTerm.value = '';
     else searchTerm.value = search;
   },
   { immediate: true }

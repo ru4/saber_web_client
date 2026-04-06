@@ -34,11 +34,11 @@
                 <span class="font-13">Examination Date: {{ issue.report_data.report_date }}</span>
               </td>
 
-              <td style="padding: 0px; direction: ltr" rowspan="4">
+              <td style="padding: 0px; direction: rtl" rowspan="4">
                 <table
                   style="
                     font-size: 12px;
-                    margin-right: 5px;
+                    margin-left: 5px;
                     border: 3pt solid #000;
                     font-family: 'Arial';
                     display: inline-block;
@@ -523,11 +523,11 @@ td {
 }
 
 .font-14 {
-  font-size: 12pt;
+  font-size: 10pt;
 }
 
 .font-15 {
-  font-size: 14pt;
+  font-size: 12pt;
 }
 </style>
 

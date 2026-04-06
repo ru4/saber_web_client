@@ -31,6 +31,7 @@
         <td class="text-end">
           <div class="btn-list flex-nowrap justify-content-end">
             <button
+              :id="`btn-${sample.blood_test_uid}`"
               v-if="sample.has_report == 0 && (role == ROLES.ADMIN || role == ROLES.DOCTOR)"
               class="btn btn-icon btn-primary"
               title="إضافة فحص"

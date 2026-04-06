@@ -93,6 +93,7 @@
                             </svg>
                           </button>
                           <button
+                            :disabled="actionLoading"
                             class="btn btn-icon btn-outline-success"
                             title="إلغاء الحظر"
                             @click="unblock_client(client.id)"
@@ -152,7 +153,7 @@ import { formate_datetime } from '@/utils/utils.js';
 // --- State ---
 const dataUrl = '/api/client/blocked_clients/';
 const searchUrl = '/admin/block-list/';
-const { performAction } = useApiAction();
+const { performAction, isLoading: actionLoading } = useApiAction();
 
 // ---- Composables -----
 const { items: clients, pagination_data, isLoading } = usePagination(dataUrl);

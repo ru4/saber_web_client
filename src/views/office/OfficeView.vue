@@ -13,7 +13,7 @@
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link to="/office/add/" class="btn btn-primary d-sm-inline-block">
+                <router-link :to="{ name: 'add_office' }" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"
@@ -146,6 +146,7 @@
 
                           <button
                             v-if="office.status == 1"
+                            :disabled="actionLoading"
                             @click="change_status(office)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
@@ -167,6 +168,7 @@
 
                           <button
                             v-else
+                            :disabled="actionLoading"
                             @click="change_status(office)"
                             class="btn btn-icon btn-outline-success"
                             title="تفعيل"
@@ -217,7 +219,7 @@ import { usePagination } from '@/composables/usePagination';
 
 // ---- Composables -----
 const { items: offices, pagination_data, isLoading } = usePagination(dataUrl);
-const { performAction } = useApiAction();
+const { performAction, isLoading: actionLoading } = useApiAction();
 // --- State ---
 
 const dataUrl = '/api/office/';

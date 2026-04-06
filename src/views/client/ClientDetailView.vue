@@ -87,6 +87,7 @@
 
                     <template v-if="client.status == 1">
                       <button
+                        :disabled="actionLoading"
                         v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
                         @click="openModal(client.id)"
                         class="btn btn-danger d-sm-inline-block"
@@ -138,7 +139,11 @@
                       <div class="row">
                         <div class="card-body p-1 text-center">
                           <span class="avatar avatar-xl mb-3">
-                            <img :src="client.photo" style="max-width: 2.5cm; max-height: 2.5cm" />
+                            <img
+                              v-if="client.photo"
+                              :src="client.photo"
+                              style="max-width: 2.5cm; max-height: 2.5cm"
+                            />
                           </span>
                           <h3 v-if="client.name" class="m-0 mb-3">{{ client.name }}</h3>
                           <h3 v-else-if="client.name_en" class="m-0 mb-3">
@@ -486,28 +491,32 @@
   <!-- Use the existing ModalWindow component -->
 
   <ModalWindow :visible="showModal" @close="showModal = false">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">حظر العميل</h5>
-      </div>
-      <div class="modal-body">
-        <div class="mb-3">
-          <label for="noteText" class="form-label">ملاحظة</label>
-          <textarea
-            v-model="note"
-            class="form-control"
-            :class="form_errors.note ? 'is-invalid' : ''"
-            id="noteText"
-            rows="3"
-          ></textarea>
-          <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+    <form id="blockNoteForm" v-on:submit.prevent="block_client">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">حظر العميل</h5>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="blockNoteText" class="form-label">ملاحظة</label>
+            <textarea
+              v-model="note"
+              class="form-control"
+              :class="form_errors.note ? 'is-invalid' : ''"
+              id="blockNoteText"
+              rows="3"
+            ></textarea>
+            <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
+            تأكيد
+          </button>
+          <button class="btn" @click="showModal = false">إلغاء</button>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-primary ms-auto" @click="block_client">تأكيد</button>
-        <button class="btn" @click="showModal = false">إلغاء</button>
-      </div>
-    </div>
+    </form>
   </ModalWindow>
 </template>
 <script setup>
@@ -530,12 +539,16 @@ import { formate_datetime } from '@/utils/utils';
 // --- Composables ---
 const route = useRoute();
 const auth = useAuthStore();
-const { performAction } = useApiAction();
+const { performAction, isLoading: actionLoading } = useApiAction();
 const { form_errors, setErrors, clearErrors } = useFormErrors();
 
 // --- State ---
 const showModal = ref(false);
 const note = ref('');
+
+const canAccessSamples = computed(() =>
+  [ROLES.ADMIN, ROLES.DOCTOR, ROLES.LAB].includes(role.value)
+);
 
 // --- Helpers ---
 const role = computed(() => auth.user?.role);
@@ -554,7 +567,8 @@ const { form: client, isLoading } = useDetail(
 );
 
 const { items: clientSamples, isLoading: isSamplesLoading } = useList(
-  `/api/sample/?client=${clientID.value}`
+  `/api/sample/?client=${clientID.value}`,
+  { enabled: canAccessSamples }
 );
 
 // --- Actions ---

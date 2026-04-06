@@ -25,6 +25,7 @@
                   :class="{ 'is-invalid': form_errors.username }"
                   placeholder="أدخل اسم المستخدم"
                   v-model="username"
+                  name="username"
                 />
                 <div v-if="form_errors.username" class="invalid-feedback">
                   {{ form_errors.username?.[0] }}
@@ -40,6 +41,7 @@
                   placeholder="أدخل كلمة المرور"
                   autocomplete="off"
                   v-model="password"
+                  name="password"
                 />
                 <div v-if="form_errors.password" class="invalid-feedback">
                   {{ form_errors.password?.[0] }}
@@ -59,6 +61,7 @@
                 class="form-control mb-2"
                 :class="{ 'is-invalid': form_errors.otp }"
                 v-model="otp"
+                name="otp"
               />
               <div v-if="form_errors.otp" class="invalid-feedback">
                 {{ form_errors.otp?.[0] }}
@@ -67,8 +70,12 @@
           </div>
 
           <!-- Step 3: QR Code for new device setup -->
-          <div v-if="qr" class="mb-3">
-            <vue-qrcode :value="qr" :height="200" />
+          <div v-if="qr" class="mb-3 d-flex justify-content-center">
+            <vue-qrcode
+              :value="qr"
+              type="image/png"
+              :color="{ dark: '#000000', light: '#ffffff' }"
+            />
           </div>
 
           <!-- Actions -->

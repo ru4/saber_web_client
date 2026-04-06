@@ -116,7 +116,7 @@ const {
       message: isEdit ? 'تم تحديث المهنة' : 'تمت اضافة مهنة جديدة',
       type: 'success',
     });
-    router.replace('/occupation/');
+    router.replace({ name: 'occupation' });
   },
 });
 

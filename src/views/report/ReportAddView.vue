@@ -58,6 +58,7 @@
                           <div class="col-12 mb-3">
                             <label class="form-label"> كود العينة </label>
                             <input
+                              name="height_blood_sample_uid"
                               disabled
                               class="form-control"
                               :value="
@@ -319,6 +320,7 @@
                           <div class="col-12 col-lg-6">
                             <label class="form-check form-label">
                               <input
+                                name="history_of_respiratory_diseases"
                                 autocomplete="off"
                                 class="form-check-input"
                                 type="checkbox"
@@ -680,7 +682,7 @@ const {
       message: isEdit ? 'تم تحديث الفحص' : 'تمت اضافة فحص جديد',
       type: 'success',
     });
-    router.replace({ name: 'report' });
+    router.replace({ name: 'detail_client', params: { id: data.sample_data.client } });
   },
 });
 

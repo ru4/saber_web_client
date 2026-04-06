@@ -13,7 +13,7 @@
             <!-- Page title actions -->
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link to="/agent/add/" class="btn btn-primary d-sm-inline-block">
+                <router-link :to="{ name: 'add_agent' }" class="btn btn-primary d-sm-inline-block">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"
@@ -124,6 +124,7 @@
 
                           <button
                             v-if="agent.status == 1"
+                            :disabled="actionLoading"
                             @click="change_status(agent)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
@@ -145,6 +146,7 @@
 
                           <button
                             v-else
+                            :disabled="actionLoading"
                             @click="change_status(agent)"
                             class="btn btn-icon btn-outline-info"
                             title="تفعيل"
@@ -198,7 +200,7 @@ const dataUrl = '/api/agent/';
 
 // ---- Composables -----
 const { items: agents, pagination_data, isLoading } = usePagination(dataUrl);
-const { performAction } = useApiAction();
+const { performAction, isLoading: actionLoading } = useApiAction();
 
 /**
  * Toggles the agent's status (Active/Inactive)

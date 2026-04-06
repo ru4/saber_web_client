@@ -82,6 +82,7 @@
                         <!-- <img alt="qr code" :src="issue.qr_code" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
                         <!-- <img src="/static/qr-code.svg" style="max-width: 2.5cm; max-height: 2.5cm;" /> -->
                         <vue-qrcode
+                          id="qrcode"
                           type="image/png"
                           :value="issue.qr_code"
                           :color="{ dark: '#000000ff', light: '#ffffffff' }"

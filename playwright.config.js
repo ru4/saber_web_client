@@ -1,7 +1,8 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  testMatch: '**/*.spec.js',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -15,9 +16,45 @@ export default defineConfig({
   },
 
   projects: [
+    // The Global Setup Project
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'setup',
+      testMatch: /auth\.setup\.js/,
+    },
+
+    {
+      name: 'receptionist',
+      dependencies: ['setup'],
+      use: {
+        storageState: 'playwright/.auth/receptionist.json',
+      },
+
+      testMatch: [/tests\/e2e\/[^/]+\.spec\.js/, /tests\/e2e\/receptionist\/.*\.spec\.js/],
+    },
+    {
+      name: 'lab',
+      dependencies: ['setup'],
+      use: {
+        storageState: 'playwright/.auth/lab.json',
+      },
+      testMatch: [/tests\/e2e\/[^/]+\.spec\.js/, /tests\/e2e\/lab\/.*\.spec\.js/],
+    },
+
+    {
+      name: 'doctor',
+      dependencies: ['setup'],
+      use: {
+        storageState: 'playwright/.auth/doctor.json',
+      },
+      testMatch: [/tests\/e2e\/[^/]+\.spec\.js/, /tests\/e2e\/doctor\/.*\.spec\.js/],
+    },
+    {
+      name: 'admin',
+      dependencies: ['setup'],
+      use: {
+        storageState: 'playwright/.auth/admin.json',
+      },
+      testMatch: [/tests\/e2e\/[^/]+\.spec\.js/, /tests\/e2e\/admin\/.*\.spec\.js/],
     },
   ],
 

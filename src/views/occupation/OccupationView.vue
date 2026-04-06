@@ -10,7 +10,10 @@
             </div>
             <div class="col-auto ms-auto d-print-none">
               <div class="btn-list">
-                <router-link to="/occupation/add/" class="btn btn-primary d-sm-inline-block">
+                <router-link
+                  :to="{ name: 'add_occupation' }"
+                  class="btn btn-primary d-sm-inline-block"
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon"
@@ -147,6 +150,7 @@
 
                           <button
                             v-if="occupation.status == 1"
+                            :actionLoading
                             @click="change_status(occupation)"
                             class="btn btn-icon btn-outline-warning"
                             title="تعطيل"
@@ -168,6 +172,7 @@
 
                           <button
                             v-else
+                            :disabled="actionLoading"
                             @click="change_status(occupation)"
                             class="btn btn-icon btn-outline-success"
                             title="تفعيل"
@@ -220,7 +225,7 @@ const dataUrl = '/api/occupation/';
 
 // ---- Composables -----
 const { items: occupations, pagination_data, isLoading } = usePagination(dataUrl);
-const { performAction } = useApiAction();
+const { performAction, isLoading: actionLoading } = useApiAction();
 // --- Actions ---
 const change_status = async (occupation) => {
   const newStatus = !occupation.status;

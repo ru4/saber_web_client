@@ -27,7 +27,7 @@
             </td>
             <td class="text-end">
               <router-link
-                :to="`/client/detail/${note.client}/`"
+                :to="{ name: 'detail_client', params: { id: note.client } }"
                 class="btn btn-icon btn-white"
                 title="عرض العميل"
               >

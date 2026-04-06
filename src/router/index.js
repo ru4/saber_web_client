@@ -16,8 +16,8 @@ const OfficeView = () => import('@/views/office/OfficeView.vue');
 const OfficeAddView = () => import('@/views/office/OfficeAddView.vue');
 const OccupationView = () => import('@/views/occupation/OccupationView.vue');
 const OccupationAddView = () => import('@/views/occupation/OccupationAddView.vue');
-const ClientExaminationLabelView = () => import('@/views/client/ClientExaminationLabelView.vue');
-const ClientHeightView = () => import('@/views/sample/ClientHeightView.vue');
+const SampleLabelView = () => import('@/views/Sample/SampleLabelView.vue');
+const SampleAddView = () => import('@/views/sample/SampleAddView.vue');
 const SampleView = () => import('@/views/sample/SampleView.vue');
 const ReportView = () => import('@/views/report/ReportView.vue');
 const ReportIssueView = () => import('@/views/report/ReportIssueView.vue');
@@ -138,7 +138,7 @@ const routes = [
   {
     path: '/client/detail/:height_blood_sample_uid/examination-label/',
     name: 'examination_label',
-    component: ClientExaminationLabelView,
+    component: SampleLabelView,
     meta: { requiresAuth: true, title: 'ملصق الفحص', hideSidebar: true },
   },
 
@@ -156,13 +156,13 @@ const routes = [
   {
     path: '/client/height/:id/',
     name: 'height_client',
-    component: ClientHeightView,
+    component: SampleAddView,
     meta: { requiresAuth: true, title: 'طول العميل', authorize: [ROLES.ADMIN, ROLES.LAB] },
   },
   {
     path: '/client/height/:id/:blood_test_uid',
     name: 'edit_height_client',
-    component: ClientHeightView,
+    component: SampleAddView,
     meta: { requiresAuth: true, title: 'تعديل الطول', authorize: [ROLES.ADMIN, ROLES.LAB] },
   },
 

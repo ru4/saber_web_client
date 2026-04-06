@@ -215,7 +215,7 @@ const { form, isFormChanged, isLoading, save } = useDetail('/api/user/', userDef
       message: form.value.id ? 'تم تحديث المستخدم' : 'تمت اضافة مستخدم جديد',
       type: 'success',
     });
-    router.replace('/admin/users/');
+    router.replace({ name: 'users' });
   },
 });
 

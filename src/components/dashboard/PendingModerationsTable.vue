@@ -3,7 +3,9 @@
     <div class="card-header">
       <h3 class="card-title">طلبات الموافقة المعلقة</h3>
       <div class="card-actions">
-        <router-link to="/admin/moderations/" class="btn btn-sm btn-primary">عرض الكل</router-link>
+        <router-link :to="{ name: 'moderations' }" class="btn btn-sm btn-primary"
+          >عرض الكل</router-link
+        >
       </div>
     </div>
     <div class="table-responsive">
@@ -39,7 +41,10 @@
             </td>
             <td class="text-end">
               <router-link
-                :to="`/admin/moderations/${mod.content_type_id}/${mod.object_id}/`"
+                :to="{
+                  name: 'moderations_object',
+                  params: { content_type_id: mod.content_type_id, object_id: mod.object_id },
+                }"
                 class="btn btn-icon btn-white"
                 title="مراجعة التعديلات"
               >
