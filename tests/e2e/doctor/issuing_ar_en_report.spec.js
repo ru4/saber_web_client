@@ -170,7 +170,7 @@ test('Doctor can issue AR and EN reports and verify links', async ({ page, playw
   await expect(newTab.locator('text=رقم الجواز:')).toContainText(passportNumber);
 
   await expect(newTab.locator('text=تاريخ الميلاد:')).toContainText(dob);
-  await expect(newTab.locator('text=تاريخ الفحص:')).toContainText(report);
+  await expect(newTab.locator('text=تاريخ الفحص:')).toContainText(report.report_date);
   await expect(newTab.locator('text=الجنسية:')).toContainText('اليمن');
   await expect(newTab.locator('text=الحالة الاجتماعية:')).toContainText('عازب');
   await expect(newTab.locator('text=مكان إصدار الجواز:')).toContainText('عدن');

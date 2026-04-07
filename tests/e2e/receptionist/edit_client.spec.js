@@ -16,6 +16,8 @@ test('Edit existing client', async ({ page }) => {
 
   await page.click('button:has-text("حفظ")');
 
+  await expect(page.getByText('تم تحديث بيانات العميل')).toBeVisible();
+
   await page.goto(`/client/detail/${clientId}/`);
 
   await expect(page.locator('body')).toContainText(newName);

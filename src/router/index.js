@@ -17,7 +17,7 @@ const OfficeView = () => import('@/views/office/OfficeView.vue');
 const OfficeAddView = () => import('@/views/office/OfficeAddView.vue');
 const OccupationView = () => import('@/views/occupation/OccupationView.vue');
 const OccupationAddView = () => import('@/views/occupation/OccupationAddView.vue');
-const SampleLabelView = () => import('@/views/Sample/SampleLabelView.vue');
+const SampleLabelView = () => import('@/views/sample/SampleLabelView.vue');
 const SampleAddView = () => import('@/views/sample/SampleAddView.vue');
 const SampleView = () => import('@/views/sample/SampleView.vue');
 const ReportView = () => import('@/views/report/ReportView.vue');
