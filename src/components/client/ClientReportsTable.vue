@@ -198,7 +198,7 @@ const handleOpenReportIssue = (issue) => {
   const routeName = issue.is_english ? 'report_issue_with_pin_en' : 'report_issue_with_pin';
   const url = router.resolve({
     name: routeName,
-    params: { pin: issue.random_pin, issue_uid: issue.issue_uid },
+    params: { lang: 'en', pin: issue.random_pin, issue_uid: issue.issue_uid },
   });
   window.open(url.href, '_blank');
 };

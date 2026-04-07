@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import { ROLES } from '@/constants.js';
+import i18n from '@/i18n';
 import { useAuthStore } from '@/store/auth';
 
 // --- View Imports ---
@@ -21,7 +22,6 @@ const SampleAddView = () => import('@/views/sample/SampleAddView.vue');
 const SampleView = () => import('@/views/sample/SampleView.vue');
 const ReportView = () => import('@/views/report/ReportView.vue');
 const ReportIssueView = () => import('@/views/report/ReportIssueView.vue');
-const ReportIssueViewEn = () => import('@/views/report/ReportIssueViewEn.vue');
 const ReportIssueAuthView = () => import('@/views/report/ReportIssueAuthView.vue');
 const ReportAddView = () => import('@/views/report/ReportAddView.vue');
 const LogsView = () => import('@/views/admin/LogsView.vue');
@@ -203,9 +203,9 @@ const routes = [
     },
   },
   {
-    path: '/en/report/issue/:issue_uid/:pin/',
+    path: '/:lang/report/issue/:issue_uid/:pin/',
     name: 'report_issue_with_pin_en',
-    component: ReportIssueViewEn,
+    component: ReportIssueView,
     meta: {
       requiresAuth: true,
       title: 'Medical Report',
@@ -305,6 +305,20 @@ const router = createRouter({
  * Modern Navigation Guard (Return Pattern)
  */
 router.beforeEach(async (to) => {
+  const lang = to.params.lang;
+  if (lang && ['en', 'ar'].includes(lang)) {
+    // Force the value update
+    if (i18n.mode === 'legacy') {
+      i18n.global.locale = lang;
+    } else {
+      i18n.global.locale.value = lang;
+    }
+
+    // Crucial: Update the HTML tag for CSS/RTL purposes
+    document.querySelector('html').setAttribute('lang', lang);
+    document.querySelector('html').setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  }
+
   // 1. Set Page Title
   const title = to.meta.title ? `مستشفى صابر | ${to.meta.title}` : 'مستشفى صابر';
   document.title = title;

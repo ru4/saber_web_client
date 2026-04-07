@@ -1,27 +1,29 @@
-import { createI18n } from 'vue-i18n'
+import { createI18n } from 'vue-i18n';
 
-/**
- * Vite version of loading locale files
- */
 function loadLocaleMessages() {
-  const locales = import.meta.glob('./locales/*.json', { eager: true })
-  const messages = {}
+  const locales = import.meta.glob('./locales/*.json', { eager: true });
+  const messages = {};
 
-  Object.keys(locales).forEach((key) => {
-    const matched = key.match(/([A-Za-z0-9-_]+)\./i)
+  for (const path in locales) {
+    // This regex specifically looks for the filename between the last / and .json
+    const matched = path.match(/\/([^/]+)\.json$/i);
     if (matched && matched.length > 1) {
-      const locale = matched[1]
-      // In Vite, the 'eager: true' import returns the module directly
-      messages[locale] = locales[key].default || locales[key]
-    }
-  })
+      const locale = matched[1];
 
-  return messages
+      // Vite's eager glob for JSON usually puts the data in .default
+      // but sometimes it's the root object. This handles both.
+      messages[locale] = locales[path].default || locales[path];
+    }
+  }
+
+  console.log('Loaded Locales:', Object.keys(messages)); // Debug: Should see ['ar', 'en']
+  return messages;
 }
 
 export default createI18n({
-  legacy: false, // Set to false to use Composition API
-  locale: import.meta.env.VITE_I18N_LOCALE || 'ar', // Or use import.meta.env.VITE_I18N_LOCALE
-  fallbackLocale: import.meta.env.VITE_I18N_LOCALE || 'ar',
-  messages: loadLocaleMessages()
-})
+  legacy: false,
+  locale: 'ar',
+  fallbackLocale: 'ar',
+  globalInjection: true, // help with template access
+  messages: loadLocaleMessages(),
+});
