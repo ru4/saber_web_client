@@ -18,14 +18,12 @@
           <div class="row row-cards">
             <div class="col-12 col-lg-6">
               <div class="card">
+                <div v-if="isLoading" class="progress progress-sm card-progress">
+                  <div class="progress-bar progress-bar-indeterminate"></div>
+                </div>
                 <div class="card-header">
                   <h4 class="card-title">نظرة عامة حول العميل</h4>
-                  <span
-                    v-if="isLoading"
-                    class="spinner-border spinner-border-sm ms-auto"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
+
                   <div class="btn-list flex-nowrap card-actions">
                     <button
                       v-if="

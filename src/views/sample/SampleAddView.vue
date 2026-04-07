@@ -21,14 +21,11 @@
                 <div v-if="form_errors" class="invalid-feedback">
                   {{ form_errors.non_field_errors }}
                 </div>
+                <div v-if="isLoading" class="progress progress-sm card-progress">
+                  <div class="progress-bar progress-bar-indeterminate"></div>
+                </div>
                 <div class="card-header">
                   <h4 class="card-title">بيانات العميل</h4>
-                  <span
-                    v-if="isLoading"
-                    class="spinner-border spinner-border-sm ms-auto"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
                 </div>
                 <div class="card-body">
                   <div class="row">
