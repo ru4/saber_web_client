@@ -11,7 +11,7 @@ export default defineConfig({
 
   use: {
     // Matches your server.port: 5173
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://dev.sabertests.com:8080',
     trace: 'on-first-retry',
   },
 

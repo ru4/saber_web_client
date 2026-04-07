@@ -266,14 +266,32 @@
                           </div>
                           <div class="col-6 mb-3">
                             <label class="form-label">رقم الهاتف</label>
-                            <input
-                              v-model="form.mobile"
-                              class="form-control"
-                              :class="{ 'is-invalid': form_errors.mobile }"
-                              placeholder="رقم الهاتف"
-                            />
-                            <div class="invalid-feedback">
-                              {{ form_errors.mobile?.[0] }}
+                            <div class="input-group">
+                              <span class="input-group-text"
+                                ><svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="icon icon-xs"
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  stroke-width="2"
+                                  stroke="currentColor"
+                                  fill="none"
+                                >
+                                  <path
+                                    d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"
+                                  /></svg
+                              ></span>
+                              <input
+                                v-model="form.mobile"
+                                class="form-control"
+                                :class="{ 'is-invalid': form_errors.mobile }"
+                                dir="ltr"
+                                placeholder="7xxxxxxxx"
+                              />
+                              <div class="invalid-feedback">
+                                {{ form_errors.mobile?.[0] }}
+                              </div>
                             </div>
                           </div>
                           <div class="col-12">
