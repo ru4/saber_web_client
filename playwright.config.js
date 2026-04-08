@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+export const apiBaseURL = 'http://dev.sabertests.com:8000';
+
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',

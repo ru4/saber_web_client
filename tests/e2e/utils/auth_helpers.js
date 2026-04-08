@@ -2,6 +2,8 @@ import { expect } from '@playwright/test';
 import fs from 'fs';
 import * as OTPAuth from 'otpauth';
 
+import config from '../../../playwright.config';
+
 export async function loginAndSaveState(page, { username, password, otpSecret, storagePath }) {
   // 1. Navigate to login
   await page.goto('/login/');
@@ -33,7 +35,7 @@ export function getBearerToken(role) {
   const storage = JSON.parse(fs.readFileSync(authPath, 'utf-8'));
 
   // 1. Navigate to the localStorage of your origin
-  const origin = storage.origins.find((o) => o.origin === 'http://localhost:5173');
+  const origin = storage.origins.find((o) => o.origin === config.use?.baseURL);
   if (!origin) return null;
 
   // 2. Find the specific key 'saber-app-auth'

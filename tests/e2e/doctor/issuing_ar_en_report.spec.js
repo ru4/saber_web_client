@@ -3,9 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { apiBaseURL } from '../../../playwright.config';
 import { getBearerToken } from '../utils/auth_helpers';
-
-const API_BASE_URL = 'http://localhost:8000';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,7 +31,7 @@ test('Doctor can issue AR and EN reports and verify links', async ({ page, playw
   // creatinf the client
   const token = getBearerToken('receptionist');
   const receptionistContext = await playwright.request.newContext({
-    baseURL: API_BASE_URL,
+    baseURL: apiBaseURL,
     extraHTTPHeaders: {
       Authorization: `Bearer ${token}`, // This will now be the long 'eyJhbGci...' string
       Accept: 'application/json',
@@ -78,7 +77,7 @@ test('Doctor can issue AR and EN reports and verify links', async ({ page, playw
   // --- STEP 2: Lab Adds Sample (API) ---
   const labToken = getBearerToken('lab');
   const labContext = await playwright.request.newContext({
-    baseURL: API_BASE_URL,
+    baseURL: apiBaseURL,
     extraHTTPHeaders: {
       Authorization: `Bearer ${labToken}`,
       Accept: 'application/json',

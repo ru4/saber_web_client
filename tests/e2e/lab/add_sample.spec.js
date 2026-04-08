@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { apiBaseURL } from '../../../playwright.config';
 import { getBearerToken } from '../utils/auth_helpers';
-const API_BASE_URL = 'http://localhost:8000';
 
 const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1) + min);
 const randomString = (length) =>
@@ -30,7 +30,7 @@ test('Lab adds sample to Receptionist-created client', async ({ page, playwright
 
   const token = getBearerToken('receptionist');
   const receptionistContext = await playwright.request.newContext({
-    baseURL: API_BASE_URL,
+    baseURL: apiBaseURL,
     extraHTTPHeaders: {
       Authorization: `Bearer ${token}`, // This will now be the long 'eyJhbGci...' string
       Accept: 'application/json',
