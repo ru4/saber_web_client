@@ -59,7 +59,7 @@ export async function createTestClient(page) {
   await occContainer.locator('.vs__search').fill('طالب');
   await page.getByRole('option').filter({ hasText: 'طالب' }).click();
 
-  await page.getByPlaceholder('رقم الهاتف').fill(mobileNumber);
+  await page.locator('input[name="mobile"]').fill(mobileNumber);
 
   // --- Image Uploads ---
   // Assuming ImageUpload component uses a standard <input type="file">

@@ -284,6 +284,7 @@
                                 :class="{ 'is-invalid': form_errors.mobile }"
                                 dir="ltr"
                                 placeholder="7xxxxxxxx"
+                                name="mobile"
                               />
                               <div class="invalid-feedback">
                                 {{ form_errors.mobile?.[0] }}
