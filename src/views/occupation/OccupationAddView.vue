@@ -64,17 +64,15 @@
                   </div>
                 </div>
 
-                <div class="card-footer text-end">
-                  <div class="d-flex order-reversed">
-                    <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                    <button
-                      type="submit"
-                      class="btn btn-primary ms-auto"
-                      :disabled="!isFormChanged || isLoading"
-                    >
-                      حفظ
-                    </button>
-                  </div>
+                <div class="card-footer d-flex justify-content-between">
+                  <a href="#" onclick="history.back()" class="btn">إلغاء</a>
+                  <button
+                    type="submit"
+                    class="btn btn-primary ms-auto"
+                    :disabled="!isFormChanged || isLoading"
+                  >
+                    حفظ
+                  </button>
                 </div>
               </form>
             </div>

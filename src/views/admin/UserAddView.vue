@@ -157,12 +157,8 @@
                   </div>
                 </div>
 
-                <div class="card-footer d-flex justify-content-between bg-light">
-                  <button
-                    type="button"
-                    onclick="history.back()"
-                    class="btn btn-link link-secondary"
-                  >
+                <div class="card-footer d-flex justify-content-between">
+                  <button type="button" @click="router.back()" :disabled="isLoading" class="btn">
                     إلغاء
                   </button>
                   <button

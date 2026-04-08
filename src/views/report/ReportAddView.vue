@@ -608,13 +608,15 @@
                   </div>
                 </div>
 
-                <div class="card-footer text-end">
-                  <div class="d-flex order-reversed">
-                    <a href="#" onclick="history.back()" class="btn">إلغاء</a>
-                    <button :disabled="isLoading" type="submit" class="btn btn-primary ms-auto">
-                      حفظ
-                    </button>
-                  </div>
+                <div class="card-footer d-flex justify-content-between">
+                  <a href="#" onclick="history.back()" class="btn">إلغاء</a>
+                  <button
+                    :disabled="isLoading || (!isFormChanged && form.id)"
+                    type="submit"
+                    class="btn btn-primary ms-auto px-5"
+                  >
+                    حفظ
+                  </button>
                 </div>
               </form>
             </div>
@@ -655,6 +657,7 @@ const {
   form,
   errors: form_errors,
   isLoading,
+  isFormChanged,
   save,
 } = useDetail('/api/report/', reportDefaults, {
   idKey: 'report_uid', // <--- This tells the composable to look at form.report_uid

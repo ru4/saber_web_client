@@ -379,25 +379,23 @@
                   </div>
                 </div>
 
-                <div class="card-footer text-end">
-                  <div class="d-flex order-reversed">
-                    <button type="button" @click="router.back()" :disabled="isLoading" class="btn">
-                      إلغاء
-                    </button>
-                    <button
-                      :disabled="!isFormChanged || isLoading"
-                      type="submit"
-                      class="btn btn-primary ms-auto"
-                    >
-                      <span
-                        v-if="isLoading"
-                        class="spinner-border spinner-border-sm me-2"
-                        role="status"
-                        aria-hidden="true"
-                      ></span>
-                      حفظ
-                    </button>
-                  </div>
+                <div class="card-footer d-flex justify-content-between">
+                  <button type="button" @click="router.back()" :disabled="isLoading" class="btn">
+                    إلغاء
+                  </button>
+                  <button
+                    :disabled="!isFormChanged || isLoading"
+                    type="submit"
+                    class="btn btn-primary ms-auto px-5"
+                  >
+                    <span
+                      v-if="!isLoading"
+                      class="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    حفظ
+                  </button>
                 </div>
               </form>
             </div>
