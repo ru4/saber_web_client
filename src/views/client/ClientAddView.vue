@@ -186,7 +186,7 @@
                             <div class="invalid-feedback">{{ form_errors.dob?.[0] }}</div>
                           </div>
                           <div class="col-6 mb-3">
-                            <label class="form-label">الحالة الاجتماعية</label>
+                            <label class="form-label required">الحالة الاجتماعية</label>
                             <select
                               v-model="form.marital_status"
                               class="form-select"
@@ -206,7 +206,7 @@
                             </div>
                           </div>
                           <div class="col-6 mb-3">
-                            <label class="form-label">الجنسية</label>
+                            <label class="form-label required">الجنسية</label>
                             <select
                               v-model="form.nationality"
                               class="form-select"
@@ -226,7 +226,7 @@
                             </div>
                           </div>
                           <div class="col-6 mb-3">
-                            <label class="form-label">المهنة</label>
+                            <label class="form-label required">المهنة</label>
                             <v-select
                               :disabled="isLoading"
                               dir="rtl"
@@ -303,7 +303,7 @@
                       <fieldset :disabled="isLoading" class="form-fieldset col-12 mb-4">
                         <div class="row">
                           <div class="col-12 col-lg-6 mb-3">
-                            <label class="form-label">رقم الجواز</label>
+                            <label class="form-label required">رقم الجواز</label>
                             <input
                               v-model="form.passport_no"
                               class="form-control"
@@ -315,7 +315,7 @@
                             </div>
                           </div>
                           <div class="col-12 col-lg-6 mb-3">
-                            <label class="form-label">مكان الإصدار</label>
+                            <label class="form-label required">مكان الإصدار</label>
                             <select
                               v-model="form.place_of_issue"
                               class="form-select"
@@ -346,7 +346,7 @@
                         </div>
                         <div class="row">
                           <div class="col-12 mb-3">
-                            <label class="form-label">تاريخ الإصدار</label>
+                            <label class="form-label required">تاريخ الإصدار</label>
                             <input
                               type="date"
                               v-model="form.date_of_issue"
@@ -460,13 +460,13 @@ const {
   save,
 } = useDetail('/api/client/', clientDefaults, {
   onSuccess: (data) => {
-    // 1. Pre-fill the v-select lists so the selected names show up immediately
+    // Pre-fill the v-select lists so the selected names show up immediately
     if (data.office) offices.value = [{ id: data.office, name: data.office_name }];
     if (data.agent) agents.value = [{ id: data.agent, name: data.agent_name }];
     if (data.occupation_ref)
       occupations.value = [{ id: data.occupation_ref, name: data.occupation_name }];
 
-    // 2. Handle Custom Place logic
+    // Handle Custom Place logic
     if (data.place_of_issue) {
       const exists = placeOfIssueOptions.value.some((opt) => opt.value === data.place_of_issue);
       if (!exists && data.place_of_issue !== 'other') {
@@ -527,8 +527,7 @@ const handleSubmit = async () => {
     payload.place_of_issue = customPlace.value;
   }
 
-  // We pass the payload directly to save if your useDetail supports it,
-  // otherwise, temporarily update form.value
+  // pass the payload directly to save(),
   const originalPlace = form.value.place_of_issue;
   if (form.value.place_of_issue === 'other') {
     form.value.place_of_issue = customPlace.value;

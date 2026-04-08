@@ -28,7 +28,6 @@
                         v-model="form.username"
                         class="form-control"
                         :class="{ 'is-invalid': form_errors.username }"
-                        placeholder="مثلاً: ahmed_99"
                       />
                       <div class="invalid-feedback">{{ form_errors.username?.[0] }}</div>
                     </div>
@@ -103,7 +102,7 @@
                     </div>
 
                     <div class="col-md-6">
-                      <label class="form-label required">رقم الهاتف</label>
+                      <label class="form-label">رقم الهاتف</label>
                       <div class="input-group">
                         <span class="input-group-text"
                           ><svg
@@ -132,7 +131,7 @@
                     </div>
 
                     <div class="col-md-6">
-                      <label class="form-label">البريد الإلكتروني</label>
+                      <label class="form-label required">البريد الإلكتروني</label>
                       <input
                         v-model="form.email"
                         type="email"
