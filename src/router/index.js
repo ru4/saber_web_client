@@ -90,7 +90,6 @@ const routes = [
     component: LoginOTPView,
     meta: {
       title: 'تسجيل الدخول',
-      hideSidebar: true,
     },
   },
   {
@@ -139,7 +138,7 @@ const routes = [
     path: '/client/detail/:height_blood_sample_uid/examination-label/',
     name: 'examination_label',
     component: SampleLabelView,
-    meta: { requiresAuth: true, title: 'ملصق الفحص', hideSidebar: true },
+    meta: { requiresAuth: true, title: 'ملصق الفحص' },
   },
 
   // --- Samples & Height (Lab/Admin/Doctor) ---
@@ -199,7 +198,6 @@ const routes = [
       requiresAuth: true,
       title: 'تقرير طبي',
       authorize: [ROLES.ADMIN, ROLES.DOCTOR],
-      hideSidebar: true,
     },
   },
   {
@@ -210,20 +208,19 @@ const routes = [
       requiresAuth: true,
       title: 'Medical Report',
       authorize: [ROLES.ADMIN, ROLES.DOCTOR],
-      hideSidebar: true,
     },
   },
   {
     path: '/reports/:uid/',
     name: 'report_issue_issue_uid',
     component: ReportIssueAuthView,
-    meta: { title: 'تقرير', hideSidebar: true },
+    meta: { title: 'تقرير' },
   },
   {
     path: '/reports/',
     name: 'report_issue_issue',
     component: ReportIssueAuthView,
-    meta: { title: 'التقارير', authorize: [ROLES.ADMIN, ROLES.DOCTOR], hideSidebar: true },
+    meta: { title: 'التقارير', authorize: [ROLES.ADMIN, ROLES.DOCTOR] },
   },
 
   // --- Office, Agent & Occupation ---

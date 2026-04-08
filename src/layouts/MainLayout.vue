@@ -1,5 +1,5 @@
 <template>
-  <SideBar v-if="!$route.meta.hideSidebar && auth.user" />
+  <SideBar />
 
   <div class="page">
     <div class="page-wrapper">
@@ -17,15 +17,13 @@
         </div>
       </div>
       <slot name="page-body"></slot>
-      <FooterBar v-if="!$route.meta.hideSidebar" />
+      <FooterBar />
     </div>
   </div>
 </template>
 <script setup>
 import FooterBar from '@/components/layout/FooterBar.vue';
 import SideBar from '@/components/layout/SideBar.vue';
-import { useAuthStore } from '@/store/auth';
 
 // --- State ---
-const auth = useAuthStore();
 </script>
