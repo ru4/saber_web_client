@@ -1,9 +1,6 @@
 <template>
-  <div class="page page-center">
-    <div class="container-tight py-4">
-      <div class="text-center mb-4">
-        <img src="@/assets/logo.png" height="80" alt="" class="navbar-brand-autodark" />
-      </div>
+  <UnAuthMainLayout>
+    <template #page-body>
       <form class="card card-md" v-on:submit.prevent autocomplete="off">
         <div class="card-body">
           <h2 class="card-title text-center mb-4">الدخول إلى النظام</h2>
@@ -122,8 +119,8 @@
           </div>
         </div>
       </form>
-    </div>
-  </div>
+    </template>
+  </UnAuthMainLayout>
 </template>
 
 <script setup>
@@ -132,6 +129,7 @@ import VueQrcode from 'vue-qrcode';
 
 // 1. Import the composable
 import { useFormErrors } from '@/composables/useFormErrors';
+import UnAuthMainLayout from '@/layouts/UnAuthMainLayout.vue';
 import AuthService from '@/services/AuthService.js';
 import { useAuthStore } from '@/store/auth';
 

@@ -1,20 +1,12 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <!-- Page title -->
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <!-- Page pre-title -->
-              <div class="page-pretitle"></div>
-              <h2 v-if="form.id" class="page-title">تعديل فحص</h2>
-              <h2 v-else class="page-title">إضافة فحص جديد</h2>
-              <h3 class="card-subtitle m-2">لـ: {{ form.sample_data?.client_name }}</h3>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 v-if="form.id" class="page-title">تعديل فحص</h2>
+      <h2 v-else class="page-title">إضافة فحص جديد</h2>
+      <h3 class="card-subtitle m-2">لـ: {{ form.sample_data?.client_name }}</h3>
+    </template>
+
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
@@ -623,8 +615,8 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
@@ -633,6 +625,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useDetail } from '@/composables/useDetail';
 import { ROLES } from '@/constants.js';
+import MainLayout from '@/layouts/MainLayout.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/store/auth';
 import { useUiStore } from '@/store/ui';

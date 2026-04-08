@@ -1,17 +1,11 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <div class="page-pretitle"></div>
-              <h2 v-if="form.id" class="page-title">تعديل مهنة</h2>
-              <h2 v-else class="page-title">إضافة مهنة جديدة</h2>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 v-if="form.id" class="page-title">تعديل مهنة</h2>
+      <h2 v-else class="page-title">إضافة مهنة جديدة</h2>
+    </template>
+
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
@@ -79,14 +73,15 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
 
 import { useDetail } from '@/composables/useDetail';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { useUiStore } from '@/store/ui';
 
 const router = useRouter();

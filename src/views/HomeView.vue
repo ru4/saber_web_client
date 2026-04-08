@@ -1,27 +1,16 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <div class="page-pretitle"></div>
-              <h2 class="page-title">الرئيسية</h2>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 class="page-title">الرئيسية</h2>
+    </template>
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
             <!-- Search -->
             <div class="col-12">
               <div class="mb-2 flex-grow-1">
-                <form
-                  v-if="!ismultiSearch"
-                  v-on:submit.prevent="searchForm"
-                  id="single-search"
-                >
+                <form v-if="!ismultiSearch" v-on:submit.prevent="searchForm" id="single-search">
                   <div class="input-group input-group-flat" @click.prevent="searchForm">
                     <span class="input-group-text bg-white">
                       <svg
@@ -47,9 +36,7 @@
                       type="text"
                       class="form-control form-control-lg"
                       :placeholder="
-                        role == ROLES.DOCTOR
-                          ? 'البحث برقم العينة...'
-                          : 'بحث بالاسم أو برقم الجواز…'
+                        role == ROLES.DOCTOR ? 'البحث برقم العينة...' : 'بحث بالاسم أو برقم الجواز…'
                       "
                       :aria-label="
                         role == ROLES.DOCTOR
@@ -58,11 +45,7 @@
                       "
                     />
                     <span v-if="role != ROLES.DOCTOR" class="input-group-text">
-                      <a
-                        href="#"
-                        @click.prevent="toggleInputs"
-                        class="link-secondary ms-2"
-                      >
+                      <a href="#" @click.prevent="toggleInputs" class="link-secondary ms-2">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="24"
@@ -116,11 +99,7 @@
                       placeholder="بحث متعدد بأرقام الجوازات…"
                     ></textarea>
                     <span class="input-group-text">
-                      <a
-                        href="#"
-                        @click.prevent="toggleInputs"
-                        class="link-secondary ms-2"
-                      >
+                      <a href="#" @click.prevent="toggleInputs" class="link-secondary ms-2">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="24"
@@ -515,39 +494,40 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
-import { computed, onMounted,ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
-import ActiveNotesTable from "@/components/dashboard/ActiveNotesTable.vue";
-import BloodTestChart from "@/components/dashboard/BloodTestChart.vue";
-import ClientsByPlaceOfIssueMap from "@/components/dashboard/ClientsByPlaceOfIssueMap.vue";
+import ActiveNotesTable from '@/components/dashboard/ActiveNotesTable.vue';
+import BloodTestChart from '@/components/dashboard/BloodTestChart.vue';
+import ClientsByPlaceOfIssueMap from '@/components/dashboard/ClientsByPlaceOfIssueMap.vue';
 // Charts
-import ClientsChart from "@/components/dashboard/ClientsChart.vue";
-import FitUnfitChart from "@/components/dashboard/FitUnfitChart.vue";
+import ClientsChart from '@/components/dashboard/ClientsChart.vue';
+import FitUnfitChart from '@/components/dashboard/FitUnfitChart.vue';
 // Tables
-import PendingModerationsTable from "@/components/dashboard/PendingModerationsTable.vue";
-import ReportsByOfficeChart from "@/components/dashboard/ReportsByOfficeChart.vue";
-import TopOccupationsTable from "@/components/dashboard/TopOccupationsTable.vue";
-import TopOfficesTable from "@/components/dashboard/TopOfficesTable.vue";
-import WaitingForBloodTestTable from "@/components/dashboard/WaitingForBloodTestTable.vue";
-import WaitingForTestReportTable from "@/components/dashboard/WaitingForTestReportTable.vue";
-import { ROLES } from "@/constants.js";
-import api from "@/services/api";
-import { useAuthStore } from "@/store/auth";
+import PendingModerationsTable from '@/components/dashboard/PendingModerationsTable.vue';
+import ReportsByOfficeChart from '@/components/dashboard/ReportsByOfficeChart.vue';
+import TopOccupationsTable from '@/components/dashboard/TopOccupationsTable.vue';
+import TopOfficesTable from '@/components/dashboard/TopOfficesTable.vue';
+import WaitingForBloodTestTable from '@/components/dashboard/WaitingForBloodTestTable.vue';
+import WaitingForTestReportTable from '@/components/dashboard/WaitingForTestReportTable.vue';
+import { ROLES } from '@/constants.js';
+import MainLayout from '@/layouts/MainLayout.vue';
+import api from '@/services/api';
+import { useAuthStore } from '@/store/auth';
 const auth = useAuthStore();
 const router = useRouter();
 
-const client_count = ref("");
-const test_count = ref("");
-const report_count = ref("");
-const sample_count = ref("");
-const searchTerm = ref("");
-const searchTerms = ref("");
+const client_count = ref('');
+const test_count = ref('');
+const report_count = ref('');
+const sample_count = ref('');
+const searchTerm = ref('');
+const searchTerms = ref('');
 const ismultiSearch = ref(false);
 
 const pending_moderation_count = ref(0);
@@ -564,7 +544,7 @@ const toggleInputs = () => {
 };
 
 const formatNumber = (number) => {
-  return new Intl.NumberFormat("en-US").format(number);
+  return new Intl.NumberFormat('en-US').format(number);
 };
 
 const searchForm = () => {
@@ -575,9 +555,7 @@ const searchForm = () => {
       router.push(`/client/?search=${searchTerm.value}`);
     }
   } else if (searchTerms.value && ismultiSearch.value) {
-    const termsArray = searchTerms.value
-      .split(/[\s\n]+/)
-      .filter((term) => term.trim() !== "");
+    const termsArray = searchTerms.value.split(/[\s\n]+/).filter((term) => term.trim() !== '');
     const jsonSearchTerms = JSON.stringify(termsArray);
     const encodedSearchTerms = encodeURIComponent(jsonSearchTerms);
     router.push(`/client/?search=${encodedSearchTerms}`);
@@ -586,14 +564,14 @@ const searchForm = () => {
 
 const getData = async () => {
   // Basic counts (all roles)
-  const all_counts_response = await api.get("/api/all-counts/");
+  const all_counts_response = await api.get('/api/all-counts/');
   client_count.value = all_counts_response?.data.clients;
   test_count.value = all_counts_response?.data.tests;
   report_count.value = all_counts_response?.data.report_issues;
   sample_count.value = all_counts_response?.data.blood_samples;
 
   // Admin-only data
-  const [extra_counts_res] = await Promise.all([api.get("/api/extra-counts/")]);
+  const [extra_counts_res] = await Promise.all([api.get('/api/extra-counts/')]);
 
   pending_moderation_count.value = extra_counts_res?.data.pending_moderation;
   active_notes_count.value = extra_counts_res?.data.active_notes;

@@ -1,18 +1,10 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <!-- Page title -->
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <!-- Page pre-title -->
-              <div class="page-pretitle"></div>
-              <h2 class="page-title">قائمة الفحوصات</h2>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 class="page-title">قائمة الفحوصات</h2>
+    </template>
+
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="col-12">
@@ -57,8 +49,8 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
@@ -67,6 +59,7 @@ import LoadingIndicator from '@/components/ui/LoadingIndicator.vue';
 import PaginationBar from '@/components/ui/PaginationBar.vue';
 import SearchBar from '@/components/ui/SearchBar.vue';
 import { usePagination } from '@/composables/usePagination';
+import MainLayout from '@/layouts/MainLayout.vue';
 
 // --- State ---
 const dataUrl = '/api/report/';

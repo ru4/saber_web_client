@@ -1,18 +1,11 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <!-- Page title -->
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <!-- Page pre-title -->
-              <div class="page-pretitle"></div>
-              <h2 class="page-title">عرض عميل</h2>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <div class="page-pretitle"></div>
+    <template #page-title>
+      <h2 class="page-title">عرض عميل</h2>
+    </template>
+
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
@@ -483,10 +476,8 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Use the existing ModalWindow component -->
+    </template>
+  </MainLayout>
 
   <ModalWindow :visible="showModal" @close="showModal = false">
     <form id="blockNoteForm" v-on:submit.prevent="block_client">
@@ -531,6 +522,7 @@ import { useDetail } from '@/composables/useDetail'; // 1. Import useDetail
 import { useFormErrors } from '@/composables/useFormErrors';
 import { useList } from '@/composables/useList';
 import { ROLES } from '@/constants.js';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { useAuthStore } from '@/store/auth';
 import { formate_datetime } from '@/utils/utils';
 

@@ -41,7 +41,7 @@
               </span>
               <span class="nav-link-title">
                 {{ auth.user?.username }}<br />
-                <small class="text-muted">{{ roleName }}</small>
+                <small class="text-muted">{{ ROLE_LABELS[role] }}</small>
               </span>
             </a>
             <div class="dropdown-menu" :class="{ show: isUserDropActive }">
@@ -443,7 +443,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { ROLES } from '@/constants.js';
+import { ROLE_LABELS, ROLES } from '@/constants.js';
 import { useAuthStore } from '@/store/auth';
 
 const isUserDropActive = ref(false);
@@ -452,22 +452,6 @@ const isMenuShowen = ref(false);
 const route = useRoute();
 const auth = useAuthStore();
 const role = computed(() => auth.user?.role);
-
-// Dynamic Role Name Display
-const roleName = computed(() => {
-  switch (role.value) {
-    case ROLES.ADMIN:
-      return 'مدير النظام';
-    case ROLES.RECEPTIONIST:
-      return 'استقبال';
-    case ROLES.LAB:
-      return 'مختبر';
-    case ROLES.DOCTOR:
-      return 'دكتور';
-    default:
-      return 'مستخدم';
-  }
-});
 
 const logout = async () => {
   try {

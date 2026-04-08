@@ -16,7 +16,6 @@ function loadLocaleMessages() {
     }
   }
 
-  console.log('Loaded Locales:', Object.keys(messages)); // Debug: Should see ['ar', 'en']
   return messages;
 }
 

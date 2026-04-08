@@ -1,18 +1,12 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <h2 class="page-title">
-                {{ form.id ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم جديد' }}
-              </h2>
-            </div>
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 class="page-title">
+        {{ form.id ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم جديد' }}
+      </h2>
+    </template>
 
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="row row-cards">
@@ -46,10 +40,9 @@
                         class="form-select"
                         :class="{ 'is-invalid': form_errors.role }"
                       >
-                        <option value="3">موظف استقبال (RECEPTIONIST)</option>
-                        <option value="4">مختبر (LAB)</option>
-                        <option value="5">طبيب (DOCTOR)</option>
-                        <option value="1">مدير نظام (ADMIN)</option>
+                        <option v-for="role in ROLE_OPTIONS" :key="role.id" :value="role.id">
+                          {{ role.label }}
+                        </option>
                       </select>
                     </div>
 
@@ -125,8 +118,9 @@
                           >
                             <path
                               d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"
-                            /></svg
-                        ></span>
+                            />
+                          </svg>
+                        </span>
                         <input
                           v-model="form.mobile"
                           class="form-control"
@@ -186,8 +180,8 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
@@ -201,6 +195,8 @@ import { useUiStore } from '@/store/ui';
 const router = useRouter();
 const ui = useUiStore();
 const form_errors = ref([]);
+import { ROLE_OPTIONS } from '@/constants.js';
+import MainLayout from '@/layouts/MainLayout.vue';
 
 // Define your default values for a NEW user
 const userDefaults = {

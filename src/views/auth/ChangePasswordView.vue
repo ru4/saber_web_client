@@ -1,9 +1,6 @@
 <template>
-  <div class="page page-center">
-    <div class="container-tight py-4">
-      <div class="text-center mb-4">
-        <img src="@/assets/logo.png" height="80" alt="" class="navbar-brand-autodark" />
-      </div>
+  <UnAuthMainLayout>
+    <template #page-body>
       <form class="card card-md" v-on:submit.prevent="submitForm" autocomplete="off">
         <div class="card-body">
           <h2 class="card-title text-center mb-4">تغيير كلمة المرور</h2>
@@ -57,14 +54,15 @@
           </div>
         </div>
       </form>
-    </div>
-  </div>
+    </template>
+  </UnAuthMainLayout>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
 
 import { useDetail } from '@/composables/useDetail';
+import UnAuthMainLayout from '@/layouts/UnAuthMainLayout.vue';
 import { useAuthStore } from '@/store/auth';
 import { useUiStore } from '@/store/ui';
 // --- State ---

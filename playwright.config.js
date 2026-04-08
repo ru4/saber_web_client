@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export const apiBaseURL = 'http://dev.sabertests.com:8000';
+// export const apiBaseURL = 'http://localhost:8000';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -14,6 +15,7 @@ export default defineConfig({
   use: {
     // Matches your server.port: 5173
     baseURL: 'http://dev.sabertests.com:8080',
+    // baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
   },
 

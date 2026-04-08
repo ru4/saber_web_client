@@ -2,10 +2,8 @@
   <ToastNotification />
   <UpdaterCheck v-if="isTauriApp" />
 
-  <SideBar v-if="!$route.meta.hideSidebar && auth.user" />
   <ErrorFallback v-if="ui.hasCrashed" />
   <router-view v-else :key="router.fullPath" />
-  <FooterBar v-if="!$route.meta.hideSidebar" />
 </template>
 <style>
 @import '@/assets/tabler.rtl.css';
@@ -19,8 +17,6 @@ import { useRouter } from 'vue-router';
 import ErrorFallback from '@/components/common/ErrorFallback.vue';
 import ToastNotification from '@/components/common/ToastNotification.vue';
 import UpdaterCheck from '@/components/common/UpdaterCheck.vue';
-import FooterBar from '@/components/layout/FooterBar.vue';
-import SideBar from '@/components/layout/SideBar.vue';
 import { useAuthStore } from '@/store/auth';
 import { useUiStore } from '@/store/ui';
 

@@ -1,19 +1,10 @@
 <template>
-  <div class="page">
-    <div class="page-wrapper">
-      <div class="container-xl">
-        <!-- Page title -->
-        <div class="page-header d-print-none">
-          <div class="row align-items-center">
-            <div class="col">
-              <!-- Page pre-title -->
-              <div class="page-pretitle"></div>
-              <h2 class="page-title">قائمة الحظر</h2>
-            </div>
-            <!-- Page title actions -->
-          </div>
-        </div>
-      </div>
+  <MainLayout>
+    <template #page-title>
+      <h2 class="page-title">قائمة الحظر</h2>
+    </template>
+
+    <template #page-body>
       <div class="page-body">
         <div class="container-xl">
           <div class="col-12">
@@ -136,10 +127,8 @@
           </div>
         </div>
       </div>
-
-      <!-- footer -->
-    </div>
-  </div>
+    </template>
+  </MainLayout>
 </template>
 
 <script setup>
@@ -148,6 +137,7 @@ import PaginationBar from '@/components/ui/PaginationBar.vue';
 import SearchBar from '@/components/ui/SearchBar.vue';
 import { useApiAction } from '@/composables/useApiAction';
 import { usePagination } from '@/composables/usePagination';
+import MainLayout from '@/layouts/MainLayout.vue';
 import { formate_datetime } from '@/utils/utils.js';
 
 // --- State ---
