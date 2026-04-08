@@ -5,8 +5,8 @@
         <img src="@/assets/logo.png" height="80" alt="" class="navbar-brand-autodark" />
       </div>
       <slot name="page-body"></slot>
+      <FooterBar />
     </div>
-    <FooterBar />
   </div>
 </template>
 
