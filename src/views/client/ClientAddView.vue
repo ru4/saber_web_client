@@ -389,7 +389,7 @@
                     class="btn btn-primary ms-auto px-5"
                   >
                     <span
-                      v-if="!isLoading"
+                      v-if="isLoading"
                       class="spinner-border spinner-border-sm me-2"
                       role="status"
                       aria-hidden="true"
