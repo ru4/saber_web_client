@@ -72,14 +72,3 @@ import { useList } from '@/composables/useList'; // 1. Import the composable
 // 2. Initialize useList with the endpoint
 const { items: active_notes, isLoading } = useList('/api/active-notes/');
 </script>
-<style scoped>
-.table-responsive {
-  overflow: auto;
-  height: 300px;
-  min-width: 300px;
-}
-.table-responsive td {
-  max-width: 205px;
-  overflow-x: auto;
-}
-</style>

@@ -120,14 +120,3 @@ const { items: pending_moderations, isLoading } = useList(
   '/api/moderations/pending_moderations/?limit=10'
 );
 </script>
-<style scoped>
-.table-responsive {
-  overflow: auto;
-  height: 300px;
-  min-width: 300px;
-}
-.table-responsive td {
-  max-width: 205px;
-  overflow-x: auto;
-}
-</style>

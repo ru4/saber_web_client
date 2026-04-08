@@ -69,14 +69,3 @@ import { useList } from '@/composables/useList'; // 1. Import useList
 // items will automatically map to response.data (or response.data.results)
 const { items: top_occupations, isLoading } = useList('/api/top-occupations/');
 </script>
-
-<style scoped>
-.table-responsive {
-  overflow: auto;
-  height: 300px;
-}
-.table-responsive td {
-  max-width: 205px;
-  overflow-x: auto;
-}
-</style>

@@ -440,7 +440,7 @@
 
             <!-- ── Waiting Lists ── -->
             <div class="col-12">
-              <div class="row row-cards">
+              <div class="d-flex flex-wrap gap-3">
                 <WaitingForTestReportTable
                   v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
                   :role="role"
@@ -585,3 +585,18 @@ onMounted(() => {
   getData();
 });
 </script>
+<style scoped>
+:deep() {
+  .table-responsive {
+    overflow: auto;
+    height: 300px;
+    min-width: 200px;
+  }
+}
+:deep() {
+  .table-responsive td {
+    max-width: 150px;
+    overflow-x: auto;
+  }
+}
+</style>
