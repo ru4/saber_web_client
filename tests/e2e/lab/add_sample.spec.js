@@ -55,9 +55,9 @@ test('Lab adds sample to Receptionist-created client', async ({ page, playwright
   await page.goto(`/client/detail/${clientId}/`);
 
   // Verify Lab can see the "Add Sample" button
-  await expect(page.getByText('عينة دم جديدة')).toBeVisible();
+  await expect(page.getByText('عينة جديدة')).toBeVisible();
 
-  await page.getByRole('button', { name: 'عينة دم جديدة' }).click();
+  await page.getByRole('button', { name: 'عينة جديدة' }).click();
 
   // 4. VERIFY: Navigation to Height Form
   await expect(page).toHaveURL(new RegExp(`/client/height/${clientId}/`));

@@ -24,7 +24,7 @@ test('Add an internal note to a client', async ({ page }) => {
   await modal.locator('#internalNoteText').fill(noteText);
 
   // 5. Submit the form
-  await modal.getByRole('button', { name: 'اضافة' }).click();
+  await modal.getByRole('button', { name: 'حفظ الملاحظة' }).click();
 
   // 6. Verification
   // Check for the success toast message
@@ -47,7 +47,7 @@ test('Should show validation error when internal note is empty', async ({ page }
 
   // Try to submit without filling the note
   const modal = page.locator('#internalNoteForm');
-  await modal.getByRole('button', { name: 'اضافة' }).click();
+  await modal.getByRole('button', { name: 'حفظ الملاحظة' }).click();
 
   // Check for the invalid-feedback class and error message
   // (Assuming your backend returns a "this field is required" error)
@@ -70,7 +70,7 @@ test('Toggle internal note status from Active to Finished and back', async ({ pa
   // Add the note first
   await page.getByRole('link', { name: 'ملاحظة جديدة' }).click();
   await page.locator('#internalNoteText').fill(noteText);
-  await page.getByRole('button', { name: 'اضافة' }).click();
+  await page.getByRole('button', { name: 'حفظ الملاحظة' }).click();
 
   // 2. Identify the Note Row inside the "Active" section
   const notesCard = page.locator('.card', { hasText: 'الملاحظات الداخلية' });

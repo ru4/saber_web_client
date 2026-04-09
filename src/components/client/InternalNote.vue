@@ -60,32 +60,75 @@
         </div>
       </div>
     </div>
-
-    <ModalWindow :visible="showModal" @close="showModal = false">
+    <ModalWindow class="modal-lg" :visible="showModal" @close="showModal = false">
       <form id="internalNoteForm" v-on:submit.prevent="addInternalNote">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="internalNoteModalLabel">أضف ملاحظة</h5>
+        <div class="modal-content border-0">
+          <div class="modal-header bg-primary-lt">
+            <h5 class="modal-title text-primary">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="icon icon-tabler-note me-2"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M13 20l7 -7"></path>
+                <path
+                  d="M13 20v-6a1 1 0 0 1 1 -1h6v-7a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7"
+                ></path>
+              </svg>
+              إضافة ملاحظة داخلية
+            </h5>
+            <button type="button" class="btn-close" @click="showModal = false"></button>
           </div>
+
           <div class="modal-body">
             <div class="mb-3">
-              <label for="internalNoteText" class="form-label">الملاحضة</label>
+              <label for="internalNoteText" class="form-label fw-bold">الملاحظة</label>
               <textarea
                 v-model="form.note"
-                class="form-control"
+                class="form-control shadow-none"
                 id="internalNoteText"
-                rows="3"
+                rows="4"
+                placeholder="اكتب تفاصيل الملاحظة هنا..."
                 :class="form_errors.note ? 'is-invalid' : ''"
-              />
+              ></textarea>
               <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+              <div class="text-muted small mt-2">
+                هذه الملاحظة داخلية ولن تظهر في تقارير العميل المطبوعة.
+              </div>
             </div>
           </div>
+
           <div class="modal-footer">
-            <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
-              اضافة
+            <button
+              type="button"
+              class="btn btn-link link-secondary me-auto"
+              @click="showModal = false"
+            >
+              إلغاء
             </button>
-            <button type="button" class="btn" @click="showModal = false" data-bs-dismiss="modal">
-              الغاء
+            <button class="btn btn-primary" :disabled="actionLoading" type="submit">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="icon icon-tabler-plus"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+                fill="none"
+              >
+                <path d="M12 5l0 14" />
+                <path d="M5 12l14 0" />
+              </svg>
+              حفظ الملاحظة
             </button>
           </div>
         </div>

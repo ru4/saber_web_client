@@ -2,22 +2,14 @@
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="visible" class="modal-overlay" @click.self="closeModal">
-        <div class="modal-content" role="dialog" aria-modal="true">
-          <button
-            @click="closeModal"
-            type="button"
-            class="btn-close"
-            aria-label="Close"
-          ></button>
-          <slot></slot>
-        </div>
+        <slot></slot>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted } from 'vue';
 
 defineProps({
   visible: {
@@ -26,19 +18,19 @@ defineProps({
   },
 });
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(['close']);
 
 const closeModal = () => {
-  emit("close");
+  emit('close');
 };
 
 // Keyboard support: Close on "Escape" key
 const handleKeydown = (e) => {
-  if (e.key === "Escape") closeModal();
+  if (e.key === 'Escape') closeModal();
 };
 
-onMounted(() => window.addEventListener("keydown", handleKeydown));
-onUnmounted(() => window.removeEventListener("keydown", handleKeydown));
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
 <style scoped>
@@ -86,4 +78,5 @@ onUnmounted(() => window.removeEventListener("keydown", handleKeydown));
 .fade-leave-to {
   opacity: 0;
 }
+/* Target the modal content specifically within this component */
 </style>

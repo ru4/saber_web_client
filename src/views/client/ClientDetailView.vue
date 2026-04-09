@@ -1,8 +1,7 @@
 <template>
   <MainLayout>
-    <div class="page-pretitle"></div>
     <template #page-title>
-      <h2 class="page-title">عرض عميل</h2>
+      <h2 class="page-title">ملف العميل</h2>
     </template>
 
     <template #page-body>
@@ -10,13 +9,13 @@
         <div class="container-xl">
           <div class="row row-cards">
             <div class="col-12 col-lg-6">
-              <div class="card">
+              <div class="card shadow-sm">
                 <div v-if="isLoading" class="progress progress-sm card-progress">
                   <div class="progress-bar progress-bar-indeterminate"></div>
                 </div>
-                <div class="card-header">
-                  <h4 class="card-title">نظرة عامة حول العميل</h4>
 
+                <div class="card-header">
+                  <h4 class="card-title">البيانات الشخصية</h4>
                   <div class="card-actions btn-list">
                     <button
                       v-if="[ROLES.ADMIN, ROLES.RECEPTIONIST, ROLES.DOCTOR].includes(role)"
@@ -69,7 +68,7 @@
                     <button
                       v-if="client.status == 1 && [ROLES.ADMIN, ROLES.DOCTOR].includes(role)"
                       @click="openModal"
-                      class="btn btn-outline-danger btn-icon"
+                      class="btn btn-white btn-icon text-danger"
                       title="حظر"
                     >
                       <svg
@@ -88,399 +87,300 @@
                     </button>
                   </div>
                 </div>
+
                 <div class="card-body">
                   <WarningCard
                     v-if="client?.status == 0 || client?.moderation_status == 0"
                     :message="
                       client?.status == 0
-                        ? 'عذراً، هذا العميل محظور من النظام . '
-                        : 'هذا العنصر لازال يتطلب موافقة المدير على التعديلات'
+                        ? 'هذا العميل محظور حالياً.'
+                        : 'هناك تعديلات قيد الانتظار لم تتم الموافقة عليها بعد.'
                     "
                     :warningType="client?.status == 0 ? 'alert-danger' : 'alert-info'"
                   />
 
-                  <div class="row">
-                    <div class="col-12">
-                      <div class="row">
-                        <div class="card-body p-1 text-center">
-                          <span class="avatar avatar-xl mb-3">
-                            <img
-                              v-if="client.photo"
-                              :src="client.photo"
-                              style="max-width: 2.5cm; max-height: 2.5cm"
-                            />
-                          </span>
-                          <h3 v-if="client.name" class="m-0 mb-3">{{ client.name }}</h3>
-                          <h3 v-else-if="client.name_en" class="m-0 mb-3">
-                            {{ client.name_en }}
-                          </h3>
-                          <a
-                            class="input-group-text"
-                            v-if="client.passport && !client.passport?.name"
-                            :href="client.passport"
-                            target="_blank"
-                          >
-                            <span
-                              class="avatar avatar-md ms-2"
-                              :style="{ backgroundImage: `url(${client.passport})` }"
-                            ></span>
-                          </a>
-                        </div>
-                      </div>
-                      <div class="row divide-y">
-                        <br />
-                        <div class="col-3">
-                          <label class="form-label">تاريخ الميلاد</label>
-                          <div class="form-control-plaintext">{{ client.dob }}</div>
-                        </div>
-                        <div class="col-3">
-                          <label class="form-label">الجنسية</label>
-                          <div class="form-control-plaintext">
-                            {{ client.nationality_display }}
-                          </div>
-                        </div>
-                        <div class="col-3">
-                          <label class="form-label">المهنة</label>
-                          <div class="form-control-plaintext">
-                            {{ client.occupation_name }}
-                          </div>
-                        </div>
-                        <div class="col-3">
-                          <label class="form-label">الحالة الاجتماعية</label>
-                          <div class="form-control-plaintext">
-                            {{ client.marital_status_display }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col-12">
-                      <div class="row divide-y">
-                        <br />
-                        <div class="col-3">
-                          <label class="form-label">رقم الهاتف</label>
-                          <div class="form-control-plaintext">{{ client.mobile }}</div>
-                        </div>
-
-                        <div class="col-3">
-                          <label class="form-label">رقم الجواز</label>
-                          <div class="form-control-plaintext">
-                            {{ client.passport_no }}
-                          </div>
-                        </div>
-                        <div class="col-3">
-                          <label class="form-label">مكان الإصدار</label>
-                          <div class="form-control-plaintext">
-                            {{ client.place_of_issue }}
-                          </div>
-                        </div>
-                        <div class="col-3">
-                          <label class="form-label">تاريخ الإصدار</label>
-                          <div class="form-control-plaintext">
-                            {{ client.date_of_issue }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col-12">
-                      <div class="row divide-y">
-                        <br />
-                        <div class="col-4">
-                          <label class="form-label"> طول العميل </label>
-                          <div class="form-control-plaintext">
-                            <template v-if="client.height">{{ client.height }} سم</template>
-                            <template v-else>-</template>
-                          </div>
-                        </div>
-                        <div class="col-8">
-                          <label class="form-label">تاريخ آخر فحص</label>
-                          <div class="form-control-plaintext">
-                            {{ get_last_date_tests() || '-' }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div v-if="client.notes" class="col-12">
-                      <div class="row divide-y">
-                        <br />
-                        <div class="col-12">
-                          <label class="form-label"> ملاحظات</label>
-                          <div class="form-control-plaintext">
-                            {{ client.notes || '-' }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <br />
-              <div class="card">
-                <div class="card-header">
-                  <h4 class="card-title">بيانات المكتب</h4>
-                </div>
-                <div class="card-body">
-                  <div class="row">
-                    <div class="col-12">
-                      <div class="row">
-                        <br />
-                        <div class="col-4">
-                          <label class="form-label">رقم الطلب</label>
-                          <div class="form-control-plaintext">
-                            {{ client.application_no || '-' }}
-                          </div>
-                        </div>
-                        <div class="col-4">
-                          <label class="form-label">رقم الخطاب</label>
-                          <div class="form-control-plaintext">
-                            {{ client.letter_no || '-' }}
-                          </div>
-                        </div>
-                        <div class="col-4">
-                          <label class="form-label">تاريخ الخطاب</label>
-                          <div class="form-control-plaintext">
-                            {{ get_letter_date() || '-' }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col-12">
-                      <div class="row divide-y">
-                        <br />
-                        <div class="col-6">
-                          <label class="form-label"> اسم المكتب</label>
-                          <div class="form-control-plaintext">
-                            {{ client.office_name || '-' }}
-                          </div>
-                        </div>
-                        <div class="col-6">
-                          <label class="form-label"> اسم المندوب</label>
-                          <div class="form-control-plaintext">
-                            {{ client.agent_name || '-' }}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-12 col-lg-6">
-              <InternalNote :clientID="clientID"></InternalNote>
-              <br />
-              <div
-                v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR || role == ROLES.LAB"
-                class="col-12"
-              >
-                <div class="card">
-                  <div class="card-header">
-                    <h4 class="card-title">عينات الدم</h4>
-                    <div class="card-actions">
-                      <button
-                        v-if="role == ROLES.ADMIN || role == ROLES.LAB"
-                        @click="
-                          $router.push({
-                            name: 'height_client',
-                            params: { id: client.id },
-                          })
-                        "
-                        class="btn-sm btn btn-primary"
+                  <div class="row align-items-center mb-4">
+                    <div class="col-auto">
+                      <span
+                        class="avatar avatar-xl rounded shadow-sm border"
+                        :style="client.photo ? { backgroundImage: `url(${client.photo})` } : {}"
                       >
+                        <!-- <img v-if="!client.photo" src="/static/default-avatar.png" /> -->
+                      </span>
+                    </div>
+                    <div class="col">
+                      <h2 class="m-0">{{ client.name || client.name_en }}</h2>
+                      <div class="text-muted small">
+                        رقم الجواز: <code>{{ client.passport_no }}</code>
+                      </div>
+                    </div>
+                    <div class="col-auto" v-if="client.passport">
+                      <a
+                        :href="client.passport"
+                        target="_blank"
+                        class="btn btn-sm btn-ghost-primary"
+                        >عرض الجواز</a
+                      >
+                    </div>
+                  </div>
+
+                  <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">تاريخ الميلاد</label>
+                      <div class="fw-medium">{{ client.dob }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">الجنسية</label>
+                      <div class="fw-medium">{{ client.nationality_display }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">المهنة</label>
+                      <div class="fw-medium">{{ client.occupation_name }}</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">الحالة الاجتماعية</label>
+                      <div class="fw-medium">{{ client.marital_status_display }}</div>
+                    </div>
+                  </div>
+
+                  <div class="row g-3 border-top pt-3">
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">رقم الهاتف</label>
+                      <div class="fw-medium font-monospace">
+                        {{ client.mobile }}
+                      </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">طول العميل</label>
+                      <div class="fw-medium text-muted">
+                        {{ client.height ? client.height + ' سم' : 'غير مسجل' }}
+                      </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                      <label class="form-label text-muted small">تاريخ آخر فحص</label>
+                      <div class="d-flex align-items-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          class="icon"
+                          class="icon icon-tabler-calendar-stats me-2 text-muted"
                           width="24"
                           height="24"
                           viewBox="0 0 24 24"
                           stroke-width="2"
                           stroke="currentColor"
                           fill="none"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
                         >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                          <line x1="12" y1="5" x2="12" y2="19"></line>
-                          <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                        عينة دم جديدة
-                      </button>
-                    </div>
-                  </div>
-                  <div class="card-body p-0">
-                    <div class="row">
-                      <div class="col-12">
-                        <div class="table-responsive">
-                          <ClientSamplesTable
-                            :samples="clientSamples"
-                            :loading="isSamplesLoading"
+                          <path
+                            d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4"
                           />
-                        </div>
+                          <path d="M18 14v4h4" />
+                          <circle cx="18" cy="18" r="4" />
+                          <path d="M15 3v4" />
+                          <path d="M7 3v4" />
+                          <path d="M3 11h16" />
+                        </svg>
+                        <span class="fw-bold">{{
+                          get_last_date_tests() || 'لا يوجد فحوصات سابقة'
+                        }}</span>
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-              <br />
-              <div v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR" class="col-12">
-                <div class="card">
-                  <div class="card-header">
-                    <h4 class="card-title">فحوصات العميل</h4>
-                  </div>
-                  <div class="card-body p-0">
-                    <div class="row">
-                      <div class="col-12">
-                        <div
-                          class="client-logs-table table-responsive"
-                          ref="reportsScrollContainer"
-                        >
-                          <table class="table card-table table-vcenter table-striped table-hover">
-                            <thead>
-                              <tr>
-                                <th class="w-1 text-center">الحالة</th>
 
-                                <th class="text-center">كود العينة</th>
-                                <th class="text-center">تاريخ الفحص</th>
-                                <th class="text-center">التقارير الصادرة</th>
-                                <th class="w-1 text-end">الإجراءات</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <infinite-scroll
-                                :api-endpoint="`/api/report/?report_client=${clientID}`"
-                                :container="$refs.reportsScrollContainer"
-                              >
-                                <template v-slot="{ item }">
-                                  <ClientReportsTable
-                                    :report="item"
-                                    :show-report-uid="false"
-                                    :can-create-issue-ar="!!client.name"
-                                    :can-create-issue-en="!!client.name_en"
-                                  />
-                                </template>
-                              </infinite-scroll>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
+                  <div v-if="client.notes" class="mt-4 p-3 bg-muted-lt rounded">
+                    <label class="form-label text-muted small mb-1">ملاحظات عامة</label>
+                    <p class="mb-0 small text-dark">{{ client.notes }}</p>
                   </div>
                 </div>
               </div>
 
-              <br />
-              <div v-if="role == ROLES.ADMIN" class="col-12">
-                <div class="card">
-                  <div class="card-header">
-                    <h4 class="card-title">سجل العميل</h4>
-                  </div>
-                  <div class="card-body p-0">
-                    <div class="row">
-                      <div class="col-12">
-                        <div class="client-logs-table table-responsive" ref="scrollContainer">
-                          <table class="table card-table table-vcenter table-striped table-hover">
-                            <thead>
-                              <tr>
-                                <th>المستخدم</th>
-                                <th>الإجراء / الوصف</th>
-                                <th class="w-1 text-center">التاريخ</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <infinite-scroll
-                                :api-endpoint="`/api/activity/?target_object_id=${clientID}`"
-                                :container="$refs.scrollContainer"
-                              >
-                                <template v-slot="{ item }">
-                                  <tr>
-                                    <td class="text-nowrap">
-                                      <div class="d-flex align-items-center">
-                                        <span class="avatar avatar-xs me-2 bg-muted-lt">
-                                          {{ item.actor?.charAt(0) || 'U' }}
-                                        </span>
-                                        <div class="font-weight-medium">
-                                          {{ item.actor }}
-                                        </div>
-                                      </div>
-                                    </td>
-
-                                    <td>
-                                      <div class="text-dark">
-                                        <span class="fw-bold text-muted">{{ item.verb }}</span>
-                                      </div>
-                                      <div class="text-muted small mt-1">
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          class="icon icon-inline me-1"
-                                          width="24"
-                                          height="24"
-                                          viewBox="0 0 24 24"
-                                          stroke-width="2"
-                                          stroke="currentColor"
-                                          fill="none"
-                                        >
-                                          <path d="M12 8l0 4l2 2" />
-                                          <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
-                                        </svg>
-                                        منذ {{ item.timesince }}
-                                      </div>
-                                    </td>
-
-                                    <td class="text-nowrap text-center">
-                                      <div
-                                        class="text-muted small d-flex align-items-center justify-content-center"
-                                      >
-                                        {{ formate_datetime(item.timestamp) }}
-                                      </div>
-                                    </td>
-                                  </tr>
-                                </template>
-                              </infinite-scroll>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
+              <div class="card mt-3 shadow-sm border-start">
+                <div class="card-header py-2">
+                  <h4 class="card-title">بيانات المكتب والخطاب</h4>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-4">
+                      <label class="form-label text-muted small">رقم الطلب</label>
+                      <div class="fw-bold">{{ client.application_no || '-' }}</div>
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label text-muted small">رقم الخطاب</label>
+                      <div class="fw-bold">{{ client.letter_no || '-' }}</div>
+                    </div>
+                    <div class="col-4">
+                      <label class="form-label text-muted small">تاريخ الخطاب</label>
+                      <div class="fw-bold">{{ get_letter_date() || '-' }}</div>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label text-muted small">اسم المكتب</label>
+                      <div class="fw-medium">{{ client.office_name || '-' }}</div>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label text-muted small">اسم المندوب</label>
+                      <div class="fw-medium">{{ client.agent_name || '-' }}</div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-6">
+              <InternalNote :clientID="clientID"></InternalNote>
+
+              <div
+                v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR || role == ROLES.LAB"
+                class="card mt-3 shadow-sm"
+              >
+                <div class="card-header">
+                  <h4 class="card-title">عينات الدم</h4>
+                  <div class="card-actions">
+                    <button
+                      v-if="role == ROLES.ADMIN || role == ROLES.LAB"
+                      @click="$router.push({ name: 'height_client', params: { id: client.id } })"
+                      class="btn btn-sm btn-primary"
+                    >
+                      عينة جديدة +
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <ClientSamplesTable :samples="clientSamples" :loading="isSamplesLoading" />
+                </div>
+              </div>
+
+              <div v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR" class="card mt-3 shadow-sm">
+                <div class="card-header">
+                  <h4 class="card-title">الفحوصات والتقارير</h4>
+                </div>
+                <div
+                  ref="scrollContainerReports"
+                  class="table-responsive"
+                  style="max-height: 400px; overflow-y: auto"
+                >
+                  <table class="table card-table table-vcenter">
+                    <thead>
+                      <tr>
+                        <th>الحالة</th>
+                        <th>كود العينة</th>
+                        <th>تاريخ الفحص</th>
+                        <th>التقارير الصادرة</th>
+                        <th>الإجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <infinite-scroll
+                        :container="$refs.scrollContainerReports"
+                        :api-endpoint="`/api/report/?report_client=${clientID}`"
+                      >
+                        <template v-slot="{ item }">
+                          <ClientReportsTable :report="item" :show-report-uid="false" />
+                        </template>
+                      </infinite-scroll>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div v-if="role == ROLES.ADMIN" class="card mt-3 shadow-sm">
+                <div class="card-header py-2 bg-muted-lt">
+                  <h4 class="card-title">سجل العمليات</h4>
+                </div>
+                <div
+                  ref="scrollContainerLogs"
+                  class="table-responsive"
+                  style="max-height: 400px; overflow-y: auto"
+                >
+                  <table class="table card-table table-vcenter">
+                    <tbody>
+                      <infinite-scroll
+                        :api-endpoint="`/api/activity/?target_object_id=${clientID}`"
+                        :container="$refs.scrollContainerLogs"
+                      >
+                        <template v-slot="{ item }">
+                          <tr>
+                            <td class="w-1">
+                              <span class="avatar avatar-xs rounded-circle bg-muted-lt">{{
+                                item.actor?.charAt(0)
+                              }}</span>
+                            </td>
+                            <td>
+                              <div class="small fw-bold">{{ item.actor }}</div>
+                              <div class="text-muted extra-small">{{ item.verb }}</div>
+                            </td>
+                            <td class="text-end">
+                              <div class="fw-medium small text-dark">
+                                {{ formate_datetime(item.timestamp) }}
+                              </div>
+                              <div class="text-muted extra-small">منذ {{ item.timesince }}</div>
+                            </td>
+                          </tr>
+                        </template>
+                      </infinite-scroll>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <ModalWindow :visible="showModal" @close="showModal = false">
+        <form id="blockNoteForm" v-on:submit.prevent="block_client">
+          <div class="modal-content border-0">
+            <div class="modal-header bg-danger-lt">
+              <h5 class="modal-title text-danger">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="icon icon-tabler-ban me-2"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  stroke-width="2"
+                  stroke="currentColor"
+                  fill="none"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                </svg>
+                تأكيد حظر العميل
+              </h5>
+              <button type="button" class="btn-close" @click="showModal = false"></button>
+            </div>
+            <div class="modal-body">
+              <div class="alert alert-warning">
+                سيتم منع إصدار أي تقارير جديدة لهذا العميل فور تأكيد الحظر.
+              </div>
+              <div class="mb-3">
+                <label for="blockNoteText" class="form-label fw-bold">سبب الحظر (ملاحظة)</label>
+                <textarea
+                  v-model="note"
+                  class="form-control"
+                  :class="form_errors.note ? 'is-invalid' : ''"
+                  id="blockNoteText"
+                  placeholder="اكتب سبب الحظر هنا..."
+                  rows="3"
+                ></textarea>
+                <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-link link-secondary me-auto"
+                @click="showModal = false"
+              >
+                إلغاء
+              </button>
+              <button class="btn btn-danger" :disabled="actionLoading" type="submit">
+                تأكيد الحظر
+              </button>
+            </div>
+          </div>
+        </form>
+      </ModalWindow>
     </template>
   </MainLayout>
-
-  <ModalWindow :visible="showModal" @close="showModal = false">
-    <form id="blockNoteForm" v-on:submit.prevent="block_client">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">حظر العميل</h5>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label for="blockNoteText" class="form-label">ملاحظة</label>
-            <textarea
-              v-model="note"
-              class="form-control"
-              :class="form_errors.note ? 'is-invalid' : ''"
-              id="blockNoteText"
-              rows="3"
-            ></textarea>
-            <div class="invalid-feedback">{{ form_errors.note?.[0] }}</div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
-            تأكيد
-          </button>
-          <button type="button" class="btn" @click="showModal = false">إلغاء</button>
-        </div>
-      </div>
-    </form>
-  </ModalWindow>
 </template>
 <script setup>
 import { computed, ref } from 'vue';

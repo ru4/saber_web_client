@@ -90,7 +90,7 @@ test('Verify detail page shows empty states after clearing', async ({ page }) =>
   await page.click('button:has-text("حفظ")');
 
   // --- VERIFICATION: Detail Page ---
-  const officeCard = page.locator('.card', { hasText: 'بيانات المكتب' });
+  const officeCard = page.locator('.card', { hasText: 'بيانات المكتب والخطاب' });
 
   const fieldsToVerify = [
     { label: 'رقم الطلب', container: '.col-4' },
@@ -101,13 +101,13 @@ test('Verify detail page shows empty states after clearing', async ({ page }) =>
   ];
 
   for (const field of fieldsToVerify) {
-    // 1. Find the specific column (.col-4 or .col-6) that contains the EXACT label text
+    // 1. Find the specific column that contains the EXACT label text
     const fieldColumn = officeCard.locator(field.container).filter({
       has: page.locator('label', { hasText: field.label }),
     });
 
-    // 2. Target the specific plaintext div inside that column
-    const valueDiv = fieldColumn.locator('.form-control-plaintext');
+    // 2. Target the value div (updated to match the new fw-bold/fw-medium classes)
+    const valueDiv = fieldColumn.locator('.fw-bold, .fw-medium');
 
     // 3. Verify it has the dash
     await expect(valueDiv).toHaveText('-');
