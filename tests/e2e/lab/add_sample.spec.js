@@ -113,5 +113,21 @@ test('Lab adds sample to Receptionist-created client', async ({ page, playwright
   // Should take you back to the client detail page
   await expect(page).toHaveURL(`/client/detail/${clientId}/`);
 
+  // test search for sample
+  // --- 11. Navigate to Sample page and Search ---
+  await page.goto('/sample/');
+
+  // Locate the search input and fill it with the UID
+  const searchInput = page.getByLabel('Search');
+  await searchInput.fill(bloodTestUid);
+
+  // Press Enter to execute the search
+  await searchInput.press('Enter');
+
+  await expect(page.locator('.spinner-border')).not.toBeVisible();
+
+  const resultRow = page.locator('tr').filter({ hasText: bloodTestUid });
+  await expect(resultRow).toContainText(`${bloodTestUid}`);
+
   await receptionistContext.dispose();
 });

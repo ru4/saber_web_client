@@ -140,6 +140,22 @@ test('Full Workflow: Doctor initiates medical test from Lab sample', async ({
   // Final check: Ensure the report is still there
   await expect(page.locator(`#tr-${reportUid}`)).toBeVisible();
 
+  // Navigate to Test report page and Search ---
+  await page.goto('/report/');
+
+  // Locate the search input and fill it with the UID
+  const searchInput = page.getByLabel('Search');
+  await searchInput.fill(reportUid);
+
+  // Press Enter to execute the search
+  await searchInput.press('Enter');
+
+  await expect(page.locator('.spinner-border')).not.toBeVisible();
+
+  const resultRow = page.locator('tr').filter({ hasText: reportUid });
+  await expect(resultRow).toContainText(`${reportUid}`);
+
+  await receptionistContext.dispose();
   // Cleanup
   await receptionistContext.dispose();
   await labContext.dispose();
