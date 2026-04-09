@@ -19,7 +19,7 @@
             </td>
             <td>
               <div class="d-flex align-items-center">
-                <span class="avatar avatar-xs me-2 bg-purple-lt">
+                <span class="avatar avatar-xs me-2 bg-primary-lt">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="icon icon-tabler-briefcase"
@@ -41,7 +41,7 @@
             </td>
             <td class="text-center">
               <div class="d-flex align-items-center justify-content-center">
-                <span class="badge bg-purple text-purple-fg rounded-pill">
+                <span class="badge badge-outline text-primary fw-bold">
                   {{ occupation.client_count }}
                 </span>
               </div>
