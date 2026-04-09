@@ -84,7 +84,9 @@
             <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
               اضافة
             </button>
-            <button class="btn" @click="showModal = false" data-bs-dismiss="modal">الغاء</button>
+            <button type="button" class="btn" @click="showModal = false" data-bs-dismiss="modal">
+              الغاء
+            </button>
           </div>
         </div>
       </form>

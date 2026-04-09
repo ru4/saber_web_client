@@ -17,35 +17,29 @@
                 <div class="card-header">
                   <h4 class="card-title">نظرة عامة حول العميل</h4>
 
-                  <div class="btn-list flex-nowrap card-actions">
+                  <div class="card-actions btn-list">
                     <button
-                      v-if="
-                        role == ROLES.ADMIN || role == ROLES.RECEPTIONIST || role == ROLES.DOCTOR
-                      "
+                      v-if="[ROLES.ADMIN, ROLES.RECEPTIONIST, ROLES.DOCTOR].includes(role)"
                       @click="$router.push({ name: 'edit_client', params: { id: client.id } })"
-                      class="btn d-sm-inline-block"
+                      class="btn btn-white btn-icon"
+                      title="تعديل"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        class="icon icon-tabler icon-tabler-edit"
+                        class="icon icon-tabler-edit"
                         width="24"
                         height="24"
                         viewBox="0 0 24 24"
                         stroke-width="2"
                         stroke="currentColor"
                         fill="none"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
                       >
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"></path>
-                        <path
-                          d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"
-                        ></path>
-                        <path d="M16 5l3 3"></path>
+                        <path d="M9 7h-3a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-3" />
+                        <path d="M9 15h3l8.5 -8.5a1.5 1.5 0 0 0 -3 -3l-8.5 8.5v3" />
+                        <line x1="16" y1="5" x2="19" y2="8" />
                       </svg>
-                      <span class="mx-1">تعديل</span>
                     </button>
+
                     <button
                       v-if="role == ROLES.ADMIN"
                       @click="
@@ -54,76 +48,56 @@
                           params: { content_type_id: 5, object_id: client.id },
                         })
                       "
-                      class="btn d-sm-inline-block"
+                      class="btn btn-white btn-icon"
+                      title="سجل التعديلات"
                     >
-                      <!-- Download SVG icon from http://tabler-icons.io/i/history -->
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        class="icon"
+                        class="icon icon-tabler-history"
                         width="24"
                         height="24"
                         viewBox="0 0 24 24"
                         stroke-width="2"
                         stroke="currentColor"
                         fill="none"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
                       >
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                        <polyline points="12 8 12 12 14 14" />
+                        <path d="M12 8l0 4l2 2" />
                         <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
                       </svg>
-                      <span class="mx-1">تاريخ التعديل</span>
                     </button>
 
-                    <template v-if="client.status == 1">
-                      <button
-                        :disabled="actionLoading"
-                        v-if="role == ROLES.ADMIN || role == ROLES.DOCTOR"
-                        @click="openModal(client.id)"
-                        class="btn btn-danger d-sm-inline-block"
+                    <button
+                      v-if="client.status == 1 && [ROLES.ADMIN, ROLES.DOCTOR].includes(role)"
+                      @click="openModal"
+                      class="btn btn-outline-danger btn-icon"
+                      title="حظر"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="icon icon-tabler-ban"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        fill="none"
                       >
-                        <span class="mx-1">حظر</span>
-                      </button>
-                    </template>
+                        <circle cx="12" cy="12" r="9" />
+                        <line x1="5.7" y1="5.7" x2="18.3" y2="18.3" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
                 <div class="card-body">
-                  <div v-if="client?.status == 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-danger alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
-                          <div>
-                            <h4 class="alert-title">محظور</h4>
-                            <div class="text-muted">هذا العميل تم حظره!</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div v-if="client?.moderation_status == 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-info alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
-                          <div>
-                            <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">
-                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <WarningCard
+                    v-if="client?.status == 0 || client?.moderation_status == 0"
+                    :message="
+                      client?.status == 0
+                        ? 'عذراً، هذا العميل محظور من النظام . '
+                        : 'هذا العنصر لازال يتطلب موافقة المدير على التعديلات'
+                    "
+                    :warningType="client?.status == 0 ? 'alert-danger' : 'alert-info'"
+                  />
 
                   <div class="row">
                     <div class="col-12">
@@ -502,7 +476,7 @@
           <button class="btn btn-primary ms-auto" :disabled="actionLoading" type="submit">
             تأكيد
           </button>
-          <button class="btn" @click="showModal = false">إلغاء</button>
+          <button type="button" class="btn" @click="showModal = false">إلغاء</button>
         </div>
       </div>
     </form>
@@ -517,6 +491,7 @@ import ClientSamplesTable from '@/components/client/ClientSamplesTable.vue';
 import InternalNote from '@/components/client/InternalNote.vue';
 import InfiniteScroll from '@/components/ui/InfiniteScroll.vue';
 import ModalWindow from '@/components/ui/ModalWindow.vue';
+import WarningCard from '@/components/ui/WarningCard.vue';
 import { useApiAction } from '@/composables/useApiAction';
 import { useDetail } from '@/composables/useDetail'; // 1. Import useDetail
 import { useFormErrors } from '@/composables/useFormErrors';

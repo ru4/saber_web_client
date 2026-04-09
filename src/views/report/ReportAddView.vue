@@ -22,24 +22,12 @@
                   <h4 class="card-title">بيانات الفحص</h4>
                 </div>
                 <div class="card-body">
-                  <div v-if="form?.moderation_status == 0" class="row">
-                    <div class="col-12">
-                      <div class="alert alert-info alert-dismissible" role="alert">
-                        <div class="d-flex">
-                          <div>
-                            <!-- Download SVG icon from http://tabler-icons.io/i/info-circle -->
-                            <!-- SVG icon code with class="alert-icon" -->
-                          </div>
-                          <div>
-                            <h4 class="alert-title">تحت الموافقة</h4>
-                            <div class="text-muted">
-                              هذا العنصر لازال يتطلب موافقة المدير على التعديلات
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <WarningCard
+                    v-if="form?.moderation_status == 0"
+                    message="هذا العنصر لازال يتطلب موافقة المدير على التعديلات"
+                    warningType="alert-info"
+                  />
+
                   <div class="row form-fieldset">
                     <div class="col-4">
                       <fieldset :disabled="isLoading" class="col-12 mb-4">
@@ -623,6 +611,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import WarningCard from '@/components/ui/WarningCard.vue';
 import { useDetail } from '@/composables/useDetail';
 import { ROLES } from '@/constants.js';
 import MainLayout from '@/layouts/MainLayout.vue';
