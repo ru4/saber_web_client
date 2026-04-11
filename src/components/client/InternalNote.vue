@@ -6,7 +6,7 @@
       <div class="card-header">
         <h3 class="card-title">الملاحظات الداخلية</h3>
         <div class="card-actions">
-          <a href="#" @click="showModal = true" class="btn btn-light">
+          <a href="#" @click="showModalInrenalNote = true" class="btn btn-light">
             <!-- Download SVG icon from http://tabler-icons.io/i/plus -->
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +60,7 @@
         </div>
       </div>
     </div>
-    <ModalWindow class="modal-lg" :visible="showModal" @close="showModal = false">
+    <ModalWindow :visible="showModalInrenalNote" @close="showModalInrenalNote = false">
       <form id="internalNoteForm" v-on:submit.prevent="addInternalNote">
         <div class="modal-content border-0">
           <div class="modal-header bg-primary-lt">
@@ -85,7 +85,7 @@
               </svg>
               إضافة ملاحظة داخلية
             </h5>
-            <button type="button" class="btn-close" @click="showModal = false"></button>
+            <button type="button" class="btn-close" @click="showModalInrenalNote = false"></button>
           </div>
 
           <div class="modal-body">
@@ -110,7 +110,7 @@
             <button
               type="button"
               class="btn btn-link link-secondary me-auto"
-              @click="showModal = false"
+              @click="showModalInrenalNote = false"
             >
               إلغاء
             </button>
@@ -154,7 +154,7 @@ const props = defineProps({
 });
 
 // --- State ---
-const showModal = ref(false);
+const showModalInrenalNote = ref(false);
 const form = reactive({
   note: '',
   status: 1,
@@ -200,7 +200,7 @@ const addInternalNote = async () => {
     // Reset form
     form.note = '';
     form.status = 1;
-    showModal.value = false;
+    showModalInrenalNote.value = false;
   } else {
     // Map backend errors to form_errors
     setErrors(result.error);

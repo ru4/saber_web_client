@@ -349,7 +349,7 @@
           </div>
         </div>
       </div>
-      <ModalWindow :visible="showModal" @close="showModal = false">
+      <ModalWindow :visible="showModalBlockClient" @close="showModalBlockClient = false">
         <form id="blockNoteForm" v-on:submit.prevent="block_client">
           <div class="modal-content border-0">
             <div class="modal-header bg-danger-lt">
@@ -369,7 +369,11 @@
                 </svg>
                 تأكيد حظر العميل
               </h5>
-              <button type="button" class="btn-close" @click="showModal = false"></button>
+              <button
+                type="button"
+                class="btn-close"
+                @click="showModalBlockClient = false"
+              ></button>
             </div>
             <div class="modal-body">
               <div class="alert alert-warning">
@@ -392,7 +396,7 @@
               <button
                 type="button"
                 class="btn btn-link link-secondary me-auto"
-                @click="showModal = false"
+                @click="showModalBlockClient = false"
               >
                 إلغاء
               </button>
@@ -432,7 +436,7 @@ const { performAction, isLoading: actionLoading } = useApiAction();
 const { form_errors, setErrors, clearErrors } = useFormErrors();
 
 // --- State ---
-const showModal = ref(false);
+const showModalBlockClient = ref(false);
 const note = ref('');
 
 const canAccessSamples = computed(() =>
@@ -463,7 +467,7 @@ const { items: clientSamples, isLoading: isSamplesLoading } = useList(
 // --- Actions ---
 
 const openModal = () => {
-  showModal.value = true;
+  showModalBlockClient.value = true;
 };
 
 const block_client = async () => {
@@ -487,7 +491,7 @@ const block_client = async () => {
 
   if (result.success) {
     client.value.status = 0; // Update local state
-    showModal.value = false;
+    showModalBlockClient.value = false;
     note.value = '';
   } else {
     setErrors(result.error);
@@ -502,5 +506,8 @@ const get_letter_date = () => client.value.letter_date;
 <style scoped>
 .client-logs-table {
   max-height: 583px;
+}
+.avatar {
+  object-fit: contain;
 }
 </style>
