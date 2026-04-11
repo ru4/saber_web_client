@@ -124,7 +124,7 @@
                     </div>
                   </div>
 
-                  <div class="row g-3 mb-3">
+                  <div class="row g-3 mb-4">
                     <div class="col-6 col-md-3">
                       <label class="form-label text-muted small">تاريخ الميلاد</label>
                       <div class="fw-medium">{{ client.dob }}</div>
@@ -143,7 +143,31 @@
                     </div>
                   </div>
 
-                  <div class="row g-3 border-top pt-3">
+                  <div class="row g-3 border-top mb-4">
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">رقم الجواز</label>
+                      <div class="fw-medium">
+                        {{ client.passport_no }}
+                      </div>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                      <label class="form-label text-muted small">مكان الاصدار</label>
+                      <div class="fw-medium">
+                        {{ client.place_of_issue }}
+                      </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                      <label class="form-label text-muted small">تاريخ الاصدار</label>
+
+                      <div class="fw-medium">
+                        {{ client.date_of_issue }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row g-3 border-top">
                     <div class="col-6 col-md-3">
                       <label class="form-label text-muted small">رقم الهاتف</label>
                       <div class="fw-medium font-monospace">
