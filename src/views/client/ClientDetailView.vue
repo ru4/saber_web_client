@@ -508,6 +508,6 @@ const get_letter_date = () => client.value.letter_date;
   max-height: 583px;
 }
 .avatar {
-  object-fit: contain;
+  background-size: contain;
 }
 </style>

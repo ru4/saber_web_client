@@ -13,7 +13,7 @@ test('Search for client by name and navigate to detail', async ({ page }) => {
   await searchInput.press('Enter');
 
   // 2. Locate the row for this specific client
-  const resultRow = page.locator('tr').filter({ hasText: name });
+  const resultRow = page.locator('tr').filter({ hasText: name }).first();
 
   // 3. OPTIONAL: Verify the ID is visible in the text (since your HTML shows "ID: #23684")
   await expect(resultRow).toContainText(`#${id}`);
