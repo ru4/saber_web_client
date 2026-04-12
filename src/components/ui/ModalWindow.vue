@@ -2,7 +2,9 @@
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="visible" class="modal-overlay" @click.self="closeModal">
-        <slot></slot>
+        <div class="modal-container modal-lg">
+          <slot></slot>
+        </div>
       </div>
     </Transition>
   </Teleport>
@@ -46,15 +48,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
   align-items: center;
   z-index: 9999; /* High z-index since it's at body level */
 }
-
-.modal-content {
-  background: white;
-  padding: 2rem;
-  border-radius: 8px;
+.modal-container {
   width: 90%;
-  max-width: 600px;
-  position: relative;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
 
 .close-btn {
