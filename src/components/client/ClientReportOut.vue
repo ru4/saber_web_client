@@ -2,6 +2,15 @@
   <div class="card card-md shadow-sm">
     <div class="card-body">
       <div class="row align-items-center g-4" :dir="issue.is_english ? 'ltr' : 'rtl'">
+        <div class="col-md-12">
+          <h2>
+            {{
+              issue.is_english
+                ? issue.client_name_en || issue.client_name
+                : issue.client_name || issue.client_name_en
+            }}
+          </h2>
+        </div>
         <div class="col-md-4 text-center">
           <template v-if="issue.client_photo">
             <img
@@ -23,14 +32,6 @@
         </div>
 
         <div class="col-md-8">
-          <h2 class="mb-3">
-            {{
-              issue.is_english
-                ? issue.client_name_en || issue.client_name
-                : issue.client_name || issue.client_name_en
-            }}
-          </h2>
-
           <div class="row g-3">
             <div class="col-sm-6">
               <label class="form-label text-muted mb-0 small">{{
