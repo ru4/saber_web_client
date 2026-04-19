@@ -165,6 +165,7 @@
 <script setup>
 import 'vue3-select/dist/vue3-select.css';
 
+import dayjs from 'dayjs';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import vSelect from 'vue3-select';
@@ -180,10 +181,18 @@ import { debounce, formate_datetime } from '@/utils/utils.js';
 const route = useRoute();
 const router = useRouter();
 const log_type = ref(route.query.search || '');
+const inputFormat = 'YYYY-MM-DDTHH:mm';
+
 const date_from = ref(
-  route.query.fromDate || formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000))
+  route.query.fromDate
+    ? dayjs(route.query.fromDate).format(inputFormat)
+    : dayjs().subtract(1, 'day').format(inputFormat)
 );
-const date_to = ref(route.query.toDate || formate_datetime(new Date()));
+
+const date_to = ref(
+  route.query.toDate ? dayjs(route.query.toDate).format(inputFormat) : dayjs().format(inputFormat)
+);
+
 const dataUrl = '/api/activity/';
 const userUrl = '/api/user/';
 const users = ref([]);
@@ -211,20 +220,23 @@ watch(
   (q) => {
     selected_actor.value = q.actor ? { id: q.actor, username: q.actor_username } : null;
     log_type.value = q.search || '';
-    date_from.value = q.fromDate || date_from.value;
-    date_to.value = q.toDate || date_to.value;
+    if (q.fromDate) date_from.value = dayjs(q.fromDate).format(inputFormat);
+    if (q.toDate) date_to.value = dayjs(q.toDate).format(inputFormat);
   }
 );
 
 const onfilterClick = () => {
-  // router.push handles undefined values by removing them from the URL automatically
+  // 1. Convert the input string BACK to a proper ISO string for the URL/API
+  const isoFromDate = date_from.value ? dayjs(date_from.value).toISOString() : undefined;
+  const isoToDate = date_to.value ? dayjs(date_to.value).toISOString() : undefined;
+
   router.push({
     query: {
       actor: selected_actor.value?.id,
       actor_username: selected_actor.value?.username,
       search: log_type.value || undefined,
-      fromDate: date_from.value,
-      toDate: date_to.value,
+      fromDate: isoFromDate,
+      toDate: isoToDate,
     },
   });
 };

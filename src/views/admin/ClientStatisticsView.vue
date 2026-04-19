@@ -213,6 +213,7 @@
 <script setup>
 import 'vue3-select/dist/vue3-select.css';
 
+import dayjs from 'dayjs';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import vSelect from 'vue3-select';
@@ -235,10 +236,18 @@ const selected_agent = ref(
   route.query.agent ? { id: route.query.agent, name: route.query.agent_name } : null
 );
 
+// Standard format for HTML5 datetime-local inputs
+const inputFormat = 'YYYY-MM-DDTHH:mm';
+
+// Format the incoming URL date (ISO) to Input format (Local), or set defaults
 const date_from = ref(
-  route.query.fromDate || formate_datetime(new Date(Date.now() - 24 * 60 * 60 * 1000))
+  route.query.fromDate
+    ? dayjs(route.query.fromDate).format(inputFormat)
+    : dayjs().subtract(1, 'day').format(inputFormat)
 );
-const date_to = ref(route.query.toDate || formate_datetime(new Date()));
+const date_to = ref(
+  route.query.toDate ? dayjs(route.query.toDate).format(inputFormat) : dayjs().format(inputFormat)
+);
 
 const offices = ref([]);
 const agents = ref([]);
@@ -249,14 +258,18 @@ const { items: clients, pagination_data, isLoading } = usePagination('/api/clien
 // --- Actions ---
 
 const onfilterClick = () => {
+  // Convert local input strings to UTC ISO strings before pushing to URL
+  const isoFromDate = date_from.value ? dayjs(date_from.value).toISOString() : undefined;
+  const isoToDate = date_to.value ? dayjs(date_to.value).toISOString() : undefined;
+
   router.push({
     query: {
       office: selected_office.value?.id,
       office_name: selected_office.value?.name,
       agent: selected_agent.value?.id,
       agent_name: selected_agent.value?.name,
-      fromDate: date_from.value,
-      toDate: date_to.value,
+      fromDate: isoFromDate,
+      toDate: isoToDate,
     },
   });
 };
@@ -284,8 +297,8 @@ watch(
   (q) => {
     selected_office.value = q.office ? { id: q.office, name: q.office_name } : null;
     selected_agent.value = q.agent ? { id: q.agent, name: q.agent_name } : null;
-    date_from.value = q.fromDate || date_from.value;
-    date_to.value = q.toDate || date_to.value;
+    if (q.fromDate) date_from.value = dayjs(q.fromDate).format(inputFormat);
+    if (q.toDate) date_to.value = dayjs(q.toDate).format(inputFormat);
   }
 );
 </script>
