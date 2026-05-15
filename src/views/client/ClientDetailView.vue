@@ -40,7 +40,7 @@
                     </button>
 
                     <button
-                      v-if="role == ROLES.ADMIN"
+                      v-if="[ROLES.ADMIN, ROLES.DOCTOR].includes(role)"
                       @click="
                         $router.push({
                           name: 'moderations_object',

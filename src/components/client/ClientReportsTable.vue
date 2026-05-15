@@ -125,10 +125,10 @@
     <td class="text-end">
       <div class="btn-list flex-nowrap justify-content-end">
         <button
-          v-if="role === ROLES.ADMIN"
+          v-if="[ROLES.ADMIN, ROLES.DOCTOR].includes(role)"
           @click="handleModerationClick(report)"
           class="btn btn-white btn-icon"
-          title="سجل المراجعة"
+          title="سجل التعديلات"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

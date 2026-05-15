@@ -453,39 +453,38 @@
             </div>
 
             <!-- ── Admin Tables ── -->
-            <template v-if="role == ROLES.ADMIN">
-              <!-- Pending Moderation -->
-              <div class="d-flex flex-wrap gap-3">
-                <PendingModerationsTable />
 
-                <ActiveNotesTable />
+            <!-- Pending Moderation -->
+            <div class="d-flex flex-wrap gap-3">
+              <PendingModerationsTable v-if="[ROLES.ADMIN, ROLES.DOCTOR].includes(role)" />
 
-                <TopOfficesTable />
+              <ActiveNotesTable v-if="role == ROLES.ADMIN" />
 
-                <!-- Fit vs Unfit donut -->
+              <TopOfficesTable v-if="role == ROLES.ADMIN" />
 
-                <FitUnfitChart />
+              <!-- Fit vs Unfit donut -->
 
-                <TopOccupationsTable />
-                <!-- Blood test results bar chart -->
+              <FitUnfitChart v-if="role == ROLES.ADMIN" />
 
-                <BloodTestChart />
+              <TopOccupationsTable v-if="role == ROLES.ADMIN" />
+              <!-- Blood test results bar chart -->
 
-                <!-- Reports by office bar chart -->
+              <BloodTestChart v-if="role == ROLES.ADMIN" />
 
-                <ReportsByOfficeChart />
+              <!-- Reports by office bar chart -->
 
-                <!-- Clients by Place of Issue Map -->
-                <div class="card card-sm flex-fill">
-                  <div class="card-header">
-                    <h3 class="card-title">العملاء حسب مكان الإصدار</h3>
-                  </div>
-                  <div class="card-body p-2">
-                    <ClientsByPlaceOfIssueMap />
-                  </div>
+              <ReportsByOfficeChart v-if="role == ROLES.ADMIN" />
+
+              <!-- Clients by Place of Issue Map -->
+              <div v-if="role == ROLES.ADMIN" class="card card-sm flex-fill">
+                <div class="card-header">
+                  <h3 class="card-title">العملاء حسب مكان الإصدار</h3>
+                </div>
+                <div class="card-body p-2">
+                  <ClientsByPlaceOfIssueMap />
                 </div>
               </div>
-            </template>
+            </div>
 
             <!-- Main chart (all roles) -->
             <div class="col-lg-12">
