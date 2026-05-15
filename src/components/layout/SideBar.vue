@@ -214,10 +214,14 @@
             </router-link>
           </li>
 
-          <template v-if="role === ROLES.ADMIN">
+          <template v-if="[ROLES.ADMIN, ROLES.DOCTOR].includes(role)">
             <div class="hr-text text-muted">الإدارة</div>
 
-            <li class="nav-item" :class="{ active: $route.path.includes('admin/users') }">
+            <li
+              v-if="role === ROLES.ADMIN"
+              class="nav-item"
+              :class="{ active: $route.path.includes('admin/users') }"
+            >
               <router-link :to="{ name: 'users' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
@@ -243,7 +247,11 @@
               </router-link>
             </li>
 
-            <li class="nav-item" :class="{ active: $route.name === 'logs' }">
+            <li
+              v-if="role === ROLES.ADMIN"
+              class="nav-item"
+              :class="{ active: $route.name === 'logs' }"
+            >
               <router-link :to="{ name: 'logs' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
@@ -269,7 +277,11 @@
               </router-link>
             </li>
 
-            <li class="nav-item" :class="{ active: $route.name === 'client_statistics' }">
+            <li
+              v-if="role === ROLES.ADMIN"
+              class="nav-item"
+              :class="{ active: $route.name === 'client_statistics' }"
+            >
               <router-link :to="{ name: 'client_statistics' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
@@ -324,7 +336,11 @@
               </router-link>
             </li>
 
-            <li class="nav-item" :class="{ active: $route.name?.includes('block_list') }">
+            <li
+              v-if="role === ROLES.ADMIN"
+              class="nav-item"
+              :class="{ active: $route.name?.includes('block_list') }"
+            >
               <router-link :to="{ name: 'block_list' }" class="nav-link">
                 <span class="nav-link-icon d-md-none d-lg-inline-block">
                   <svg
@@ -352,7 +368,8 @@
                 <span class="nav-link-title">قائمة الحظر</span>
               </router-link>
             </li>
-
+          </template>
+          <template v-if="role === ROLES.ADMIN">
             <div class="hr-text text-muted">إدارة البيانات</div>
 
             <li class="nav-item" :class="{ active: $route.name?.includes('office') }">

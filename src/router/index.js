@@ -68,7 +68,7 @@ const routes = [
     path: '/admin/moderations/',
     name: 'moderations',
     component: ModerationsView,
-    meta: { requiresAuth: true, title: 'عمليات التعديل', authorize: [ROLES.ADMIN] },
+    meta: { requiresAuth: true, title: 'عمليات التعديل', authorize: [ROLES.ADMIN, ROLES.DOCTOR] },
   },
   {
     path: '/admin/moderations/:content_type_id/:object_id/',
