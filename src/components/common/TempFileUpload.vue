@@ -35,16 +35,22 @@ import { ref, watch } from 'vue';
 import api from '@/services/api';
 
 const props = defineProps({
-  fieldName: { type: String, required: true }, // 'photo' or 'passport'
-  modelValue: { type: String, default: '' }, // existing URL path string
+  fieldName: { type: String, required: true },
+  modelValue: { type: String, default: '' },
 });
 
-const emit = defineEmits(['update:modelValue', 'keyReady']);
+// Add 'loadingChange' to your emitted events list
+const emit = defineEmits(['update:modelValue', 'keyReady', 'loadingChange']);
 
 const uploading = ref(false);
 const error = ref('');
 const previewUrl = ref(props.modelValue || '');
-const fileInput = ref(null); // Reference to clear the HTML file input element value
+const fileInput = ref(null);
+
+// Watch the uploading state and emit it dynamically whenever it shifts
+watch(uploading, (newVal) => {
+  emit('loadingChange', newVal);
+});
 
 watch(
   () => props.modelValue,
@@ -69,7 +75,6 @@ const upload = async (event) => {
     const response = await api.post('/api/temp-upload/', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    // Let the parent form track the key
     emit('keyReady', { field: props.fieldName, key: response.data.key });
   } catch (e) {
     error.value = e.response?.data?.detail || 'فشل الرفع';
@@ -80,19 +85,11 @@ const upload = async (event) => {
   }
 };
 
-// --- Clear File Function ---
 const clearFile = () => {
   previewUrl.value = '';
   error.value = '';
-
-  if (fileInput.value) {
-    fileInput.value.value = ''; // Reset the standard HTML upload input state element
-  }
-
-  // 1. Tell parent component the existing URL is removed
+  if (fileInput.value) fileInput.value.value = '';
   emit('update:modelValue', '');
-
-  // 2. Tell parent component to wipe out any pending temp upload UUID keys
   emit('keyReady', { field: props.fieldName, key: null });
 };
 </script>

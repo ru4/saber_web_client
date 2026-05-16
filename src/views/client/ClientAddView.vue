@@ -292,6 +292,7 @@
                               field-name="photo"
                               v-model="form.photo"
                               @key-ready="onFileKey"
+                              @loading-change="isPhotoUploading = $event"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.photo?.[0] }}
@@ -365,6 +366,7 @@
                               field-name="passport"
                               v-model="form.passport"
                               @key-ready="onFileKey"
+                              @loading-change="isPassportUploading = $event"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.passport?.[0] }}
@@ -381,12 +383,12 @@
                     إلغاء
                   </button>
                   <button
-                    :disabled="!isFormChanged || isLoading"
+                    :disabled="!isFormChanged || isLoading || isAnyFileUploading"
                     type="submit"
                     class="btn btn-primary ms-auto px-5"
                   >
                     <span
-                      v-if="isLoading"
+                      v-if="isLoading || isAnyFileUploading"
                       class="spinner-border spinner-border-sm me-2"
                       role="status"
                       aria-hidden="true"
@@ -406,7 +408,7 @@
 <script setup>
 import 'vue3-select/dist/vue3-select.css';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import vSelect from 'vue3-select';
 
@@ -455,6 +457,13 @@ const clientDefaults = {
   photo_key: null,
   passport_key: null,
 };
+
+// Track whether files are currently uploading
+const isPhotoUploading = ref(false);
+const isPassportUploading = ref(false);
+
+// A simple computed property to check if ANY file is uploading
+const isAnyFileUploading = computed(() => isPhotoUploading.value || isPassportUploading.value);
 
 // --- Composable ---
 const {
