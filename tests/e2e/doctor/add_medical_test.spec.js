@@ -119,7 +119,7 @@ test('Full Workflow: Doctor initiates medical test from Lab sample', async ({
   // Your HTML shows the sample code (B732...) inside <code> tags
   await expect(reportRow.locator('code')).toBeVisible();
 
-  const editBtn = reportRow.getByRole('button', { name: 'تعديل' });
+  const editBtn = reportRow.getByRole('button', { name: 'تعديل', exact: true });
   await editBtn.click();
 
   // A. Verify navigation to the edit page

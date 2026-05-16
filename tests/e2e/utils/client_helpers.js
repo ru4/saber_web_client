@@ -62,7 +62,6 @@ export async function createTestClient(page) {
   await page.locator('input[name="mobile"]').fill(mobileNumber);
 
   // --- Image Uploads ---
-  // Assuming ImageUpload component uses a standard <input type="file">
   const personalPhotoContainer = page.locator('fieldset', { hasText: 'الصورة الشخصية للعميل' });
   await personalPhotoContainer
     .locator('input[type="file"]')
@@ -70,12 +69,8 @@ export async function createTestClient(page) {
 
   // --- Passport Section ---
   await page.getByPlaceholder('رقم الجواز').fill(passportNumber);
-
-  // Test "Other" place of issue logic
   await page.selectOption('select:near(:text("مكان الإصدار"))', 'other');
-
   await page.getByPlaceholder('ادخل مكان الاصدار ...').fill('اخر');
-
   await page.locator('input[type="date"]').nth(2).fill('2024-01-01'); // Issue Date
 
   // Second Image Upload (Passport)
@@ -83,6 +78,11 @@ export async function createTestClient(page) {
   await passportPhotoContainer
     .locator('input[type="file"]')
     .setInputFiles(path.resolve(__dirname, '../../fixtures/passport.jpg'));
+
+  // --- WAIT FOR BOTH UPLOADS INDIVIDUALLY ---
+  // Look for the loading text only inside its respective fieldset container
+  await personalPhotoContainer.getByText('جاري الرفع...').waitFor({ state: 'detached' });
+  await passportPhotoContainer.getByText('جاري الرفع...').waitFor({ state: 'detached' });
 
   // --- Promises Section ---
   const responsePromise = page.waitForResponse(

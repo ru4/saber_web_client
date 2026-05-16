@@ -1,7 +1,10 @@
 <template>
   <div>
     <!-- Flex wrapper to align preview and delete button side-by-side -->
-    <div v-if="previewUrl" class="d-flex align-items-center position-relative gap-2 mb-2">
+    <div
+      v-if="previewUrl"
+      class="file-upload d-flex align-items-center position-relative gap-2 mb-2"
+    >
       <a :href="previewUrl" target="_blank">
         <span class="avatar avatar-md" :style="{ backgroundImage: `url(${previewUrl})` }"></span>
       </a>

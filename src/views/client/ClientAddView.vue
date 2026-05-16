@@ -288,6 +288,7 @@
                           <div class="col-12">
                             <label class="form-label">الصورة الشخصية للعميل</label>
                             <TempFileUpload
+                              id="avatar-photo"
                               :key="form.id ? `edit-photo-${form.id}` : 'new-photo'"
                               field-name="photo"
                               v-model="form.photo"
@@ -362,6 +363,7 @@
                           <div class="col-12">
                             <label class="form-label">صورة الجواز</label>
                             <TempFileUpload
+                              id="passport-photo"
                               :key="form.id ? `edit-passport-${form.id}` : 'new-passport'"
                               field-name="passport"
                               v-model="form.passport"
