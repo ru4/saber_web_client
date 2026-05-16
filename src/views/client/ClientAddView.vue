@@ -287,10 +287,11 @@
                           </div>
                           <div class="col-12">
                             <label class="form-label">الصورة الشخصية للعميل</label>
-                            <ImageUpload
-                              id="avatar-photo"
+                            <TempFileUpload
+                              :key="form.id ? `edit-photo-${form.id}` : 'new-photo'"
+                              field-name="photo"
                               v-model="form.photo"
-                              :has-error="!!form_errors.photo"
+                              @key-ready="onFileKey"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.photo?.[0] }}
@@ -359,10 +360,11 @@
                           </div>
                           <div class="col-12">
                             <label class="form-label">صورة الجواز</label>
-                            <ImageUpload
-                              id="passport-photo"
+                            <TempFileUpload
+                              :key="form.id ? `edit-passport-${form.id}` : 'new-passport'"
+                              field-name="passport"
                               v-model="form.passport"
-                              :has-error="!!form_errors.passport"
+                              @key-ready="onFileKey"
                             />
                             <div class="invalid-feedback">
                               {{ form_errors.passport?.[0] }}
@@ -408,7 +410,7 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import vSelect from 'vue3-select';
 
-import ImageUpload from '@/components/common/ImageUpload.vue';
+import TempFileUpload from '@/components/common/TempFileUpload.vue';
 import { useDetail } from '@/composables/useDetail';
 import MainLayout from '@/layouts/MainLayout.vue';
 import api from '@/services/api';
@@ -449,6 +451,9 @@ const clientDefaults = {
   place_of_issue: 'عدن',
   date_of_issue: '',
   passport: null,
+
+  photo_key: null,
+  passport_key: null,
 };
 
 // --- Composable ---
@@ -502,6 +507,11 @@ const fetchOptions = debounce(async (search, loading, type) => {
   loading(false);
 }, 300);
 
+// --- File Upload Handler ---
+const onFileKey = ({ field, key }) => {
+  form.value[`${field}_key`] = key;
+};
+
 // --- Metadata Fetching ---
 const fetchMetadata = async () => {
   try {
@@ -520,22 +530,14 @@ const fetchMetadata = async () => {
 };
 
 const handleSubmit = async () => {
-  // Create a copy of the form to avoid mutating the UI state if the save fails
-  const payload = { ...form.value };
-
-  if (payload.place_of_issue === 'other') {
-    payload.place_of_issue = customPlace.value;
-  }
-
-  // pass the payload directly to save(),
   const originalPlace = form.value.place_of_issue;
   if (form.value.place_of_issue === 'other') {
     form.value.place_of_issue = customPlace.value;
   }
 
+  // Now save() will natively see form.value.photo_key and form.value.passport_key
   const result = await save();
 
-  // If save failed, revert the "other" value so the text input doesn't disappear
   if (!result.success) {
     form.value.place_of_issue = originalPlace;
   }
