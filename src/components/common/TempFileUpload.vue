@@ -5,12 +5,23 @@
       v-if="previewUrl"
       class="file-upload d-flex align-items-center position-relative gap-2 mb-2"
     >
-      <a :href="previewUrl" target="_blank">
-        <span class="avatar avatar-md" :style="{ backgroundImage: `url(${previewUrl})` }"></span>
+      <a :href="previewUrl" target="_blank" class="text-decoration-none">
+        <!-- Render an icon for PDFs/Docs, otherwise show the image background -->
+        <span
+          v-if="isDocumentFile(previewUrl)"
+          class="avatar avatar-md bg-light d-flex align-items-center justify-content-center border"
+          title="عرض المستند"
+        >
+          📄
+        </span>
+        <span
+          v-else
+          class="avatar avatar-md"
+          :style="{ backgroundImage: `url(${previewUrl})` }"
+        ></span>
       </a>
 
-      <!-- Delete Button (Only visible if not currently uploading) -->
-
+      <!-- Delete Button -->
       <button type="button" class="btn-remove" @click="clearFile" title="حذف الملف">&times;</button>
     </div>
 
@@ -20,7 +31,7 @@
       class="form-control"
       :class="error ? 'is-invalid' : ''"
       @change="upload"
-      accept="image/*"
+      :accept="acceptedTypes"
       :disabled="uploading"
     />
 
@@ -33,16 +44,16 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import api from '@/services/api';
 
 const props = defineProps({
   fieldName: { type: String, required: true },
   modelValue: { type: String, default: '' },
+  isDoc: { type: Boolean, default: false },
 });
 
-// Add 'loadingChange' to your emitted events list
 const emit = defineEmits(['update:modelValue', 'keyReady', 'loadingChange']);
 
 const uploading = ref(false);
@@ -50,7 +61,34 @@ const error = ref('');
 const previewUrl = ref(props.modelValue || '');
 const fileInput = ref(null);
 
-// Watch the uploading state and emit it dynamically whenever it shifts
+// NEW: Track the currently uploaded raw file type to fix creation-mode previews
+const currentFileType = ref('');
+
+const acceptedTypes = computed(() => {
+  if (props.isDoc) {
+    return 'image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  }
+  return 'image/*';
+});
+
+// --- Updated Helper Utility ---
+const isDocumentFile = (url) => {
+  if (!url) return false;
+
+  // 1. If we have a live file type captured in memory (Creation Mode), check its MIME type
+  if (currentFileType.value) {
+    return (
+      currentFileType.value.includes('pdf') ||
+      currentFileType.value.includes('msword') ||
+      currentFileType.value.includes('officedocument')
+    );
+  }
+
+  // 2. Fallback for Edit Mode: Check standard url extensions
+  const cleanUrl = url.toLowerCase().split('?')[0];
+  return cleanUrl.endsWith('.pdf') || cleanUrl.endsWith('.doc') || cleanUrl.endsWith('.docx');
+};
+
 watch(uploading, (newVal) => {
   emit('loadingChange', newVal);
 });
@@ -59,6 +97,8 @@ watch(
   () => props.modelValue,
   (val) => {
     previewUrl.value = val || '';
+    // Reset file type if the parent clears the model value
+    if (!val) currentFileType.value = '';
   }
 );
 
@@ -66,6 +106,10 @@ const upload = async (event) => {
   const file = event.target.files[0];
   if (!file) return;
 
+  // Track the raw file type (e.g., "application/pdf") so our preview logic identifies it instantly
+  currentFileType.value = file.type;
+
+  // Local object URL for previews
   previewUrl.value = URL.createObjectURL(file);
   uploading.value = true;
   error.value = '';
@@ -82,6 +126,7 @@ const upload = async (event) => {
   } catch (e) {
     error.value = e.response?.data?.detail || 'فشل الرفع';
     previewUrl.value = props.modelValue || '';
+    currentFileType.value = '';
     if (fileInput.value) fileInput.value.value = '';
   } finally {
     uploading.value = false;
@@ -90,6 +135,7 @@ const upload = async (event) => {
 
 const clearFile = () => {
   previewUrl.value = '';
+  currentFileType.value = '';
   error.value = '';
   if (fileInput.value) fileInput.value.value = '';
   emit('update:modelValue', '');

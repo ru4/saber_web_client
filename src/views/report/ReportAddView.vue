@@ -564,23 +564,16 @@
 
                           <div class="col-12">
                             <div class="form-label">ارفاق ملف</div>
-                            <input
-                              autocomplete="off"
-                              ref="attachmentFile"
-                              type="file"
-                              class="form-control"
-                              :class="form_errors.attachment ? 'is-invalid' : ''"
-                              @change="editAttachment"
+                            <TempFileUpload
+                              :key="
+                                form.report_uid ? `edit-attach-${form.report_uid}` : 'new-attach'
+                              "
+                              field-name="attachment"
+                              v-model="form.attachment"
+                              :is-doc="true"
+                              @key-ready="onFileKey"
+                              @loading-change="isAttachmentUploading = $event"
                             />
-                            <div class="invalid-feedback">
-                              {{ form_errors.attachment?.[0] }}
-                            </div>
-                            <a
-                              v-if="form.attachment && !form.attachment?.name"
-                              :href="form.attachment"
-                              target="_blank"
-                              >{{ form.attachment }}</a
-                            >
                           </div>
                         </div>
                       </fieldset>
@@ -591,7 +584,7 @@
                 <div class="card-footer d-flex justify-content-between">
                   <a href="#" onclick="history.back()" class="btn">إلغاء</a>
                   <button
-                    :disabled="isLoading || (!isFormChanged && form.id)"
+                    :disabled="isLoading || isAttachmentUploading || (!isFormChanged && form.id)"
                     type="submit"
                     class="btn btn-primary ms-auto px-5"
                   >
@@ -608,9 +601,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import TempFileUpload from '@/components/common/TempFileUpload.vue';
 import WarningCard from '@/components/ui/WarningCard.vue';
 import { useDetail } from '@/composables/useDetail';
 import { ROLES } from '@/constants.js';
@@ -626,15 +620,16 @@ const ui = useUiStore();
 const auth = useAuthStore();
 
 const role = computed(() => auth.user?.role);
+const isAttachmentUploading = ref(false); // Tracks current async progress
 
 // --- Initial State ---
 const reportDefaults = {
   report_date: '',
   attachment: null,
+  attachment_key: null,
   height_blood_sample_uid: route.params.height_blood_sample_uid || null,
 };
 
-// --- Using the Composable ---
 const {
   form,
   errors: form_errors,
@@ -642,8 +637,7 @@ const {
   isFormChanged,
   save,
 } = useDetail('/api/report/', reportDefaults, {
-  idKey: 'report_uid', // <--- This tells the composable to look at form.report_uid
-  // This runs after useDetail fetches an existing record OR initializes a new one
+  idKey: 'report_uid',
   onLoadDefault: async () => {
     if (form.value.height_blood_sample_uid) {
       const { data: defaults } = await api.get('/api/report-default-values/');
@@ -654,8 +648,6 @@ const {
       form.value.sample_data = sample;
     }
   },
-
-  // This runs ONLY for EXISTING reports
   onSuccess: (data) => {
     console.log('Loaded existing report:', data.report_uid);
   },
@@ -668,20 +660,17 @@ const {
   },
 });
 
-// --- Actions ---
-const editAttachment = (event) => {
-  const file = event.target.files[0];
-  form.value.attachment = file || null;
+// --- Dynamic File Event Register ---
+const onFileKey = ({ field, key }) => {
+  form.value[`${field}_key`] = key;
 };
 
 const submitForm = async () => {
-  // Logic from your original submit: Clean up dates and check file validity
   if (form.value.report_date) {
     form.value.report_date = utilis.removeTime(form.value.report_date);
   }
 
-  // If the attachment isn't a new File object, useDetail's preparePayload
-  // will already handle skipping the string URL or nulling it out.
+  // Triggers payload save natively with attachment keys bound inside form context
   await save();
 };
 </script>
